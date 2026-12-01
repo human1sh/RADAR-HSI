@@ -1,0 +1,56 @@
+\chapter{Zero-Shot Andaman Transfer, QGIS Ops \& Career Framing}
+
+\section{Why Zero-Shot Testing in a Different Ocean Matters}
+Anyone can get $91\%$ accuracy on Mumbai if they train on Mumbai and test on Mumbai. The real test of an operational Indian Navy / IFC-IOR tool is: \textbf{if you fly the exact same Mumbai-trained model $2{,}200\,\text{km}$ east to the Andaman \& Nicobar Command (Malacca Strait approach) without retraining a single weight, what survives and what breaks?}
+
+\begin{plainbox}[Two Completely Different Seas]
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Mumbai / Arabian Sea (\texttt{EPSG:32643}):} Shallow, busy, turbid \textbf{Case-2 coastal shelf water} fed by river silt, port dredging (JNPT), heavy commercial shipping ($99$ verified vessels in $3{,}255\,\text{km}^2$), and moderate chlorophyll.
+  \item \textbf{Andaman \& Nicobar / Malacca Approach (\texttt{EPSG:32646}):} Deep, crystal-clear \textbf{Case-1 oligotrophic open ocean} around steep volcanic islands, far sparser local traffic ($8$ verified vessels in $2{,}474\,\text{km}^2$), and frequent calm wind shadows in the lee of the islands!
+\end{itemize}
+\end{plainbox}
+
+\section{What Transferred Cleanly vs.\ What Broke (Honest Audit)}
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}p{0.28\textwidth}p{0.25\textwidth}p{0.40\textwidth}@{}}
+\toprule
+\textbf{Module} & \textbf{Andaman Zero-Shot} & \textbf{Why It Succeeded or Struggled} \\
+\midrule
+\textbf{SAR Vessel Detection (\texttt{OS-CFAR + CNN})} & $17 \to \mathbf{8}$ verified hulls & \textbf{Succeeded:} Calibrated $\sigma^0_{\text{dB}}$ physics ($K = 69.27\,\text{dB}$) and dual-pol hull geometry are ocean-invariant! \\
+\textbf{Bragg Wind-Calm Slick Gate} & $42 \to \mathbf{11}$ alerts ($31$ rejected) & \textbf{Succeeded:} Automatically filtered $73.8\%$ calm island-lee wind shadows as \texttt{LOW\_WIND\_LOOKALIKE}. \\
+\textbf{Physics-Constrained Unmixing} & $\text{SAD} = \mathbf{0.0526\,\text{rad}}$, CHL $\rho = \mathbf{0.915}$ & \textbf{Succeeded:} Unsupervised simplex unmixing adapts endmembers directly to local Andaman spectra! \\
+\textbf{RX Spectral Anomaly} & $\text{ROC-AUC} = 0.7394$ ($11.8\%$ Rec@1\%FAR) & \textbf{Succeeded:} Local ocean covariance $\bm{\Sigma}$ self-calibrates to Andaman water. \\
+\textbf{\texttt{MaritimeSpectralTransformer}} & Acc $\mathbf{33.22\%}$ (\texttt{F1 = 0.2884}) & \textbf{Struggled (Honest Limit):} Per-scene median/IQR normalization remapped clear Andaman water onto Mumbai's turbid median! \\
+\bottomrule
+\end{tabular}
+\caption{Honest zero-shot transfer audit from Mumbai (Arabian Sea) to Andaman \& Nicobar (Bay of Bengal).}
+\end{table}
+
+\begin{pitfallbox}[The Normalization Trap Every EO Engineer Must Learn]
+Why did per-scene quantile normalization hurt the Transformer on Andaman? Imagine teaching a child to tell ``muddy puddle'' from ``clean swimming pool'' by always stretching every photo's brightest pixel to 100 and darkest to 0. When you show them a crystal-clear swimming pool, the stretch turns tiny ripples into fake ``muddy'' values! The fix for v3 is crystal clear: use \textbf{fixed physical reflectance bounds} (e.g., $R_{rs} \in [0, 0.05]\,\text{sr}^{-1}$) instead of per-scene quantile normalization, and train on multi-basin scenes spanning both Arabian Sea and Bay of Bengal.
+\end{pitfallbox}
+
+\section{QGIS-Ready Tactical Deliverables for Analysts}
+Every run of \texttt{main.py all} or \texttt{main.py aoi} writes five drag-and-drop QGIS layers into \texttt{outputs/<aoi>/geospatial/}:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \texttt{vessels.geojson}: Every verified hull with WGS84 coordinates, peak \texttt{HH}/\texttt{HV} dB, estimated hull length/width (m), heading (deg), CNN confidence, and AIS match status.
+  \item \texttt{dark\_vessel\_alerts.geojson}: Filtered high-priority subset of unmatched \texttt{DARK\_VESSEL} targets.
+  \item \texttt{slick\_alerts.geojson}: Candidate SAR dark spots tagged with area ($\text{km}^2$), contrast (dB), OCM-3 FLH/CHL/RX scores, and final physics-gate verdict.
+  \item \texttt{unmixing\_abundances.tif}: 4-band float32 UTM GeoTIFF of fractional ocean constituent abundances.
+  \item \texttt{rx\_anomaly.tif}: Single-band float32 UTM GeoTIFF of Reed--Xiaoli spectral anomaly scores.
+\end{enumerate}
+
+\section{How \texttt{RADAR-HSI} Completes Your 6-Project EO/SciML Portfolio}
+\begin{astrobox}[Portfolio Synthesis]
+Together, your six repositories tell a unified, non-redundant story across every major remote-sensing modality:
+\begin{itemize}[leftmargin=1.4em]
+  \item \texttt{VISTAR}: 4-band high-res optical (\texttt{1.1 m} Cartosat-3) $\to$ Object Detection (\texttt{YOLOv8n}) + FFT co-reg + water audit.
+  \item \texttt{DRISHTI}: 1-band lunar (\texttt{0.25 m} OHRC + TMC-2) $\to$ Photometry/SfS + Semantic Segmentation + A* rover planning.
+  \item \texttt{KINETIC}: 3-band UV/optical (\texttt{GALEX + SDSS}) $\to$ Physics-unrolled PSF deconvolution + $D_4$ uncertainty.
+  \item \texttt{GEOSAR}: Multi-sensor optical + \texttt{EOS-04} SAR $\to$ Cross-modal registration + radiometric mosaicking.
+  \item \texttt{LUMEN}: Night-time lights (\texttt{VIIRS}) + \texttt{LISS-3} $\to$ $16\times$ multi-modal downscaling + live Bhoonidhi zero-shot.
+  \item \texttt{RADAR-HSI}: Dual-pol \texttt{EOS-04} SAR + 10-band \texttt{EOS-06 OCM-3} $\to$ Radar CFAR, Doppler--AIS fusion, continuum removal, simplex unmixing, RX/ACE anomaly detection, and band-pruning Spectral Transformer!
+\end{itemize}
+\end{astrobox}

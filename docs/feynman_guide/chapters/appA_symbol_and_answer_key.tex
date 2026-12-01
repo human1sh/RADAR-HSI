@@ -1,0 +1,29 @@
+\appendix
+\chapter{Symbol Translator \& 60-Second Self-Check Answer Key}\label{app:answers}
+
+\section{Quick Symbol Translator}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Symbol} & \textbf{Plain-English Meaning} \\
+\midrule
+$\sigma^0_{\text{HH}}, \sigma^0_{\text{HV}}$ & Calibrated radar backscatter in decibels (dB) for co-pol and cross-pol channels. \\
+$K_{\text{dB}}$ & ISRO radiometric calibration constant from \texttt{product.xml} ($\approx 69.26\,\text{dB}$). \\
+$\Delta y_{\text{az}}$ & Moving-ship azimuth displacement in SAR due to radial velocity $v_r$. \\
+$R_{rs}(\lambda)$ & Water-leaving remote sensing reflectance ($\text{sr}^{-1}$) at wavelength $\lambda$. \\
+$R_{\text{cr}}(\lambda)$ & Continuum-removed reflectance ($R / R_{\text{hull}} \in (0, 1]$). \\
+$\bm{E}, \bm{a}$ & Spectral endmember matrix and pixel abundance vector ($a_k \ge 0, \sum a_k = 1$). \\
+$\text{SAD}$ & Spectral Angle Distance (radians) between true and reconstructed spectra. \\
+$\text{RX}(\bm{x}), \text{ACE}(\bm{x})$ & Mahalanobis anomaly score and matched-filter target coherence score. \\
+\bottomrule
+\end{tabularx}
+
+\section{Answer Key to Self-Check Questions}
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Q1:} Ocean capillary waves mostly preserve horizontal polarization, keeping \texttt{HV} quiet ($\sim -28\,\text{dB}$) while metal ship hulls depolarize microwaves strongly---maximizing ship-to-sea contrast in \texttt{HV}. Oil slicks damp Bragg waves, which are brightest in \texttt{HH}, so oil-to-sea contrast is strongest in \texttt{HH}.
+  \item \textbf{Q2:} Purely random block assignment can put all eastern coastal turbid blocks into train/val and leave test blocks entirely offshore (causing missing coastal classes in test). Column-stratified macro-block assignment keeps zero block overlap while guaranteeing every split spans coastal-to-offshore regimes.
+  \item \textbf{Q3:} A ship hull occupies only $\sim 3\times 5$ pixels inside a $21\times 21$ chip. \texttt{AdaptiveAvgPool2d(1)} dilutes that compact ship peak across 25 spatial cells of ocean background, whereas \texttt{AdaptiveMaxPool2d(1)} preserves the strong polarimetric ship response directly.
+  \item \textbf{Q4:} A ship moving at $10\,\text{m/s}$ radial speed appears shifted by $\sim 834\,\text{m}$ in SAR azimuth. Without Doppler compensation, a $600\,\text{m}$ matching radius misses honest moving ships and falsely flags them as dark vessels ($65.4\%$ false-dark rate).
+  \item \textbf{Q5:} Abundance Non-Negativity ($a_k \ge 0$, no negative water) and Abundance Sum-to-One ($\sum_k a_k = 1$, fractions total 100\%). A \texttt{Softmax} layer at the encoder bottleneck enforces both constraints mathematically on every forward pass.
+  \item \textbf{Q6:} Natural phytoplankton blooms secrete surface oils that create dark patches in SAR just like crude oil, but live phytoplankton fluoresce strongly at $681\,\text{nm}$ (high FLH) and have elevated \texttt{L2C-CHL}. Checking FLH + CHL lets the gate reject biogenic blooms while escalating genuine non-algal slicks.
+  \item \textbf{Q7:} Per-scene median/IQR normalization rescales clear oligotrophic Andaman water to look numerically like the median of turbid Mumbai water. Fixing it in v3 requires \textbf{fixed physical reflectance scaling} (global physical bounds on $R_{rs}(\lambda)$) plus multi-biome training scenes across Arabian Sea and Bay of Bengal.
+\end{enumerate}

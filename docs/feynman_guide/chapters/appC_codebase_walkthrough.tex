@@ -1,0 +1,54 @@
+\chapter{Verbatim Annotated Codebase Walkthrough}\label{app:code}
+
+This appendix walks verbatim through the core production modules of \texttt{RADAR-HSI} so you can connect every physical equation and plain-English analogy in Chapters~1--8 directly to the exact lines of Python that execute on real ISRO data.
+
+\section{Polite ISRO Bhoonidhi STAC Client (\texttt{src/data/bhoonidhi.py})}
+\begin{plainbox}[What to Look For]
+Notice three production details: (1) \texttt{resolve\_bhoonidhi\_credentials} falls back cleanly to \texttt{../LUMEN/.env} without copying secrets into git; (2) \texttt{search\_online\_scenes} injects CQL2 \texttt{"Online" = "Y"} to prevent \texttt{HTTP 424} offline-tape errors; (3) \texttt{download\_product} enforces sequential $6.5\,\text{s}$ pacing, atomic \texttt{.part} staging, HTTP \texttt{Range} resume, and ZIP verification.
+\end{plainbox}
+\lstinputlisting{../../src/data/bhoonidhi.py}
+
+\section{Windowed SAR Calibration \& OCM-3 NetCDF Ingestion (\texttt{src/data/ingest.py})}
+\begin{plainbox}[What to Look For]
+Notice how \texttt{\_read\_sar\_band\_to\_utm} avoids loading $1.14\,\text{GB}$ GeoTIFFs into RAM by reading only \texttt{from\_bounds} windows, calibrates to $\sigma^0_{\text{dB}} = 20\log_{10}(\text{DN}) - K_{\text{dB}}$ using \texttt{product.xml}, reprojects both sensors onto an exact $18\times$ integer UTM grid, and erodes the coastline by $300\,\text{m}$ so harbor walls never fire vessel alarms.
+\end{plainbox}
+\lstinputlisting{../../src/data/ingest.py}
+
+\section{Dual-Pol CA/OS-CFAR \& Bragg Wind-Calm Gate (\texttt{src/radar/cfar.py})}
+\begin{plainbox}[What to Look For]
+Compare \texttt{\_box\_ring\_stats} (CA-CFAR) against \texttt{\_local\_order\_stat\_bg} (OS-CFAR with $\text{IQR} / 1.349$), see how \texttt{dual\_pol\_cfar\_detect} pairs \texttt{HV} cross-pol with a scene-adaptive \texttt{HH} floor, and inspect the border-gradient + percentile wind gate in \texttt{detect\_sar\_dark\_spots}.
+\end{plainbox}
+\lstinputlisting{../../src/radar/cfar.py}
+
+\section{Compact Dual-Pol Vessel CNN (\texttt{src/radar/vessel\_cnn.py})}
+\begin{plainbox}[What to Look For]
+Notice \texttt{nn.AdaptiveMaxPool2d(1)} preserving compact ship peaks inside $21\times 21$ chips, and the $-34\,\text{dB}$ / $-38\,\text{dB}$ calibration window tailored to real EOS-04 ocean backscatter.
+\end{plainbox}
+\lstinputlisting{../../src/radar/vessel\_cnn.py}
+
+\section{SAR Azimuth Doppler Shift \& Hungarian AIS Fusion (\texttt{src/radar/ais\_fusion.py})}
+\begin{plainbox}[What to Look For]
+Observe \texttt{sar\_azimuth\_doppler\_shift\_m} ($\Delta y_{\text{az}} = (R_s/V_{\text{sat}})v_r$), \texttt{linear\_sum\_assignment} optimal bipartite matching, and the controlled dark-vessel / spoof-ping stress test anchored onto the real SAR fleet.
+\end{plainbox}
+\lstinputlisting{../../src/radar/ais\_fusion.py}
+
+\section{Local Destriping, Continuum Removal \& Bio-Optical Indices (\texttt{src/spectral/spectroscopy.py})}
+\begin{plainbox}[What to Look For]
+See Andrew's monotone-chain upper convex hull in \texttt{continuum\_removal\_1d}, local $W=31$ column moment matching in \texttt{adaptive\_local\_destripe}, and 681\,nm Fluorescence Line Height in \texttt{compute\_marine\_spectral\_indices}.
+\end{plainbox}
+\lstinputlisting{../../src/spectral/spectroscopy.py}
+
+\section{VCA + FISTA-FCLS vs.\ \texttt{PhysicsUnmixingAE} (\texttt{src/spectral/unmixing.py})}
+\begin{plainbox}[What to Look For]
+Trace the exact Euclidean simplex projection inside \texttt{fcls\_unmix}, the \texttt{Softmax} ANC+ASC bottleneck in \texttt{PhysicsUnmixingAE}, and the held-out correlation audit against ISRO \texttt{L2C-CHL} and \texttt{L2C-TSM}.
+\end{plainbox}
+\lstinputlisting{../../src/spectral/unmixing.py}
+
+\section{RX / ACE Anomaly Detection \& Multi-Sensor Slick Gate (\texttt{src/spectral/anomaly.py})}
+\lstinputlisting{../../src/spectral/anomaly.py}
+
+\section{Band-Pruning Spectral-Spatial Transformer (\texttt{src/models/spectral\_transformer.py})}
+\lstinputlisting{../../src/models/spectral\_transformer.py}
+
+\section{ONNX FP32/INT8 Export \& Drift Guardrail (\texttt{src/deploy/onnx\_bench.py})}
+\lstinputlisting{../../src/deploy/onnx\_bench.py}

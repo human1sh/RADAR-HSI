@@ -1,0 +1,99 @@
+project:
+  name: "RADAR-HSI"
+  seed: 42
+
+paths:
+  data_raw: "data/raw"
+  data_processed: "data/processed"
+  checkpoints_dir: "checkpoints"
+  outputs_dir: "outputs"
+
+bhoonidhi:
+  base_url: "https://bhoonidhi-api.nrsc.gov.in"
+  request_delay_sec: 6.5
+  max_retries: 4
+  timeout_sec: 60
+
+aois:
+  mumbai_arabian_sea:
+    label: "Mumbai / Arabian Sea (Western Naval Command)"
+    bbox: [72.2, 18.5, 73.2, 19.4]
+    utm_epsg: 32643
+    role: "train_eval"
+    granules:
+      sar:
+        collection: "EOS-04_SAR-MRS_L2B"
+        id: "E04_SAR_MRS_29APR2025_119010321374_17689_STUC00ZTD_23820_19_DH_D_R_N18728_E072921"
+      ocm_rrs:
+        collection: "EOS-06_OCM-LAC_L2C-RRS"
+        id: "E06_OCM_LAC_13APR2025_103070349087_12568_STGORRHND_56_14_F"
+      ocm_chl:
+        collection: "EOS-06_OCM-LAC_L2C-CHL"
+        id: "E06_OCM_LAC_13APR2025_103070349087_12568_STGOCLHND_56_14_F"
+      ocm_tsm:
+        collection: "EOS-06_OCM-LAC_L2C-TSM"
+        id: "E06_OCM_LAC_13APR2025_103070349087_12568_STGOTSHND_56_14_F"
+
+  andaman_malacca:
+    label: "Andaman & Nicobar / Malacca Approach (ANC)"
+    bbox: [92.5, 11.2, 93.6, 12.5]
+    utm_epsg: 32646
+    role: "zeroshot_test"
+    granules:
+      sar:
+        collection: "EOS-04_SAR-MRS_L2B"
+        id: "E04_SAR_MRS_26NOV2026_330233928092_26411_STUC00ZTD_3491_19_DH_D_R_N11045_E092455"
+      ocm_rrs:
+        collection: "EOS-06_OCM-LAC_L2C-RRS"
+        id: "E06_OCM_LAC_30MAR2025_089060957003_12365_STGORRHND_63_14_F"
+      ocm_chl:
+        collection: "EOS-06_OCM-LAC_L2C-CHL"
+        id: "E06_OCM_LAC_30MAR2025_089060957003_12365_STGOCLHND_63_14_F"
+      ocm_tsm:
+        collection: "EOS-06_OCM-LAC_L2C-TSM"
+        id: "E06_OCM_LAC_30MAR2025_089060957003_12365_STGOTSHND_63_14_F"
+
+grid:
+  sar_gsd_m: 20.0
+  ocm_gsd_m: 360.0
+  coast_buffer_m: 300.0
+  macro_blocks_n: 5
+  split_ratios:
+    train: 0.60
+    val: 0.20
+    test: 0.20
+
+radar:
+  cfar_guard_px: 4
+  cfar_bg_px: 12
+  cfar_pfa_sigma: 4.5
+  cfar_percentile: 75.0
+  chip_size: 21
+  vessel_cnn_epochs: 15
+  vessel_cnn_lr: 1.5e-3
+  dark_spot_drop_db: 2.8
+  dark_spot_min_area_km2: 0.05
+  bragg_wind_calm_db: -18.0
+  ais_max_match_dist_m: 1500.0
+
+spectral:
+  destripe_window: 31
+  n_endmembers: 4
+  unmix_epochs: 35
+  unmix_lr: 3.0e-3
+  rx_ridge: 1.0e-4
+
+transformer:
+  patch_size: 5
+  d_model: 48
+  nhead: 4
+  epochs: 20
+  batch_size: 128
+  lr: 2.0e-3
+  band_k_ablation: [4, 6, 8]
+
+onnx:
+  opset: 17
+  drift_max_f1: 0.02
+  benchmark_runs: 30
+  warmup_runs: 5

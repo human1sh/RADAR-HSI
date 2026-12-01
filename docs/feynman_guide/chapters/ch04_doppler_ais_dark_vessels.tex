@@ -1,0 +1,44 @@
+\chapter{Catching Dark Vessels: Why Moving Ships Teleport in SAR}
+
+\section{The Weirdest Physics Trick in Maritime Radar}
+Suppose a container ship broadcasts its honest AIS GPS position at the exact second EOS-04 flies overhead. You plot the AIS dot on top of the SAR image---and the ship isn't there! It's sitting \textbf{800 meters away}, right next to its own wake!
+
+\begin{plainbox}[Why Moving Ships Shift Sideways]
+A SAR satellite measures a target's along-track (azimuth) position by measuring the \textbf{Doppler frequency shift} of the radar echo as the satellite flies past. If a ship is moving toward or away from the satellite at radial speed $v_r$, its motion adds an \emph{extra} Doppler shift. The SAR processor interprets that extra Doppler shift as an along-track position offset:
+\[
+  \Delta y_{\text{az}} = \frac{R_s}{V_{\text{sat}}} \, v_r.
+\]
+\end{plainbox}
+
+\begin{toybox}[Calculate the Ship Teleportation Distance]
+For ISRO EOS-04, slant range $R_s \approx 630{,}000\,\text{m}$ and satellite orbital speed $V_{\text{sat}} \approx 7{,}550\,\text{m/s}$, giving $R_s / V_{\text{sat}} \approx 83.4\,\text{s}$.
+A merchant tanker cruising at radial speed $v_r = 10\,\text{m/s}$ ($\approx 19.4$ knots) appears shifted by:
+\[
+  \Delta y_{\text{az}} = 83.4 \times 10 = \mathbf{834\,\text{meters!}}
+\]
+If your matching algorithm only looks within $600\,\text{m}$ of the raw AIS ping, it will falsely scream \textbf{``DARK VESSEL!''} on an honest ship!
+\end{toybox}
+
+\section{Doppler-Compensated Hungarian Matching}
+In \texttt{src/radar/ais\_fusion.py}, we:
+\begin{enumerate}[leftmargin=1.5em]
+  \item Propagate each AIS ping along SAR azimuth by $+\Delta y_{\text{az}}(v_r)$ before measuring distance to SAR hulls.
+  \item Solve \textbf{optimal one-to-one bipartite assignment} using the Hungarian algorithm (\texttt{scipy.optimize.linear\_sum\_assignment}) so crowded anchorages never greedily steal another ship's match.
+  \item Flag unmatched SAR hulls as \textbf{\texttt{DARK\_VESSEL}} alerts and unmatched AIS pings (far from any hull) as \textbf{\texttt{UNCORRELATED\_OR\_SPOOF}} alerts.
+\end{enumerate}
+
+Because Bhoonidhi's \texttt{Novasar-1\_AIS} endpoint returned \texttt{HTTP 500}, we anchored a controlled stress test directly onto the \textbf{99 real Mumbai SAR hulls} ($18\%$ dark vessels, $8\%$ spoofed ghost AIS pings, realistic $5\text{--}13\,\text{m/s}$ velocities):
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Naive Nearest-Neighbor (no Doppler):} Dark-Vessel F1 $= 0.3678$, False-Dark Rate $= \mathbf{65.4\%}$!
+  \item \textbf{Doppler-Compensated Hungarian:} Dark-Vessel F1 $= \mathbf{1.0000}$, False-Dark Rate $= \mathbf{0.0\%}$, Spoof Precision $= \mathbf{1.0000}$!
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{../../outputs/mumbai_arabian_sea/figures/03_dark_vessel_ais_correlation.png}
+  \caption{Controlled SAR--AIS stress test over the 99 real Mumbai EOS-04 vessels showing how azimuth Doppler compensation eliminates false dark-vessel alarms.}
+\end{figure}
+
+\begin{checkbox}
+\textbf{Q4.} In our stress test, why did Naive Nearest-Neighbor produce a $65.4\%$ false-dark rate even when ships were honestly broadcasting AIS?
+\end{checkbox}

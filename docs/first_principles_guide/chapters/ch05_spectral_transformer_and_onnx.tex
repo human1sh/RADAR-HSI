@@ -1,0 +1,25 @@
+\chapter{Spectral-Spatial Transformers, Band Pruning \& Edge ONNX}
+
+\section{Tokenized Spectral-Spatial Transformer with Band Gating}
+Given an OCM-3 patch $\bm{X} \in \mathbb{R}^{C \times P \times P}$ ($C=10, P=5$), \texttt{MaritimeSpectralTransformer} applies a learnable per-band importance gate $\bm{g} = \sigma(\bm{w}) \in (0, 1)^C$:
+\[
+  \tilde{\bm{X}}_b = g_b \, \bm{X}_b, \qquad \bm{z}_b = \bm{W}_e\,\text{vec}(\tilde{\bm{X}}_b) + \bm{p}_b \in \mathbb{R}^{d} \quad (d = 48).
+\]
+Prepended with a learnable $[\text{CLS}]$ token, the sequence $[\bm{z}_{\text{cls}}, \bm{z}_1, \dots, \bm{z}_C]$ passes through 2 Transformer encoder layers ($n_{\text{head}} = 4$, GELU FFN) and is trained with class-weighted cross-entropy plus an L1 band-sparsity regularizer:
+\[
+  \mathcal{L} = \mathcal{L}_{\text{CE}}(\hat{\bm{y}}, \bm{y}) + \lambda_1 \frac{1}{C} \sum_{b=1}^C \sigma(w_b), \qquad \lambda_1 = 0.02.
+\]
+
+\begin{workedbox}[40\% Downlink Compression Ablation on Mumbai]
+Ranking bands by $\sigma(w_b)$ selects the Top-6 ocean-color channels (\texttt{412, 443, 490, 510, 555, 620 nm}), retaining \textbf{$91.56\%$ accuracy and $0.9145$ Macro F1} (vs.\ $91.50\%$ / $0.9141$ on all 10 bands) and outperforming uniform 6-band spacing ($58.58\%$ / $0.5814$) by $+0.333$ F1.
+\end{workedbox}
+
+\section{ONNX FP32/INT8 Edge Deployment \& Drift Guardrail}
+Both \texttt{DualPolVesselCNN} and \texttt{MaritimeSpectralTransformer} are exported to single-file ONNX FP32 (\texttt{opset=17}) and Dynamic INT8 (\texttt{QInt8}). Every exported model must satisfy $|\text{F1}_{\text{ORT}} - \text{F1}_{\text{PT}}| \le 0.02$ on the held-out spatial test set:
+\begin{itemize}[leftmargin=1.5em]
+  \item \texttt{DualPolVesselCNN}: FP32 $0.13\,\text{ms}$ ($7{,}886\,\text{FPS}$, $164.9\,\text{KB}$, $\Delta\text{F1}=0.00000$, max diff $2.86\times 10^{-6}$); INT8 $54.7\,\text{KB}$ ($\Delta\text{F1}=0.00000$, \textbf{PASS}).
+  \item \texttt{MaritimeSpectralTransformer}: FP32 $0.53\,\text{ms}$ ($1{,}871\,\text{FPS}$, $222.9\,\text{KB}$, $\Delta\text{F1}=0.00000$); INT8 $0.36\,\text{ms}$ ($2{,}764\,\text{FPS}$, $139.1\,\text{KB}$, $\Delta\text{F1}=0.00063$, \textbf{PASS}).
+\end{itemize}
+
+\section{Honest Biome-Shift Audit: Mumbai $\to$ Andaman Zero-Shot}
+While SAR vessel verification, Bragg slick gating, and unsupervised unmixing ($\rho = 0.915$ vs.\ Andaman CHL) transferred cleanly to Andaman \& Nicobar, zero-shot \texttt{MaritimeSpectralTransformer} regime accuracy dropped to $33.22\%$ ($0.2884$ Macro F1). Root cause: per-scene median/IQR standardization in \texttt{extract\_ocm\_patches} remaps oligotrophic Bay of Bengal / Andaman reflectance into the numerical range of turbid Case-2 Arabian Sea water. Future multi-basin deployment should replace per-scene quantile scaling with fixed physical $R_{rs}$ bounds and train jointly across Case-1 and Case-2 basins.

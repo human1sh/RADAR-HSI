@@ -3,6 +3,9 @@ __pycache__/
 *.py[cod]
 *$py.class
 
+# Environment & Secrets
+.env
+
 # Unit test / coverage reports
 .cache
 .pytest_cache/
@@ -12,17 +15,29 @@ __pycache__/
 
 # Data & Large Files
 data/*.mat
+data/raw/
+data/processed/
 !data/.gitkeep
 
 # Experiment artifacts & weights
-outputs/*.png
-!outputs/.gitkeep
+checkpoints/*.pt
+checkpoints/*.onnx
+outputs/**/*.tif
+outputs/**/*.geojson
 models/*.pt
-!models/.gitkeep
 
 # Notebooks & agent workspaces
 notebooks/*.ipynb
 skills/
+
+# LaTeX build artifacts
+docs/**/*.aux
+docs/**/*.log
+docs/**/*.out
+docs/**/*.toc
+docs/**/*.fls
+docs/**/*.fdb_latexmk
+docs/**/*.synctex.gz
 
 # IDE specific files
 .vscode/

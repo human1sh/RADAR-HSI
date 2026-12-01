@@ -1,0 +1,455 @@
+{
+  "mumbai_arabian_sea": {
+    "metadata": {
+      "aoi_name": "mumbai_arabian_sea",
+      "label": "Mumbai / Arabian Sea (Western Naval Command)",
+      "bbox": [
+        72.2,
+        18.5,
+        73.2,
+        19.4
+      ],
+      "utm_epsg": 32643,
+      "sar_gsd_m": 20.0,
+      "ocm_gsd_m": 360.0,
+      "scale_factor": 18,
+      "sar_shape": [
+        5040,
+        5328
+      ],
+      "ocm_shape": [
+        280,
+        296
+      ],
+      "sar_transform": [
+        20.0,
+        0.0,
+        204336.64048500807,
+        0.0,
+        -20.0,
+        2147475.691732716
+      ],
+      "ocm_transform": [
+        360.0,
+        0.0,
+        204336.64048500807,
+        0.0,
+        -360.0,
+        2147475.691732716
+      ],
+      "k_hh_db": 69.261856,
+      "k_hv_db": 69.261856,
+      "n_ocm_bands": 10,
+      "ocm_wavelengths_nm": [
+        412.0,
+        443.0,
+        490.0,
+        510.0,
+        555.0,
+        566.0,
+        620.0,
+        670.0,
+        681.0,
+        710.0
+      ],
+      "valid_ocean_ocm_px": 25827,
+      "valid_ocean_ocm_pct": 31.16,
+      "valid_ocean_sar_px": 8138534,
+      "valid_ocean_sar_pct": 30.31,
+      "ocean_area_km2": 3255.41,
+      "synthetic": false
+    },
+    "radar": {
+      "ca_cfar_count": 171,
+      "os_cfar_count": 141,
+      "verified_count": 99,
+      "ca_density_per_100km2": 5.25278877006596,
+      "os_density_per_100km2": 4.3312468805807045,
+      "verified_density_per_100km2": 3.0410882353013458,
+      "cnn_metrics": {
+        "accuracy": 0.9397590361445783,
+        "precision": 1.0,
+        "recall": 0.8863636363636364,
+        "f1": 0.9397590361445783,
+        "roc_auc": 0.9685314685314685
+      }
+    },
+    "ais_stress_test": {
+      "n_sar_vessels": 99,
+      "naive_uncompensated": {
+        "dark_precision": 0.2318840579710145,
+        "dark_recall": 0.8888888888888888,
+        "dark_f1": 0.36781609195402304,
+        "false_dark_rate": 0.654320987654321,
+        "spoof_precision": 0.13559322033898305,
+        "predicted_dark": 69,
+        "gt_dark": 18
+      },
+      "doppler_hungarian": {
+        "dark_precision": 1.0,
+        "dark_recall": 1.0,
+        "dark_f1": 1.0,
+        "false_dark_rate": 0.0,
+        "spoof_precision": 1.0,
+        "predicted_dark": 18,
+        "gt_dark": 18
+      }
+    },
+    "slick_gate_counts": {
+      "total_sar_dark_spots": 2,
+      "low_wind_rejected": 0,
+      "biogenic_algal_rejected": 0,
+      "verified_pollution_alerts": 2
+    },
+    "unmixing": {
+      "vca_fcls": {
+        "recon_rmse": 0.00015760184941168302,
+        "sad_rad": 0.10639467090368271,
+        "chl_corr": {
+          "best_endmember": 2,
+          "pearson_r": 0.7769182920455933,
+          "spearman_rho": 0.7497946106140129,
+          "r2": 0.6036020517349243
+        },
+        "tsm_corr": {
+          "best_endmember": 3,
+          "pearson_r": 0.15450935065746307,
+          "spearman_rho": 0.15301105493179828,
+          "r2": 0.023873139172792435
+        }
+      },
+      "physics_ae": {
+        "recon_rmse": 0.0006409894251694688,
+        "sad_rad": 0.43959730863571167,
+        "chl_corr": {
+          "best_endmember": 2,
+          "pearson_r": -0.5163962244987488,
+          "spearman_rho": -0.3850190200937467,
+          "r2": 0.2666650712490082
+        },
+        "tsm_corr": {
+          "best_endmember": 2,
+          "pearson_r": 0.1435202658176422,
+          "spearman_rho": 0.14160337748287086,
+          "r2": 0.020598066970705986
+        }
+      }
+    },
+    "anomaly_metrics": {
+      "rx_auc": 0.8161811043958882,
+      "recon_auc": 0.7584456841779017,
+      "ace_auc": 0.8730616250839404,
+      "rx_recall_1pct_far": 0.0,
+      "recon_recall_1pct_far": 0.0
+    },
+    "transformer_ablation": {
+      "band_importance": [
+        0.5189743638038635,
+        0.5289029479026794,
+        0.54839026927948,
+        0.5169290900230408,
+        0.5158076882362366,
+        0.46673524379730225,
+        0.4942479729652405,
+        0.3684332072734833,
+        0.3650915026664734,
+        0.10910190641880035
+      ],
+      "wavelengths_nm": [
+        412.0,
+        443.0,
+        490.0,
+        510.0,
+        555.0,
+        566.0,
+        620.0,
+        670.0,
+        681.0,
+        710.0
+      ],
+      "ranked_bands_nm": [
+        490.0,
+        443.0,
+        412.0,
+        510.0,
+        555.0,
+        620.0,
+        566.0,
+        670.0,
+        681.0,
+        710.0
+      ],
+      "all_bands": {
+        "accuracy": 0.9149609622283182,
+        "kappa": 0.8297932625063908,
+        "f1_macro": 0.9141265064161432
+      },
+      "top_k_learned": {
+        "4": {
+          "selected_nm": [
+            412.0,
+            443.0,
+            490.0,
+            510.0
+          ],
+          "accuracy": 0.4344798480692129,
+          "kappa": 0.011117234493123185,
+          "f1_macro": 0.37704072122977916
+        },
+        "6": {
+          "selected_nm": [
+            412.0,
+            443.0,
+            490.0,
+            510.0,
+            555.0,
+            620.0
+          ],
+          "accuracy": 0.9155940071745093,
+          "kappa": 0.8299815507613076,
+          "f1_macro": 0.9145368541681906
+        },
+        "8": {
+          "selected_nm": [
+            412.0,
+            443.0,
+            490.0,
+            510.0,
+            555.0,
+            566.0,
+            620.0,
+            670.0
+          ],
+          "accuracy": 0.9160160371386369,
+          "kappa": 0.8318868762745297,
+          "f1_macro": 0.9151839065782381
+        }
+      },
+      "top_k_uniform": {
+        "4": {
+          "selected_nm": [
+            412.0,
+            510.0,
+            620.0,
+            710.0
+          ],
+          "accuracy": 0.467609200253218,
+          "kappa": -0.08926817540497178,
+          "f1_macro": 0.45488615932975124
+        },
+        "6": {
+          "selected_nm": [
+            412.0,
+            443.0,
+            510.0,
+            566.0,
+            670.0,
+            710.0
+          ],
+          "accuracy": 0.5857775902089049,
+          "kappa": 0.22646339821496597,
+          "f1_macro": 0.5814381523808667
+        },
+        "8": {
+          "selected_nm": [
+            412.0,
+            443.0,
+            490.0,
+            510.0,
+            566.0,
+            620.0,
+            670.0,
+            710.0
+          ],
+          "accuracy": 0.4279383836252374,
+          "kappa": -0.0014653161354474253,
+          "f1_macro": 0.3713346183509063
+        }
+      }
+    },
+    "onnx": {
+      "vessel_cnn": {
+        "model_name": "vessel_cnn",
+        "fp32_path": "/home/maverick/Self Study/AI+ML+DS+DL+NN/2_Projects/8_RADAR-HSI/checkpoints/vessel_cnn_fp32.onnx",
+        "int8_path": "/home/maverick/Self Study/AI+ML+DS+DL+NN/2_Projects/8_RADAR-HSI/checkpoints/vessel_cnn_int8.onnx",
+        "pytorch_fp32": {
+          "mean_ms": 0.7689842995508419,
+          "p95_ms": 0.9033040016220184,
+          "fps": 1300.4166672636784,
+          "f1": 0.9397590361445783
+        },
+        "onnx_fp32": {
+          "mean_ms": 0.12681056759902276,
+          "p95_ms": 0.1806868523999582,
+          "fps": 7885.778125069336,
+          "size_kb": 164.923828125,
+          "f1": 0.9397590361445783,
+          "f1_drift": 0.0,
+          "max_abs_diff": 2.86102294921875e-06,
+          "guardrail_passed": true
+        },
+        "onnx_int8": {
+          "mean_ms": 0.7734151658951305,
+          "p95_ms": 1.2730562986689606,
+          "fps": 1292.9666291746764,
+          "size_kb": 54.7314453125,
+          "f1": 0.9397590361445783,
+          "f1_drift": 0.0,
+          "guardrail_passed": true
+        }
+      },
+      "spectral_transformer": {
+        "model_name": "spectral_transformer",
+        "fp32_path": "/home/maverick/Self Study/AI+ML+DS+DL+NN/2_Projects/8_RADAR-HSI/checkpoints/spectral_transformer_fp32.onnx",
+        "int8_path": "/home/maverick/Self Study/AI+ML+DS+DL+NN/2_Projects/8_RADAR-HSI/checkpoints/spectral_transformer_int8.onnx",
+        "pytorch_fp32": {
+          "mean_ms": 1.0824834663556733,
+          "p95_ms": 1.502329648428713,
+          "fps": 923.8016386214516,
+          "f1": 0.9141265064161432
+        },
+        "onnx_fp32": {
+          "mean_ms": 0.534611166222021,
+          "p95_ms": 0.779007701203227,
+          "fps": 1870.518356484731,
+          "size_kb": 222.904296875,
+          "f1": 0.9141265064161432,
+          "f1_drift": 0.0,
+          "max_abs_diff": 9.298324584960938e-06,
+          "guardrail_passed": true
+        },
+        "onnx_int8": {
+          "mean_ms": 0.36175809873384424,
+          "p95_ms": 0.5100137979752616,
+          "fps": 2764.2781281193334,
+          "size_kb": 139.126953125,
+          "f1": 0.9147556707682954,
+          "f1_drift": 0.0006291643521522117,
+          "guardrail_passed": true
+        }
+      }
+    },
+    "geospatial_layers": {
+      "vessels_geojson": "/home/maverick/Self Study/AI+ML+DS+DL+NN/2_Projects/8_RADAR-HSI/outputs/mumbai_arabian_sea/geospatial/vessels.geojson",
+      "dark_vessels_geojson": "/home/maverick/Self Study/AI+ML+DS+DL+NN/2_Projects/8_RADAR-HSI/outputs/mumbai_arabian_sea/geospatial/dark_vessel_alerts.geojson",
+      "slicks_geojson": "/home/maverick/Self Study/AI+ML+DS+DL+NN/2_Projects/8_RADAR-HSI/outputs/mumbai_arabian_sea/geospatial/slick_alerts.geojson",
+      "unmixing_tif": "/home/maverick/Self Study/AI+ML+DS+DL+NN/2_Projects/8_RADAR-HSI/outputs/mumbai_arabian_sea/geospatial/unmixing_abundances.tif",
+      "rx_anomaly_tif": "/home/maverick/Self Study/AI+ML+DS+DL+NN/2_Projects/8_RADAR-HSI/outputs/mumbai_arabian_sea/geospatial/rx_anomaly.tif"
+    }
+  },
+  "zeroshot_aoi": {
+    "aoi_name": "andaman_malacca",
+    "metadata": {
+      "aoi_name": "andaman_malacca",
+      "label": "Andaman & Nicobar / Malacca Approach (ANC)",
+      "bbox": [
+        92.5,
+        11.2,
+        93.6,
+        12.5
+      ],
+      "utm_epsg": 32646,
+      "sar_gsd_m": 20.0,
+      "ocm_gsd_m": 360.0,
+      "scale_factor": 18,
+      "sar_shape": [
+        7182,
+        5994
+      ],
+      "ocm_shape": [
+        399,
+        333
+      ],
+      "sar_transform": [
+        20.0,
+        0.0,
+        445414.5874573398,
+        0.0,
+        -20.0,
+        1381917.539259968
+      ],
+      "ocm_transform": [
+        360.0,
+        0.0,
+        445414.5874573398,
+        0.0,
+        -360.0,
+        1381917.539259968
+      ],
+      "k_hh_db": 69.267662,
+      "k_hv_db": 69.267662,
+      "n_ocm_bands": 10,
+      "ocm_wavelengths_nm": [
+        412.0,
+        443.0,
+        490.0,
+        510.0,
+        555.0,
+        566.0,
+        620.0,
+        670.0,
+        681.0,
+        710.0
+      ],
+      "valid_ocean_ocm_px": 20155,
+      "valid_ocean_ocm_pct": 15.17,
+      "valid_ocean_sar_px": 6184588,
+      "valid_ocean_sar_pct": 14.37,
+      "ocean_area_km2": 2473.84,
+      "synthetic": false
+    },
+    "os_cfar_vessels": 17,
+    "verified_vessels": 8,
+    "ais_stress_test": {
+      "dark_precision": 0.5,
+      "dark_recall": 1.0,
+      "dark_f1": 0.6666666666666666,
+      "false_dark_rate": 0.14285714285714285,
+      "spoof_precision": 0.5,
+      "predicted_dark": 2,
+      "gt_dark": 1
+    },
+    "slick_gate_counts": {
+      "total_sar_dark_spots": 42,
+      "low_wind_rejected": 31,
+      "biogenic_algal_rejected": 0,
+      "verified_pollution_alerts": 11
+    },
+    "unmixing_physics_ae": {
+      "recon_rmse": 0.0005065832667860612,
+      "sad_rad": 0.05256885662674904,
+      "chl_corr": {
+        "best_endmember": 3,
+        "pearson_r": 0.8312249779701233,
+        "spearman_rho": 0.9152899354574927,
+        "r2": 0.690934956073761
+      },
+      "tsm_corr": {
+        "best_endmember": 1,
+        "pearson_r": -0.8013279438018799,
+        "spearman_rho": -0.6268242166905901,
+        "r2": 0.6421265006065369
+      }
+    },
+    "anomaly_metrics": {
+      "rx_auc": 0.7393704387584631,
+      "recon_auc": 0.6425985521263813,
+      "ace_auc": 0.5670758228553006,
+      "rx_recall_1pct_far": 0.11764705882352941,
+      "recon_recall_1pct_far": 0.011764705882352941
+    },
+    "zeroshot_spectral_transformer": {
+      "accuracy": 0.33223149168371896,
+      "kappa": 0.15739450581610936,
+      "f1_macro": 0.28843077959805624
+    },
+    "geospatial_layers": {
+      "vessels_geojson": "/home/maverick/Self Study/AI+ML+DS+DL+NN/2_Projects/8_RADAR-HSI/outputs/andaman_malacca/geospatial/vessels.geojson",
+      "dark_vessels_geojson": "/home/maverick/Self Study/AI+ML+DS+DL+NN/2_Projects/8_RADAR-HSI/outputs/andaman_malacca/geospatial/dark_vessel_alerts.geojson",
+      "slicks_geojson": "/home/maverick/Self Study/AI+ML+DS+DL+NN/2_Projects/8_RADAR-HSI/outputs/andaman_malacca/geospatial/slick_alerts.geojson",
+      "unmixing_tif": "/home/maverick/Self Study/AI+ML+DS+DL+NN/2_Projects/8_RADAR-HSI/outputs/andaman_malacca/geospatial/unmixing_abundances.tif",
+      "rx_anomaly_tif": "/home/maverick/Self Study/AI+ML+DS+DL+NN/2_Projects/8_RADAR-HSI/outputs/andaman_malacca/geospatial/rx_anomaly.tif"
+    },
+    "figure_09": "/home/maverick/Self Study/AI+ML+DS+DL+NN/2_Projects/8_RADAR-HSI/outputs/andaman_malacca/figures/09_andaman_zeroshot_mda_panel.png"
+  }
+}

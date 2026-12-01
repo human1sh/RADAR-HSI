@@ -1,0 +1,41 @@
+\chapter{Ocean Color Spectroscopy \& Spectral Unmixing (EOS-06 OCM-3)}
+
+\section{Reading the Chemical Fingerprint of Seawater}
+An RGB camera sees only 3 broad colors (Red, Green, Blue). ISRO's \textbf{EOS-06 OCM-3} \texttt{L2C-RRS} measures \textbf{10 narrow ocean-color wavelengths} (\texttt{412, 443, 490, 510, 555, 566, 620, 670, 681, 710 nm}). Each narrow band targets a specific molecule:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{412 \& 443\,nm:} Chlorophyll-$a$ absorbs strongly at $443\,\text{nm}$, while dissolved organic matter (CDOM) absorbs at $412\,\text{nm}$.
+  \item \textbf{566 \& 620\,nm:} \emph{Trichodesmium} algal blooms peak near $566\,\text{nm}$, while muddy coastal silt (Total Suspended Matter, TSM) scatters strongly at $620\,\text{nm}$.
+  \item \textbf{670, 681 \& 710\,nm:} Live phytoplankton actually \emph{glow} (fluoresce) at $681\,\text{nm}$! Measuring the peak at $681\,\text{nm}$ above the straight line joining $670$ and $710\,\text{nm}$ gives the \textbf{Fluorescence Line Height (FLH)}.
+\end{itemize}
+
+\section{Local Destriping \& Convex-Hull Continuum Removal}
+Before analyzing spectra, pushbroom sensors can have vertical detector stripes. Instead of normalizing every column to the \emph{global} ocean mean (which washes out real coastal plumes), \texttt{adaptive\_local\_destripe} compares each column only to its \textbf{local $W = 31$ column neighborhood}.
+
+Next, \textbf{Continuum Removal} stretches a rubber band tightly over the \emph{top} of the reflectance curve (the upper convex hull $R_{\text{hull}}$) and divides: $R_{\text{cr}}(\lambda) = R(\lambda) / R_{\text{hull}}(\lambda) \in (0, 1]$. Any absorption dip drops below $1.0$, revealing its exact chemical depth ($1 - R_{\text{cr}}$) independent of brightness or sun angle!
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth]{../../outputs/mumbai_arabian_sea/figures/04_ocm3_continuum_and_indices.png}
+  \caption{EOS-06 OCM-3 continuum-removed spectra across Clear Ocean, High-CHL Shelf, and High-Turbidity Mumbai waters alongside 681\,nm FLH and 620/555\,nm turbidity maps.}
+\end{figure}
+
+\section{The Smoothie Problem: Sub-Pixel Spectral Unmixing}
+Every OCM-3 pixel covers $360\,\text{m} \times 360\,\text{m}$ ($\approx 18$ football fields!). That pixel is rarely pure water or pure silt---it is a linear mixture of $P=4$ pure ingredients (\textbf{endmembers} $\bm{E}$) with fractional abundances $\bm{a}$:
+\[
+  \bm{y} \approx \bm{E}\,\bm{a}, \qquad a_k \ge 0 \text{ (ANC)}, \qquad \sum_{k=1}^{4} a_k = 1 \text{ (ASC)}.
+\]
+We compare two unmixing engines trained strictly on \texttt{train} macro-blocks and evaluated on held-out \texttt{test} blocks:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Classical VCA + FCLS:} Vertex Component Analysis finds the 4 purest ``corner'' pixels in spectral space; Fully Constrained Least Squares solves for simplex abundances $\bm{a}$. On Mumbai, VCA+FCLS achieved $\text{SAD} = 0.1064\,\text{rad}$ and \textbf{Pearson $r = 0.777$ (Spearman $\rho = 0.750$)} against ISRO's official \texttt{L2C-CHL} product!
+  \item \textbf{PhysicsUnmixingAE:} A neural encoder ending in \texttt{Softmax} (strictly guaranteeing $a_k \ge 0, \sum a_k = 1$) with a non-negative linear decoder initialized from VCA. On Andaman zero-shot, it achieved $\text{SAD} = 0.0526\,\text{rad}$ and \textbf{$r = 0.831$ ($\rho = 0.915$)} against ISRO's Andaman \texttt{L2C-CHL}!
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth]{../../outputs/mumbai_arabian_sea/figures/05_spectral_unmixing_vs_isro_gt.png}
+  \caption{Physics-constrained spectral unmixing abundance maps validated directly against ISRO's official EOS-06 L2C-CHL and L2C-TSM geophysical products.}
+\end{figure}
+
+\begin{checkbox}
+\textbf{Q5.} What two physical rules must every pixel's unmixed abundance vector $\bm{a}$ obey, and how does \texttt{PhysicsUnmixingAE} enforce both automatically?
+\end{checkbox}

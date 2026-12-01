@@ -1,0 +1,34 @@
+\chapter{Preface, Portfolio Lineage \& Summary of Verified Findings}
+
+\section{Why \texttt{RADAR-HSI} Exists in This Portfolio}
+Across five preceding Earth Observation and Scientific ML projects---\texttt{VISTAR} (4-band Cartosat-3 detection), \texttt{DRISHTI} (panchromatic lunar OHRC hazard segmentation + A* planning), \texttt{KINETIC} (3-band UV/optical PSF deconvolution), \texttt{GEOSAR} (multi-sensor SAR--optical registration + radiometric mosaicking), and \texttt{LUMEN} (16$\times$ multi-modal night-time light downscaling)---every model operated on $1\text{--}4$ spectral channels and CNN/U-Net/YOLO backbones.
+
+\texttt{RADAR-HSI} v2 deliberately closes the five remaining methodological gaps in an operational EO/SpaceTech toolkit using \textbf{100\% Indian ISRO orbital data}:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Dual-Pol SAR Statistical Signal Processing:} Calibrated C-band \texttt{HH}/\texttt{HV} CA/OS-CFAR vessel detection and Bragg wind-calm slick gating (\texttt{EOS-04 MRS L2B}).
+  \item \textbf{SAR Moving-Target Kinematics \& Bipartite Fusion:} Azimuth Doppler shift compensation $\Delta y_{\text{az}} = (R_s/V_{\text{sat}})v_r$ paired with Hungarian optimal assignment.
+  \item \textbf{10-Band Ocean Spectroscopy \& Sub-Pixel Unmixing:} Local moving-window destriping, upper convex-hull continuum removal, VCA+FISTA-FCLS, and a simplex-constrained \texttt{PhysicsUnmixingAE} validated against ISRO's official \texttt{L2C-CHL} and \texttt{L2C-TSM} rasters.
+  \item \textbf{Unsupervised Spectral Anomaly Detection:} Reed--Xiaoli (RX) Mahalanobis GLRT, Adaptive Coherence Estimator (ACE), and autoencoder residual anomaly fused with SAR dark spots.
+  \item \textbf{Non-CNN Spectral-Spatial Transformer \& Onboard Band Pruning:} Learnable per-band sparsity gates quantifying downlink compression vs.\ held-out Macro F1, compiled to single-file FP32/INT8 ONNX with a $\le 0.02$ F1 drift guardrail.
+\end{enumerate}
+
+\section{Headline Empirical Results (Real ISRO \texttt{EOS-04} + \texttt{EOS-06})}
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Pipeline Stage} & \textbf{Mumbai (\texttt{mumbai\_arabian\_sea})} & \textbf{Andaman (\texttt{andaman\_malacca}, Zero-Shot)} \\
+\midrule
+Joint Valid Ocean & $3{,}255.41\,\text{km}^2$ ($30.31\%$, \texttt{EPSG:32643}) & $2{,}473.84\,\text{km}^2$ ($14.37\%$, \texttt{EPSG:32646}) \\
+OS-CFAR $\to$ CNN Vessels & $141 \to \mathbf{99}$ (\texttt{F1 = 0.9398}, \texttt{AUC = 0.9685}) & $17 \to \mathbf{8}$ verified hulls \\
+AIS Doppler Stress Test & Dark F1 $\mathbf{1.0000}$ vs.\ Naive $0.3678$ & Dark F1 $0.6667$ (8-hull small-N) \\
+Slick Gate (Wind/Algal) & $2 \to 2$ verified alerts & $42 \to \mathbf{11}$ alerts ($31$ low-wind rejected) \\
+Spectral Unmixing & VCA CHL $r = \mathbf{0.777}$ ($\rho = 0.750$) & PhysicsAE CHL $r = \mathbf{0.831}$ ($\rho = \mathbf{0.915}$) \\
+Anomaly Detection & RX AUC $\mathbf{0.8162}$, ACE AUC $\mathbf{0.8731}$ & RX AUC $0.7394$ ($11.8\%$ Rec@1\%FAR) \\
+Transformer (10 / Top-6) & $91.50\%$ / $\mathbf{91.56\%}$ (\texttt{F1 = 0.9145}) & $33.22\%$ (\texttt{F1 = 0.2884}, biome shift) \\
+ONNX Edge (Vessel / Spec) & $0.13\,\text{ms}$ FP32 / $0.36\,\text{ms}$ INT8 (PASS) & Same single-file edge weights \\
+\bottomrule
+\end{tabular}
+\caption{Verified end-to-end real ISRO metrics from \texttt{outputs/reports/metrics.json}.}
+\end{table}

@@ -1,0 +1,56 @@
+\appendix
+\chapter{Formal Mathematical Proofs}\label{app:proofs}
+
+\begin{theorem}[KKT Optimality of Exact Euclidean Simplex Projection in FISTA-FCLS]
+Given any vector $\bm{v} \in \mathbb{R}^P$, let $v_{(1)} \ge v_{(2)} \ge \dots \ge v_{(P)}$ be its sorted entries and define
+\[
+  \rho = \max\left\{j \in \{1,\dots,P\} : v_{(j)} - \frac{1}{j}\left(\sum_{r=1}^j v_{(r)} - 1\right) > 0\right\}, \qquad
+  \theta = \frac{1}{\rho}\left(\sum_{r=1}^\rho v_{(r)} - 1\right).
+\]
+Then $\bm{a}^* = \max(\bm{v} - \theta\bm{1}, \bm{0})$ is the unique solution to $\min_{\bm{a} \in \Delta^{P-1}} \frac{1}{2}\|\bm{a} - \bm{v}\|_2^2$.
+\end{theorem}
+\begin{proof}
+The objective is strictly convex over the closed convex probability simplex $\Delta^{P-1}$, so KKT conditions are necessary and sufficient. Forming the Lagrangian
+\[
+  \mathcal{L}(\bm{a}, \theta, \bm{\mu}) = \frac{1}{2}\|\bm{a} - \bm{v}\|_2^2 + \theta\left(\sum_{k=1}^P a_k - 1\right) - \sum_{k=1}^P \mu_k a_k, \qquad \mu_k \ge 0,
+\]
+stationarity gives $a_k - v_k + \theta - \mu_k = 0$. By complementary slackness ($\mu_k a_k = 0$), whenever $a_k > 0$ we have $\mu_k = 0 \implies a_k = v_k - \theta > 0$, and whenever $a_k = 0$ we have $v_k - \theta = -\mu_k \le 0$. Thus $a_k^* = \max(v_k - \theta, 0)$. The active support $\{k : v_k > \theta\}$ must consist of the $\rho$ largest entries of $\bm{v}$; summing over this support yields $\sum_{r=1}^\rho (v_{(r)} - \theta) = 1$, which uniquely fixes $\theta$ and $\rho$.
+\end{proof}
+
+\begin{theorem}[SAR Moving-Target Azimuth Displacement via Stationary Phase]
+For a side-looking SAR with slant range $R_s$, orbital velocity $V_{\text{sat}}$, and carrier wavelength $\lambda$, a target moving with constant line-of-sight radial velocity $v_r$ focuses at azimuth offset $\Delta y_{\text{az}} = (R_s / V_{\text{sat}})\, v_r$.
+\end{theorem}
+\begin{proof}
+Expanding slant range $R(t)$ to second order around closest approach $t = 0$:
+\[
+  R(t) = \sqrt{(R_s + v_r t)^2 + (V_{\text{sat}} t)^2} \approx R_s + v_r t + \frac{V_{\text{sat}}^2}{2 R_s} t^2.
+\]
+The received echo phase is $\phi(t) = -\frac{4\pi}{\lambda} R(t)$, giving instantaneous Doppler frequency $f_D(t) = \frac{1}{2\pi}\dot{\phi}(t) = -\frac{2v_r}{\lambda} - \frac{2 V_{\text{sat}}^2}{\lambda R_s} t$. The stationary-target azimuth matched filter correlates against the reference chirp $f_{\text{ref}}(t) = -\frac{2 V_{\text{sat}}^2}{\lambda R_s} t$, peaking where $f_D(t^*) = 0 \implies t^* = -\frac{R_s v_r}{V_{\text{sat}}^2}$. Converting slow-time shift $|t^*|$ to along-track distance yields $\Delta y_{\text{az}} = V_{\text{sat}} |t^*| = (R_s / V_{\text{sat}}) v_r$.
+\end{proof}
+
+\begin{theorem}[OS-CFAR Interquartile Scale Calibration]
+If background ocean backscatter in dB follows $\mathcal{N}(\mu, \sigma^2)$, then the interquartile range satisfies $\mathbb{E}[Q_{75} - Q_{25}] = 2\Phi^{-1}(0.75)\,\sigma \approx 1.34898\,\sigma$, so $\hat{\sigma}_{\text{IQR}} = (Q_{75} - Q_{25}) / 1.349$ is a consistent, breakdown-resistant ($25\%$ breakdown point) estimator of $\sigma$.
+\end{theorem}
+\begin{proof}
+For $Z \sim \mathcal{N}(0, 1)$, $\Phi(z_{0.75}) = 0.75$ gives $z_{0.75} = \Phi^{-1}(0.75) \approx 0.67449$ and by symmetry $z_{0.25} = -0.67449$. Under affine scaling $X = \mu + \sigma Z$, $Q_{75}(X) - Q_{25}(X) = \sigma(z_{0.75} - z_{0.25}) = 1.34898\,\sigma$. Dividing by $1.349$ recovers $\sigma$ with zero bias even when up to $25\%$ of upper-tail background cells are contaminated by neighboring convoy vessels.
+\end{proof}
+
+\begin{theorem}[GLRT Derivation of RX \& Scale-Invariance of ACE]
+Let background pixels satisfy $\bm{x} \sim \mathcal{N}(\bm{\mu}, \bm{\Sigma})$ under $\mathcal{H}_0$ and $\bm{x} \sim \mathcal{N}(\bm{\mu} + \alpha \tilde{\bm{s}}, \bm{\Sigma})$ under $\mathcal{H}_1$ with unknown amplitude $\alpha \in \mathbb{R}$. Then:
+\begin{enumerate}[leftmargin=1.5em]
+  \item For unknown signal direction $\bm{\delta} = \alpha \tilde{\bm{s}}$, the GLRT is strictly monotonic in $\text{RX}(\bm{x}) = (\bm{x}-\bm{\mu})^\top \bm{\Sigma}^{-1}(\bm{x}-\bm{\mu})$.
+  \item Under unknown background variance scaling $\sigma^2 \bm{\Sigma}$ and known target direction $\tilde{\bm{s}}$, the GLRT reduces to $\text{ACE}(\bm{x}) = \frac{(\tilde{\bm{s}}^\top \bm{\Sigma}^{-1}\tilde{\bm{x}})^2}{(\tilde{\bm{s}}^\top \bm{\Sigma}^{-1}\tilde{\bm{s}})(\tilde{\bm{x}}^\top \bm{\Sigma}^{-1}\tilde{\bm{x}})}$, which is invariant to any positive scalar multiplication $\tilde{\bm{x}} \mapsto c\,\tilde{\bm{x}}$ ($c > 0$).
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(1) Maximizing the $\mathcal{H}_1$ log-likelihood over unconstrained $\bm{\delta}$ sets $\hat{\bm{\delta}} = \bm{x} - \bm{\mu}$, yielding log-likelihood ratio $2\ln\Lambda = (\bm{x}-\bm{\mu})^\top \bm{\Sigma}^{-1}(\bm{x}-\bm{\mu}) = \text{RX}(\bm{x})$.
+(2) Replacing $\tilde{\bm{x}} \mapsto c\tilde{\bm{x}}$ multiplies both numerator and denominator of $\text{ACE}(\bm{x})$ by $c^2$, cancelling identically. By Cauchy--Schwarz in the $\bm{\Sigma}^{-1}$ inner product, $0 \le \text{ACE}(\bm{x}) \le 1$, attaining $1$ iff $\tilde{\bm{x}} \propto \tilde{\bm{s}}$.
+\end{proof}
+
+\begin{proposition}[Dynamic INT8 Quantization Perturbation Bound]
+For an affine layer $\bm{y} = \bm{W}\bm{x} + \bm{b}$ with symmetric per-tensor INT8 weight quantization $\hat{\bm{W}} = \bm{W} + \bm{\Delta}_W$ where $\|\bm{\Delta}_W\|_\infty \le \frac{\|\bm{W}\|_\infty}{254}$, the output logit perturbation satisfies:
+\[
+  \|\hat{\bm{y}} - \bm{y}\|_\infty \le \frac{\|\bm{W}\|_\infty}{254}\,\|\bm{x}\|_1.
+\]
+Hence compact, normalized architectures (\texttt{DualPolVesselCNN}, \texttt{MaritimeSpectralTransformer}) exhibit negligible F1 drift ($\Delta\text{F1} \le 0.00063 \ll 0.02$).
+\end{proposition}

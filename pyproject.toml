@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "radar-hsi"
-version = "0.1.0"
-description = "Radiometric Analysis, Destriping & Automated Recognition for Hyperspectral Imagery (Pavia University Benchmark)"
+version = "0.2.0"
+description = "RADAR-HSI: Indian Ocean Maritime Domain Awareness (ISRO EOS-04 Dual-Pol SAR + EOS-06 OCM-3 Coastal Spectroscopy)"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
@@ -13,59 +13,52 @@ authors = [
     { name = "Himanshu Abhay Bhisikar" }
 ]
 keywords = [
+    "maritime-domain-awareness",
+    "synthetic-aperture-radar",
     "hyperspectral-imaging",
     "remote-sensing",
     "scientific-machine-learning",
-    "3d-cnn",
-    "radiometric-restoration",
-    "obia",
-    "pavia-university"
+    "isro",
+    "eos-04",
+    "eos-06",
 ]
-classifiers = [
-    "Development Status :: 4 - Beta",
-    "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: MIT License",
-    "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.11",
-    "Programming Language :: Python :: 3.12",
-    "Topic :: Scientific/Engineering :: Artificial Intelligence",
-    "Topic :: Scientific/Engineering :: Image Recognition",
-    "Topic :: Scientific/Engineering :: Physics"
-]
-
 dependencies = [
     "numpy>=1.24.0",
-    "scipy>=1.10.0",
+    "scipy>=1.11.0",
     "scikit-learn>=1.3.0",
-    "scikit-image>=0.21.0",
+    "scikit-image>=0.22.0",
     "torch>=2.0.0",
-    "matplotlib>=3.7.0",
-    "pandas>=2.0.0"
+    "onnx>=1.15.0",
+    "onnxruntime>=1.17.0",
+    "rasterio>=1.3.0",
+    "netCDF4>=1.6.0",
+    "h5py>=3.10.0",
+    "pyproj>=3.6.0",
+    "shapely>=2.0.0",
+    "geopandas>=0.14.0",
+    "pyyaml>=6.0",
+    "matplotlib>=3.8.0",
+    "pandas>=2.0.0",
+    "Pillow>=10.0.0",
 ]
 
 [project.optional-dependencies]
 dev = [
     "pytest>=7.4.0",
-    "ruff>=0.4.0"
+    "ruff>=0.4.0",
 ]
 
-[project.urls]
-Homepage = "https://github.com/human1sh/RADAR-HSI"
-Repository = "https://github.com/human1sh/RADAR-HSI"
-
-[tool.setuptools.packages.find]
-where = ["."]
-include = ["src*"]
+[tool.setuptools]
+packages = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
-addopts = "-v --tb=short"
+addopts = "-v --tb=short -p no:dash"
 
 [tool.ruff]
-line-length = 100
-target-version = "py310"
+line-length = 110
+target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "W"]

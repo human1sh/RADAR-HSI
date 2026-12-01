@@ -1,0 +1,41 @@
+\chapter{Spectral Transformers, Band Pruning, Edge ONNX \& Honest Limits}
+
+\section{Why a Spectral-Spatial Transformer?}
+Across our earlier projects (\texttt{VISTAR}, \texttt{DRISHTI}, \texttt{KINETIC}, \texttt{GEOSAR}, \texttt{LUMEN}), every neural model was a CNN/U-Net/YOLO. Hyperspectral bands, however, form an ordered physical \emph{sequence} across wavelength, where long-range interactions (e.g., comparing $443\,\text{nm}$ blue absorption against $681\,\text{nm}$ red fluorescence) matter just as much as local neighbors.
+
+\texttt{MaritimeSpectralTransformer} ($\sim 80\text{K}$ params) turns each band's $5 \times 5$ spatial patch into a token, attaches a learnable \textbf{Differentiable Band Selection Gate} $\sigma(w_b) \in (0, 1)$ with an L1 sparsity penalty, and runs 2 lightweight Transformer encoder blocks to classify 4 maritime regimes (\emph{Open Ocean}, \emph{Productive/Algal Shelf}, \emph{High-Turbidity Port Channel}, \emph{Spectral Anomaly}).
+
+\section{Cutting Satellite Downlink Bandwidth by 40\%}
+Satellites have tight radio downlink budgets. Our learned band gate discovered that the \textbf{Top-6 bands} (\texttt{412, 443, 490, 510, 555, 620 nm}) achieve \textbf{$91.56\%$ accuracy ($0.9145$ Macro F1)}---virtually identical to all 10 bands ($91.50\%$, $0.9141$ F1) while cutting spectral downlink volume by \textbf{40\%}, and crushing uniform 6-band spacing ($58.58\%$, $0.5814$ F1) by \textbf{+33.3 F1 points}!
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{../../outputs/mumbai_arabian_sea/figures/07_band_selection_and_transformer.png}
+  \caption{Learned OCM-3 band importance weights and Top-$K$ downlink compression ablation vs.\ uniform band spacing.}
+\end{figure}
+
+\section{0.13\,ms Edge ONNX Deployment \& Drift Guardrail}
+Both models are exported to single-file \textbf{ONNX FP32} and \textbf{Dynamic INT8} with a strict $\le 0.02$ F1 drift guardrail:
+\begin{itemize}[leftmargin=1.5em]
+  \item \texttt{DualPolVesselCNN}: PyTorch $0.77\,\text{ms} \to$ \textbf{ONNX FP32 $0.13\,\text{ms}$ ($7{,}886\,\text{FPS}$, $0.00000$ drift)} $\to$ ONNX INT8 $54.7\,\text{KB}$ ($0.00000$ drift, \textbf{PASS}).
+  \item \texttt{MaritimeSpectralTransformer}: PyTorch $1.08\,\text{ms} \to$ ONNX FP32 $0.53\,\text{ms}$ ($0.00000$ drift) $\to$ \textbf{ONNX INT8 $0.36\,\text{ms}$ ($2{,}764\,\text{FPS}$, $139.1\,\text{KB}$, $0.00063$ drift, PASS)}.
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{../../outputs/mumbai_arabian_sea/figures/08_onnx_edge_benchmark.png}
+  \caption{CPU edge latency and quantization accuracy-drift guardrail across PyTorch, ONNX FP32, and ONNX INT8.}
+\end{figure}
+
+\section{Zero-Shot Andaman Transfer \& Honest Domain-Shift Audit}
+Zero-shot inference on \textbf{Andaman \& Nicobar} ($2{,}473.84\,\text{km}^2$) with Mumbai-trained weights verified $8$ SAR vessels, rejected $31/42$ low-wind slick lookalikes, and achieved $\rho = 0.915$ unmixing correlation vs.\ ISRO Andaman \texttt{L2C-CHL}. However, zero-shot \texttt{MaritimeSpectralTransformer} regime accuracy dropped to \textbf{$33.22\%$ ($0.2884$ F1)} because per-scene quantile normalization shifts the baseline between turbid Case-2 Mumbai shelf waters and clear oligotrophic Andaman waters---an honest, instructive domain-shift finding!
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth]{../../outputs/andaman_malacca/figures/09_andaman_zeroshot_mda_panel.png}
+  \caption{Zero-shot transfer over Andaman \& Nicobar / Malacca Approach: EOS-04 verified vessels, EOS-06 ocean view, and RX anomaly / slick alerts.}
+\end{figure}
+
+\begin{checkbox}
+\textbf{Q7.} Why did per-scene median/IQR normalization hurt zero-shot transfer of \texttt{MaritimeSpectralTransformer} from Mumbai to Andaman, and how would you fix it in v3?
+\end{checkbox}

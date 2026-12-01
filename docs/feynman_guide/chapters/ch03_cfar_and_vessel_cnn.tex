@@ -1,0 +1,42 @@
+\chapter{Spotting Ships in Speckle: CFAR \& the Dual-Pol Vessel CNN}
+
+\section{The Problem with Fixed Thresholds}
+Radar images suffer from \textbf{speckle} (salt-and-pepper granular noise) and varying wind across the ocean. A fixed brightness threshold that works in calm water will fire hundreds of false alarms in a windy squall, while a threshold high enough for choppy seas will miss small patrol boats.
+
+\section{CA-CFAR vs.\ OS-CFAR (The Convoy Problem)}
+\textbf{CFAR (Constant False Alarm Rate)} draws a ``donut'' (background ring) around every candidate pixel, leaving a small ``guard moat'' so the ship's own hull doesn't contaminate the sea-background estimate:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{CA-CFAR (Cell-Averaging):} Computes the \emph{mean} and \emph{standard deviation} of the background ring. Fast, but if two ships anchor side-by-side in Mumbai harbor, Ship B raises Ship A's background average and hides Ship A (\textbf{target masking})!
+  \item \textbf{OS-CFAR (Order-Statistic):} Uses the \textbf{75th percentile} and robust interquartile range ($\text{IQR} / 1.349$) of the background ring. Even if three neighboring ships sit inside the ring, the 75th percentile stays locked onto the sea floor!
+\end{itemize}
+
+\begin{toybox}[OS-CFAR Score by Hand]
+Suppose the local \texttt{HV} sea background has $Q_{75} = -26.5\,\text{dB}$ and $Q_{25} = -29.2\,\text{dB}$. Then the robust noise scale is:
+\[
+  \hat{\sigma}_{\text{IQR}} = \frac{-26.5 - (-29.2)}{1.349} = \frac{2.7}{1.349} \approx 2.00\,\text{dB}.
+\]
+A vessel pixel at $\text{HV} = -14.5\,\text{dB}$ achieves a $z$-score of:
+\[
+  z_{\text{HV}} = \frac{-14.5 - (-26.5)}{2.00} = 6.0\sigma > 4.5\sigma \quad \Longrightarrow \quad \textbf{VESSEL TRIGGER!}
+\]
+\end{toybox}
+
+\section{Why Add a Tiny Neural Verifier (\texttt{DualPolVesselCNN})?}
+Even OS-CFAR still triggers on bright sea-clutter spikes, offshore platforms, and radar azimuth ambiguities. We crop a $21 \times 21$ dual-pol chip (\texttt{[HH\_norm, HV\_norm]}) around each OS-CFAR candidate and pass it through \texttt{DualPolVesselCNN} ($\sim 45\text{K}$ parameters, using \texttt{AdaptiveMaxPool2d} so a tiny $3\times 5$ ship hull isn't washed out by averaging over background ocean!).
+
+On real Mumbai EOS-04 SAR data ($3{,}255\,\text{km}^2$):
+\begin{itemize}[leftmargin=1.5em]
+  \item \texttt{CA-CFAR}: $171$ detections ($5.25$ / $100\,\text{km}^2$)
+  \item \texttt{OS-CFAR}: $141$ detections ($4.33$ / $100\,\text{km}^2$)
+  \item \texttt{OS-CFAR + DualPolVesselCNN}: \textbf{$99$ verified vessel hulls} ($3.04$ / $100\,\text{km}^2$), achieving \textbf{$93.98\%$ accuracy, $100\%$ precision, $88.64\%$ recall, $0.9398$ F1, and $0.9685$ ROC-AUC} on held-out spatial blocks!
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{../../outputs/mumbai_arabian_sea/figures/02_sar_cfar_vs_cnn_vessels.png}
+  \caption{Mumbai EOS-04 SAR vessel detection progression: CA-CFAR vs.\ OS-CFAR vs.\ DualPolVesselCNN verified fleet and held-out test metrics.}
+\end{figure}
+
+\begin{checkbox}
+\textbf{Q3.} Why did switching \texttt{DualPolVesselCNN} from \texttt{AdaptiveAvgPool2d(1)} to \texttt{AdaptiveMaxPool2d(1)} dramatically improve ship verification on $21\times 21$ chips?
+\end{checkbox}

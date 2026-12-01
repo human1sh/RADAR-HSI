@@ -1,0 +1,26 @@
+\chapter{C-Band Dual-Pol SAR Radiometry \& Bragg Scattering Physics}
+
+\section{Absolute Radiometric Calibration of ISRO EOS-04 L2B}
+ISRO EOS-04 (\texttt{RISAT-1A}) operates at C-band ($f_0 = 5.40\,\text{GHz}$, $\lambda \approx 5.55\,\text{cm}$) in Medium Resolution ScanSAR (\texttt{MRS L2B}, $18\,\text{m}$ pixel spacing, dual-pol \texttt{HH}/\texttt{HV}). The CEOS-ARD GeoTIFF stores 16-bit amplitude digital numbers $\text{DN} \in [0, 65535]$. Using the polarization-specific calibration constant $K_{\text{pol}}$ parsed from \texttt{product.xml} ($69.261856\,\text{dB}$ for Mumbai; $69.267662\,\text{dB}$ for Andaman):
+\begin{derivebox}[EOS-04 Sigma-Nought Calibration]
+\[
+  \sigma^0_{\text{lin}} = \frac{\text{DN}^2}{10^{K_{\text{pol}}/10}}, \qquad
+  \sigma^0_{\text{dB}} = 10\log_{10}(\sigma^0_{\text{lin}}) = 20\log_{10}(\max(\text{DN}, 1)) - K_{\text{pol}}.
+\]
+\end{derivebox}
+
+\section{Bragg Resonant Ocean Scattering \& Dual-Pol Contrast}
+For moderate incidence angles ($\theta_i \in [20^\circ, 60^\circ]$), microwave backscatter from the open ocean is governed by resonant \textbf{Bragg scattering} off wind-generated capillary-gravity waves of wavelength:
+\[
+  \Lambda_B = \frac{\lambda}{2 \sin \theta_i}.
+\]
+At C-band ($\lambda = 5.55\,\text{cm}$, $\theta_i \approx 35^\circ$), $\Lambda_B \approx 4.8\,\text{cm}$.
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Ocean clutter:} First-order tilted-Bragg scattering preserves linear polarization, yielding moderate \texttt{HH} return ($\sim -24.6\,\text{dB}$ over Mumbai) and minimal cross-pol \texttt{HV} return ($\sim -27.8\,\text{dB}$), close to the instrument noise-equivalent $\sigma^0$ ($\text{NESZ} \approx -19.1\,\text{dB}$ spec / lower empirical floor).
+  \item \textbf{Metallic ship hulls:} Double-bounce hull--sea dihedral reflections and complex trihedral deck superstructures strongly depolarize incident \texttt{H} waves, producing high target-to-clutter ratios (TCR) in \texttt{HV} even at elevated sea states.
+  \item \textbf{Damping by surface films:} Viscoelastic hydrocarbon slicks damp short capillary waves via Marangoni dissipation, collapsing $\sigma^0_{\text{HH}}$ by $3\text{--}10\,\text{dB}$. Crucially, wind speeds below $U_{10} \lesssim 3\,\text{m/s}$ fail to excite Bragg waves at all, producing \textbf{low-wind lookalikes} that must be gated using background $\sigma^0_{\text{HH}}$ and edge gradient sharpness.
+\end{itemize}
+
+\begin{pitfallbox}[Calibration Scale Shift: Synthetic vs.\ Real EOS-04]
+Fixed literature thresholds (e.g., $\sigma^0_{\text{HH}} > -12\,\text{dB}$ for ships or $-18\,\text{dB}$ for calm wind) failed on real Mumbai EOS-04 MRS L2B because calibrated ocean median $\sigma^0_{\text{HH}}$ was $-24.6\,\text{dB}$. Replacing fixed floors with scene-adaptive thresholds ($\sigma^0_{\text{HH}} > \max(\hat{\mu}_{\text{bg}}+5\,\text{dB}, -20\,\text{dB})$ and scene 20th-percentile wind gating) immediately restored robust detection across both Mumbai and Andaman.
+\end{pitfallbox}

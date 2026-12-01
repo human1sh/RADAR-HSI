@@ -1,0 +1,153 @@
+\documentclass[11pt,a4paper,oneside]{report}
+
+\usepackage[top=0.95in,bottom=0.95in,left=1.0in,right=1.0in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{float}
+\usepackage{caption}
+\usepackage[dvipsnames,svgnames]{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{hyperref}
+
+\definecolor{PrimaryNavy}{HTML}{1D3557}
+\definecolor{AccentTeal}{HTML}{0077B6}
+\definecolor{AstroPurple}{HTML}{4A2C7A}
+\definecolor{WarnAmber}{HTML}{B45309}
+\definecolor{SoftBg}{HTML}{F4F7FA}
+\definecolor{AstroBg}{HTML}{F5F0FA}
+\definecolor{CalcBg}{HTML}{EFF8F5}
+\definecolor{PitfallBg}{HTML}{FFF8EC}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=PrimaryNavy,
+  urlcolor=AccentTeal,
+  citecolor=PrimaryNavy,
+  pdftitle={First-Principles Theory, Physics, and Mathematics of RADAR-HSI},
+  pdfauthor={Himanshu Abhay Bhisikar}
+}
+
+\pagestyle{fancy}
+\setlength{\headheight}{14pt}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{PrimaryNavy}{\nouppercase{\leftmark}}}
+\fancyhead[R]{\small\textcolor{Gray}{RADAR-HSI: First-Principles Guide}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.0pt}
+
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\color{PrimaryNavy}}
+  {\filleft\Large\textsc{Chapter \thechapter}}
+  {0.6ex}
+  {\titlerule[1.2pt]\vspace{1ex}\Huge}
+  [\vspace{1ex}\titlerule]
+
+\titleformat{\section}{\normalfont\Large\bfseries\color{PrimaryNavy}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries\color{AccentTeal}}{\thesubsection}{0.8em}{}
+
+\tcbset{
+  boxrule=0.8pt, arc=3pt, left=8pt, right=8pt, top=6pt, bottom=6pt, fonttitle=\bfseries
+}
+
+\newtcolorbox{derivebox}[1][First-Principles Derivation]{
+  colback=SoftBg, colframe=PrimaryNavy, coltitle=white, title={#1}
+}
+\newtcolorbox{workedbox}[1][Worked RADAR-HSI Calculation]{
+  colback=CalcBg, colframe=AccentTeal, coltitle=white, title={#1}
+}
+\newtcolorbox{pitfallbox}[1][Empirical Discovery \& Pitfall]{
+  colback=PitfallBg, colframe=WarnAmber, coltitle=white, title={#1}
+}
+\newtcolorbox{astrobox}[1][Portfolio Lineage \& Cross-Domain Analog]{
+  colback=AstroBg, colframe=AstroPurple, coltitle=white, title={#1}
+}
+
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\scriptsize,
+  backgroundcolor=\color{SoftBg},
+  frame=single,
+  rulecolor=\color{PrimaryNavy!35},
+  breaklines=true,
+  numbers=left,
+  numberstyle=\tiny\color{Gray},
+  numbersep=5pt,
+  xleftmargin=1.2em,
+  framexleftmargin=0.8em,
+  showstringspaces=false,
+  columns=fullflexible,
+  keepspaces=true,
+  keywordstyle=\color{PrimaryNavy}\bfseries,
+  commentstyle=\color{Gray}\itshape,
+  stringstyle=\color{AccentTeal},
+  literate={σ}{{$\sigma$}}1 {λ}{{$\lambda$}}1 {μ}{{$\mu$}}1 {Σ}{{$\Sigma$}}1 {Δ}{{$\Delta$}}1 {ρ}{{$\rho$}}1 {κ}{{$\kappa$}}1 {²}{{$^2$}}1 {³}{{$^3$}}1 {×}{{$\times$}}1 {≥}{{$\ge$}}1 {≤}{{$\le$}}1 {→}{{$\to$}}1 {↓}{{$\downarrow$}}1 {↑}{{$\uparrow$}}1 {—}{{---}}1 {–}{{--}}1 {−}{{$-$}}1
+}
+
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  \vspace*{1.0cm}
+  {\large\textsc{\textcolor{AccentTeal}{A First-Principles Mathematical \& Engineering Monograph on Multi-Sensor Maritime EO}}}\\[0.75cm]
+  \rule{\textwidth}{1.8pt}\\[0.5cm]
+  {\Huge\bfseries\textcolor{PrimaryNavy}{Sovereign Maritime Domain Awareness}}\\[0.35cm]
+  {\Large\bfseries\textcolor{PrimaryNavy}{First-Principles Radar Physics, Bio-Optical Spectroscopy, and Mathematics of RADAR-HSI}}\\[0.5cm]
+  \rule{\textwidth}{1.8pt}\\[1.0cm]
+
+  {\large
+  \textit{Deriving C-Band Dual-Pol SAR Radiometry, Bragg Capillary Damping,\\
+  Order-Statistic CFAR, Moving-Target Azimuth Doppler Shift \& Hungarian\\
+  Bipartite Assignment, Convex-Hull Continuum Removal, VCA/FISTA-FCLS\\
+  Simplex Unmixing, RX/ACE GLRT Anomaly Detection, Differentiable Band\\
+  Selection Transformers, Formal Proofs, Code Walkthrough \& Interview Bank}}\\[1.1cm]
+
+  \begin{tcolorbox}[colback=SoftBg,colframe=PrimaryNavy,width=0.92\textwidth]
+    \centering
+    \textbf{ISRO Sensors:} \texttt{EOS-04 SAR MRS L2B} ($18\,\text{m} \to 20\,\text{m}$ UTM, \texttt{HH/HV}) + \texttt{EOS-06 OCM-3 L2C} ($360\,\text{m}$, 10 VNIR bands + \texttt{CHL}/\texttt{TSM})\\
+    \textbf{Validation:} Leak-Free $5\times 5$ Coastal-Stratified Macro-Blocks (Mumbai) + Zero-Shot Transfer (Andaman \& Nicobar)\\
+    \textbf{Lineage:} SciML Portfolio (\texttt{VISTAR}, \texttt{DRISHTI}, \texttt{KINETIC}, \texttt{GEOSAR}, \texttt{LUMEN}, \texttt{CELL-PINN})\\
+    \textbf{Repository:} \href{https://github.com/human1sh/RADAR-HSI}{\texttt{github.com/human1sh/RADAR-HSI}}
+  \end{tcolorbox}
+
+  \vfill
+  {\Large\textbf{Himanshu Abhay Bhisikar}}\\[0.3cm]
+  {\normalsize BS--MS Physics, IISER Pune $\cdot$ Former Researcher, IIA Bengaluru, IUCAA Pune \& IIT Indore}\\[0.55cm]
+  {\small\textcolor{Gray}{Self-Contained Technical Monograph $\cdot$ Version 2.0 (Complete Edition)}}
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+\input{chapters/ch00_preface}
+\input{chapters/ch01_sar_radiometry_and_bragg}
+\input{chapters/ch02_cfar_and_doppler_fusion}
+\input{chapters/ch03_bio_optics_and_unmixing}
+\input{chapters/ch04_rx_ace_and_multimodal_gate}
+\input{chapters/ch05_spectral_transformer_and_onnx}
+\input{chapters/appA_proofs}
+\input{chapters/appB_code_walkthrough}
+\input{chapters/appC_interview_bank}
+
+\end{document}

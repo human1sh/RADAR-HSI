@@ -1,0 +1,48 @@
+\chapter{Why Radar Sees Ships \& Why Oil Turns the Sea Black}
+
+\section{Two Kinds of Eyes in Space}
+Imagine standing on a pitch-black balcony during a monsoon storm trying to spot boats in Mumbai harbor:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{An optical camera} needs sunlight and clear skies. Clouds blind it, and night turns it off. Yet on a clear day, its 10 narrow color filters tell you whether a green patch is plankton or muddy port runoff.
+  \item \textbf{A radar satellite (ISRO EOS-04)} brings its own microwave flashlight ($\lambda \approx 5.6\,\text{cm}$, C-band). Clouds are invisible to microwaves, and it works identically at 2:00 AM.
+\end{itemize}
+
+\begin{plainbox}[The Mirror vs.\ Disco-Ball Analogy]
+Why does the ocean look \textbf{dark gray} in SAR while a metal ship looks like a \textbf{blinding white star}?
+A flat mirror reflects a flashlight beam \emph{away} from you (specular reflection), so it looks dark. Wind roughens the ocean into tiny capillary ripples that bounce a small amount of microwave energy back to the satellite (\textbf{Bragg scattering})---that is the gray sea background ($\approx -24\,\text{dB}$ in \texttt{HH}). A steel cargo hull with right-angle deck-to-sea corners acts like a \textbf{corner reflector / disco ball}, bouncing energy straight back to the satellite ($+10$ to $+25\,\text{dB}$ brighter than the sea!).
+\end{plainbox}
+
+\section{Why Dual-Polarization (\texttt{HH} + \texttt{HV}) Is a Superpower}
+EOS-04 transmits horizontally polarized waves (\texttt{H}) and records two channels:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{\texttt{HH} (co-pol):} Sensitive to both sea waves (wind/roughness) and ships. Great for seeing \textbf{dark oil slicks} against wind-roughened water.
+  \item \textbf{\texttt{HV} (cross-pol):} Simple sea waves barely twist the wave's polarization, so the ocean drops to a quiet floor ($\approx -28\,\text{dB}$). Complex metallic ship superstructures twist the polarization strongly, making ships pop out cleanly even in rough weather!
+\end{itemize}
+
+\section{The Oil-Slick Trap: Three Things That Look Identical in SAR}
+When oil spreads on water, its viscosity damps those tiny capillary ripples, turning the water into a smooth mirror that looks pitch-black in \texttt{HH} SAR. \textbf{The catch:} two completely harmless things ALSO flatten capillary ripples:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Dead-calm wind patches ($< 3\,\text{m/s}$):} No wind means no ripples, so the sea looks dark without a drop of oil.
+  \item \textbf{Natural biogenic / algal slicks:} Phytoplankton blooms secrete natural surface oils that damp ripples just like crude oil.
+\end{enumerate}
+That is why \textbf{radar alone} produces too many false alarms---and why RADAR-HSI fuses EOS-04 radar with EOS-06 10-band spectroscopy!
+
+\begin{toybox}[Calibrating Raw EOS-04 Pixels to Decibels ($\sigma^0_{\text{dB}}$)]
+Raw EOS-04 GeoTIFFs store 16-bit integers (\texttt{DN}). Inside \texttt{product.xml}, ISRO gives the exact calibration constant $K = 69.261856\,\text{dB}$. The physical radar backscatter is:
+\[
+  \sigma^0_{\text{dB}} = 20 \log_{10}(\text{DN}) - K.
+\]
+Check a typical Mumbai ocean pixel ($\text{DN}_{\text{HH}} = 245$, $\text{DN}_{\text{HV}} = 130$):
+\begin{align*}
+  \sigma^0_{\text{HH}} &= 20 \log_{10}(245) - 69.26 = 47.78 - 69.26 = -21.48\,\text{dB}, \\
+  \sigma^0_{\text{HV}} &= 20 \log_{10}(130) - 69.26 = 42.28 - 69.26 = -26.98\,\text{dB}.
+\end{align*}
+Now check a bright ship hull pixel ($\text{DN}_{\text{HH}} = 2500$):
+\[
+  \sigma^0_{\text{HH}} = 20 \log_{10}(2500) - 69.26 = 67.96 - 69.26 = -1.30\,\text{dB} \quad (\text{+20\,dB = } 100\times \text{ brighter!}).
+\]
+\end{toybox}
+
+\begin{checkbox}
+\textbf{Q1.} Why is \texttt{HV} cross-pol better than \texttt{HH} for spotting ships in rough seas, whereas \texttt{HH} is better for spotting oil slicks?
+\end{checkbox}

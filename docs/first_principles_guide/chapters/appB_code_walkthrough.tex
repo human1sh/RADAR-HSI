@@ -1,0 +1,39 @@
+\chapter{Codebase Architecture \& Mathematical Implementation Walkthrough}
+
+\section{Module-to-Theory Map}
+\begin{longtable}{@{}p{0.34\textwidth}p{0.61\textwidth}@{}}
+\toprule
+\textbf{Module} & \textbf{Mathematical / Engineering Responsibility} \\
+\midrule
+\endhead
+\texttt{src/data/bhoonidhi.py} & Polite STAC CQL2 \texttt{Online="Y"} client, cached JWT, sequential $6.5\,\text{s}$ downloads, HTTP \texttt{Range} resume. \\
+\texttt{src/data/ingest.py} & \texttt{product.xml} calibration parsing, windowed UTM SAR reprojection, CF-1.7 OCM-3 NetCDF ingestion, $300\,\text{m}$ coast buffer. \\
+\texttt{src/radar/cfar.py} & Separable CA-CFAR, percentile OS-CFAR ($\text{IQR}/1.349$), and scene-adaptive Bragg wind-calm slick gating. \\
+\texttt{src/radar/vessel\_cnn.py} & Compact \texttt{DualPolVesselCNN} ($\sim 45\text{K}$ params, \texttt{AdaptiveMaxPool2d}) + chip builder. \\
+\texttt{src/radar/ais\_fusion.py} & Azimuth Doppler shift compensation + Hungarian bipartite SAR--AIS correlation benchmark. \\
+\texttt{src/spectral/spectroscopy.py} & Local $W=31$ column destriping, Andrew's monotone-chain continuum removal, FLH/turbidity indices. \\
+\texttt{src/spectral/unmixing.py} & VCA projective simplex extraction, FISTA-FCLS, \texttt{PhysicsUnmixingAE}, and ISRO CHL/TSM correlation audit. \\
+\texttt{src/spectral/anomaly.py} & Ridge-regularized RX, ACE matched filter, AE reconstruction anomaly, and multi-sensor slick gate. \\
+\texttt{src/models/spectral\_transformer.py} & Patch-tokenized \texttt{MaritimeSpectralTransformer} + differentiable band-selection gate ablation. \\
+\texttt{src/deploy/onnx\_bench.py} & Single-file FP32 \& Dynamic INT8 ONNX export + CPU timing + $\le 0.02$ F1 guardrail. \\
+\bottomrule
+\end{longtable}
+
+\section{Core Implementation Listings}
+\subsection{Dual-Pol CFAR \& Bragg Wind Gate (\texttt{src/radar/cfar.py})}
+\lstinputlisting{../../src/radar/cfar.py}
+
+\subsection{SAR--AIS Doppler \& Hungarian Fusion (\texttt{src/radar/ais\_fusion.py})}
+\lstinputlisting{../../src/radar/ais_fusion.py}
+
+\subsection{VCA + FISTA-FCLS \& \texttt{PhysicsUnmixingAE} (\texttt{src/spectral/unmixing.py})}
+\lstinputlisting{../../src/spectral/unmixing.py}
+
+\subsection{RX / ACE \& Multi-Sensor Slick Gate (\texttt{src/spectral/anomaly.py})}
+\lstinputlisting{../../src/spectral/anomaly.py}
+
+\subsection{Spectral-Spatial Transformer \& Band Pruning (\texttt{src/models/spectral\_transformer.py})}
+\lstinputlisting{../../src/models/spectral_transformer.py}
+
+\subsection{ONNX Edge Export \& Drift Guardrail (\texttt{src/deploy/onnx\_bench.py})}
+\lstinputlisting{../../src/deploy/onnx_bench.py}

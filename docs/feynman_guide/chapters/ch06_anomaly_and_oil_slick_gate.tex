@@ -1,0 +1,30 @@
+\chapter{Anomaly Detection \& the Multi-Sensor Oil-Slick Physics Gate}
+
+\section{Finding Weird Pixels Without Labels: RX \& ACE}
+In real maritime security, nobody hands you labeled polygons of tomorrow's oil spill. You need \textbf{unsupervised anomaly detectors}:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{RX (Reed--Xiaoli) Detector:} Measures how many ``correlated standard deviations'' a pixel spectrum $\bm{x}$ sits away from the mean ocean spectrum $\bm{\mu}$ using the Mahalanobis distance $(\bm{x}-\bm{\mu})^\top \bm{\Sigma}^{-1}(\bm{x}-\bm{\mu})$. On Mumbai, RX reached \textbf{$\text{ROC-AUC} = 0.8162$}.
+  \item \textbf{ACE (Adaptive Coherence Estimator):} Projects each whitened pixel onto a specific candidate slick spectrum $\bm{s}$ and normalizes to $[0, 1]$, making it invariant to illumination scaling. On Mumbai, ACE reached \textbf{$\text{ROC-AUC} = 0.8731$}.
+  \item \textbf{Autoencoder Reconstruction Anomaly:} Pixels that cannot be reconstructed by the 4 normal ocean endmembers in \texttt{PhysicsUnmixingAE} stand out as spectral anomalies ($\text{ROC-AUC} = 0.7584$).
+\end{itemize}
+
+\section{Putting Radar + Spectroscopy Together: The 2-Stage Physics Gate}
+Remember the oil-slick trap from Chapter~1? Now we solve it cleanly in \texttt{src/spectral/anomaly.py}:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Stage 1 — SAR Bragg Wind-Calm Gate:} Any SAR dark spot whose surrounding ocean $\sigma^0_{\text{HH}}$ sits in the low-wind calm tail (or fades gently without a sharp slick boundary) is rejected as \textbf{\texttt{LOW\_WIND\_LOOKALIKE}}.
+  \item \textbf{Stage 2 — OCM-3 Biogenic Algal Gate:} Surviving candidates are mapped onto the co-registered OCM-3 grid. High chlorophyll fluorescence (\texttt{FLH} + \texttt{CHL}) without elevated RX anomaly is rejected as \textbf{\texttt{BIOGENIC\_ALGAL\_LOOKALIKE}}. Only sharp SAR depressions passing both gates are escalated as \textbf{\texttt{VERIFIED\_POLLUTION\_ALERT}}!
+\end{enumerate}
+
+\begin{industrybox}[Real Impact on Andaman \& Nicobar]
+On the Andaman \& Nicobar SAR scene, raw dark-spot detection fired \textbf{42 alerts}. Our Bragg wind-calm gate automatically rejected \textbf{31 low-wind calm-sea lookalikes (73.8\% false-alarm reduction!)}, leaving \textbf{11 verified alerts} for analyst review.
+\end{industrybox}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{../../outputs/mumbai_arabian_sea/figures/06_multimodal_oil_slick_gate.png}
+  \caption{OCM-3 RX spectral anomaly map overlaid with SAR dark-spot classifications and multi-sensor false-alarm rejection summary.}
+\end{figure}
+
+\begin{checkbox}
+\textbf{Q6.} Why does combining SAR dark spots with OCM-3 Fluorescence Line Height (FLH) reduce false oil-spill alerts?
+\end{checkbox}

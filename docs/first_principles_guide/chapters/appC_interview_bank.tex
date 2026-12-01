@@ -1,0 +1,71 @@
+\chapter{EO / SpaceTech / SciML Technical Interview Bank (22 Questions)}
+
+Targeted at technical rounds for \textbf{Pixxel, GalaxEye, SatSure, ISRO/NRSC, TCS Research (TRDDC)}, and planetary/EO SciML labs.
+
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Why fuse C-band SAR (\texttt{EOS-04}) with 10-band VNIR spectroscopy (\texttt{EOS-06 OCM-3}) for maritime domain awareness?} \\
+  \emph{Answer:} SAR penetrates clouds and darkness to locate metallic hulls and smooth surface slicks, but cannot distinguish oil chemistry from low-wind zones or algal blooms. OCM-3 supplies narrow-band bio-optical spectra (\texttt{412--710 nm}) to separate chlorophyll fluorescence (\texttt{681 nm}) and turbidity (\texttt{620 nm}) from genuine pollution anomalies.
+
+  \item \textbf{Explain \texttt{HH} vs.\ \texttt{HV} polarization physics over the ocean.} \\
+  \emph{Answer:} First-order tilted-Bragg capillary wave scattering preserves polarization, keeping \texttt{HV} quiet ($\approx -28\,\text{dB}$). Complex metallic ship superstructures strongly depolarize incident waves, maximizing ship TCR in \texttt{HV}, while capillary-wave damping by oil maximizes dark-spot contrast in \texttt{HH}.
+
+  \item \textbf{How do you convert raw ISRO EOS-04 L2B GeoTIFF DNs to physical $\sigma^0_{\text{dB}}$?} \\
+  \emph{Answer:} Parse \texttt{CalibrationConstant} ($K_{\text{pol}} \approx 69.26\,\text{dB}$) from \texttt{product.xml} and compute $\sigma^0_{\text{dB}} = 20\log_{10}(\max(\text{DN},1)) - K_{\text{pol}}$.
+
+  \item \textbf{Why did \texttt{EOS-04\_SAR-FRS1\_L2A} return \texttt{HTTP 402} on Bhoonidhi while \texttt{MRS\_L2B} succeeded?} \\
+  \emph{Answer:} Under India's Space Policy (2023), EO data finer than $5\,\text{m}$ GSD ($\sim 3\,\text{m}$ FRS1) is commercial, whereas $\ge 5\,\text{m}$ ($18\,\text{m}$ MRS L2B) is free and open.
+
+  \item \textbf{What is the difference between \texttt{HTTP 424}, \texttt{412}, and \texttt{429} on ISRO's Bhoonidhi STAC API?} \\
+  \emph{Answer:} \texttt{424} indicates an offline tape granule (avoided via CQL2 \texttt{"Online" = "Y"}); \texttt{412} rejects concurrent downloads; \texttt{429} is OpenResty rate throttling (handled via cached JWT, $6.5\,\text{s}$ sequential pacing, and exponential backoff).
+
+  \item \textbf{Why does OS-CFAR beat CA-CFAR in Mumbai Harbor anchorage?} \\
+  \emph{Answer:} CA-CFAR averages neighboring convoy ships into the background ring, raising the threshold and causing target masking. OS-CFAR uses $Q_{75}$ and $\text{IQR}/1.349$, tolerating up to $25\%$ bright target contamination.
+
+  \item \textbf{Why did switching \texttt{DualPolVesselCNN} from \texttt{AdaptiveAvgPool2d} to \texttt{AdaptiveMaxPool2d} matter?} \\
+  \emph{Answer:} A vessel occupies only $\sim 3\times 5$ pixels in a $21\times 21$ chip; global average pooling dilutes the compact hull peak by $\sim 20\times$ with ocean background, whereas max pooling preserves peak polarimetric ship features.
+
+  \item \textbf{Derive the SAR moving-target azimuth displacement $\Delta y_{\text{az}}$ and give a numeric example.} \\
+  \emph{Answer:} Radial speed $v_r$ shifts Doppler frequency by $-2v_r/\lambda$, which the SAR azimuth matched filter maps to $\Delta y_{\text{az}} = (R_s / V_{\text{sat}})v_r$. For EOS-04 ($R_s \approx 630\,\text{km}, V_{\text{sat}} \approx 7.55\,\text{km/s}$) at $v_r = 10\,\text{m/s}$, $\Delta y_{\text{az}} \approx 834\,\text{m}$.
+
+  \item \textbf{Why use the Hungarian algorithm instead of greedy nearest-neighbor for SAR--AIS matching?} \\
+  \emph{Answer:} Greedy matching depends on iteration order and can steal matches in dense shipping lanes; Hungarian (\texttt{linear\_sum\_assignment}) finds the globally optimal one-to-one bipartite assignment minimizing total distance.
+
+  \item \textbf{What causes SAR oil-slick false alarms, and how does your 2-stage gate eliminate them?} \\
+  \emph{Answer:} Calm low-wind patches ($<3\,\text{m/s}$, no Bragg waves) and biogenic algal films both damp capillary waves. Stage 1 rejects low-$\sigma^0_{\text{HH}}$ / soft-gradient patches ($31/42$ rejected on Andaman); Stage 2 rejects high-FLH/high-CHL patches lacking RX spectral anomalies.
+
+  \item \textbf{Why does \texttt{EOS-06 OCM-LAC L2C-RRS} contain 10 bands instead of 13?} \\
+  \emph{Answer:} OCM-3 has 13 physical bands (\texttt{412--1010 nm}), but NRSC's atmospheric-correction processor uses the 3 NIR bands (\texttt{780, 870, 1010 nm}) to estimate aerosol path radiance and outputs the 10 water-leaving ocean-color bands (\texttt{412--710 nm}).
+
+  \item \textbf{Why is spatially adaptive moving-window destriping ($W=31$) superior to global moment matching?} \\
+  \emph{Answer:} Global column moment matching forces turbid nearshore columns to match clear offshore means, destroying real biogeochemical gradients; local moving-window matching removes detector gain stripes while preserving regional plumes.
+
+  \item \textbf{What is continuum removal and how fast can it be computed?} \\
+  \emph{Answer:} Dividing reflectance by its upper convex hull removes multiplicative brightness/illumination slopes to isolate absorption depths $1 - R_{\text{cr}}$. Andrew's monotone-chain algorithm computes the exact upper hull in $O(C)$ per pixel.
+
+  \item \textbf{Explain Fluorescence Line Height (FLH) on OCM-3.} \\
+  \emph{Answer:} Live phytoplankton emit solar-induced chlorophyll fluorescence around $681\,\text{nm}$. FLH measures the height of $R_{rs}(681)$ above the linear baseline connecting $670$ and $710\,\text{nm}$.
+
+  \item \textbf{Why is sub-pixel spectral unmixing mandatory at $360\,\text{m}$ GSD?} \\
+  \emph{Answer:} Each $360\times 360\,\text{m}$ pixel mixes clear water, phytoplankton, coastal silt, and surface films. Hard classification discards fractional composition, whereas unmixing recovers simplex abundances ($a_k \ge 0, \sum a_k = 1$).
+
+  \item \textbf{How do you solve FCLS efficiently for $25{,}000+$ ocean pixels?} \\
+  \emph{Answer:} Vectorized accelerated projected gradient (FISTA) with Lipschitz step $1/\lambda_{\max}(\bm{E}^\top\bm{E})$ and exact closed-form Euclidean simplex projection converges in $\sim 90$ matrix multiplications across all pixels simultaneously.
+
+  \item \textbf{Why did classical VCA+FCLS beat \texttt{PhysicsUnmixingAE} on Mumbai while \texttt{PhysicsUnmixingAE} excelled on Andaman?} \\
+  \emph{Answer:} On turbid Mumbai waters, the minimum-volume regularizer pulled autoencoder endmembers slightly inward ($\text{SAD} = 0.44$ vs.\ $0.11\,\text{rad}$ for VCA+FCLS, CHL $r=0.777$). On clearer Andaman waters, \texttt{PhysicsUnmixingAE} achieved $\text{SAD}=0.053\,\text{rad}$ and CHL $\rho=0.915$.
+
+  \item \textbf{Compare RX and ACE anomaly detectors mathematically.} \\
+  \emph{Answer:} RX computes Mahalanobis distance $(\bm{x}-\bm{\mu})^\top\bm{\Sigma}^{-1}(\bm{x}-\bm{\mu})$ with no target prior ($\text{AUC}=0.816$); ACE computes scale-invariant whitened cosine similarity against a target signature $\bm{s}$ ($\text{AUC}=0.873$).
+
+  \item \textbf{Why did column-stratified $5\times 5$ macro-blocks fix our initial Mumbai test split?} \\
+  \emph{Answer:} Unstratified random macro-blocks placed all eastern turbid coastal blocks in train/val, leaving 0 turbid test pixels. Stratifying blocks along coastal-to-offshore columns preserved zero block overlap while populating all regimes in test.
+
+  \item \textbf{How did differentiable band selection cut downlink bandwidth by 40\%?} \\
+  \emph{Answer:} Per-band sigmoid gates $\sigma(w_b)$ trained with L1 sparsity ranked the Top-6 bands (\texttt{412--620 nm}), retaining $91.56\%$ accuracy ($0.9145$ F1) vs.\ $91.50\%$ on all 10 bands and beating uniform 6-band spacing by $+33.3$ F1 points.
+
+  \item \textbf{Why did zero-shot \texttt{MaritimeSpectralTransformer} drop to $33.2\%$ on Andaman, and how do you fix it?} \\
+  \emph{Answer:} Per-scene median/IQR normalization shifted oligotrophic Andaman spectra onto turbid Mumbai medians. Fixing it requires fixed physical $R_{rs}$ scaling bounds plus multi-basin Case-1/Case-2 training.
+
+  \item \textbf{Why gate ONNX INT8 deployment with an automated $\le 0.02$ F1 drift check?} \\
+  \emph{Answer:} Dynamic INT8 shrinks model footprint $2\text{--}3\times$ ($54.7\,\text{KB}$ / $139.1\,\text{KB}$) and accelerates Transformer CPU inference ($1.08 \to 0.36\,\text{ms}$), but quantization noise can degrade rare hazard classes; an automated held-out F1 guardrail guarantees safe edge deployment.
+\end{enumerate}

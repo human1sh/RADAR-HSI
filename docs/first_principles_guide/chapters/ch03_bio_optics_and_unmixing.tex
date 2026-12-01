@@ -1,0 +1,35 @@
+\chapter{Bio-Optical Spectroscopy, Continuum Removal \& Simplex Unmixing}
+
+\section{Remote Sensing Reflectance \& Spatially Adaptive Destriping}
+ISRO EOS-06 OCM-3 \texttt{L2C-RRS} provides water-leaving remote sensing reflectance $R_{rs}(\lambda) = L_w(\lambda) / E_d(\lambda)$ ($\text{sr}^{-1}$) across $C = 10$ VNIR bands (\texttt{412--710 nm}). To remove cross-track pushbroom striping without flattening natural coastal turbidity gradients, \texttt{adaptive\_local\_destripe} applies moment matching per column $c$ against the median mean/std of its local horizontal window $[c - 15, c + 15]$ whenever relative column deviation exceeds $2\%$.
+
+\section{Upper Convex-Hull Continuum Removal \& Bio-Optical Indices}
+Given a discrete spectrum $\{(\lambda_b, R_b)\}_{b=1}^C$, Andrew's monotone-chain algorithm extracts the upper convex hull vertices in $O(C)$ time; linear interpolation yields the continuum $R_{\text{hull}}(\lambda_b)$ and continuum-removed reflectance:
+\[
+  R_{\text{cr}}(\lambda_b) = \frac{R_b}{R_{\text{hull}}(\lambda_b)} \in (0, 1], \qquad D_b = 1 - R_{\text{cr}}(\lambda_b).
+\]
+Physical marine diagnostics derived from OCM-3 include Fluorescence Line Height around $681\,\text{nm}$:
+\[
+  \text{FLH} = R_{rs}(681) - \left[R_{rs}(670) + \frac{681 - 670}{710 - 670}\big(R_{rs}(710) - R_{rs}(670)\big)\right],
+\]
+the $566\,\text{nm}$ \emph{Trichodesmium} peak, $620/555\,\text{nm}$ Case-2 turbidity ratio, and $\log_{10}(\max(R_{rs}(443,490,510))/R_{rs}(555))$.
+
+\section{Linear Mixing Model: VCA + FISTA-FCLS vs.\ \texttt{PhysicsUnmixingAE}}
+Under the Linear Mixing Model, each pixel spectrum $\bm{y} \in \mathbb{R}_+^C$ is a convex combination of $P=4$ endmembers $\bm{E} \in \mathbb{R}_+^{C \times P}$:
+\[
+  \bm{y} = \bm{E}\bm{a} + \bm{\epsilon}, \qquad \bm{a} \in \Delta^{P-1} = \left\{\bm{a} \in \mathbb{R}^P : a_k \ge 0,\;\sum_{k=1}^P a_k = 1\right\}.
+\]
+
+\begin{derivebox}[Exact Simplex Projection (FISTA-FCLS) vs.\ Softmax Bottleneck]
+\begin{enumerate}[leftmargin=1.4em]
+  \item \textbf{VCA + FISTA-FCLS:} VCA projects $\bm{Y}$ onto a $(P-1)$-dimensional SVD subspace, embeds it in projective coordinates, and iteratively picks vertices maximizing orthogonal projections. FCLS minimizes $\frac{1}{2}\|\bm{E}\bm{a} - \bm{y}\|_2^2$ over $\Delta^{P-1}$ via accelerated projected gradient (FISTA) with Lipschitz constant $L = \lambda_{\max}(\bm{E}^\top \bm{E})$ and exact Euclidean simplex projection.
+  \item \textbf{\texttt{PhysicsUnmixingAE}:} An MLP encoder maps $\hat{\bm{y}} = \bm{y}/\|\bm{y}\|_2 \mapsto \bm{a} = \text{Softmax}(f_\theta(\hat{\bm{y}})) \in \Delta^{P-1}$, while a non-negative linear decoder $\bm{E}_+ = \max(\bm{E}, \epsilon)$ reconstructs $\tilde{\bm{y}} = \bm{E}_+ \bm{a}$ under composite loss:
+  \[
+    \mathcal{L} = 100\,\|\tilde{\bm{y}} - \bm{y}\|_2^2 + 0.15\,\arccos\left(\frac{\langle \tilde{\bm{y}}, \bm{y}\rangle}{\|\tilde{\bm{y}}\|_2\|\bm{y}\|_2}\right) + 5\,\|\bm{E}_+ - \bm{E}_{\text{VCA}}\|_F^2.
+  \]
+\end{enumerate}
+\end{derivebox}
+
+\begin{remark}[Empirical Comparison on Real ISRO Data]
+On Mumbai held-out blocks, classical \textbf{VCA+FCLS} achieved lower spectral angle ($\text{SAD} = 0.1064\,\text{rad}$ vs.\ $0.4396$) and stronger correlation with ISRO \texttt{L2C-CHL} ($r = 0.777, \rho = 0.750$). On clearer Andaman waters, \textbf{\texttt{PhysicsUnmixingAE}} achieved $\text{SAD} = 0.0526\,\text{rad}$ and $r = 0.831$ ($\rho = 0.915, R^2 = 0.691$) against ISRO \texttt{L2C-CHL}.
+\end{remark}

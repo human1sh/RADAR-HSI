@@ -1,0 +1,36 @@
+\chapter{Live ISRO Bhoonidhi Data, Real Pitfalls \& Leak-Free Splits}
+
+\section{Talking to ISRO's Bhoonidhi STAC API}
+Unlike toy \texttt{.mat} benchmarks from 2001, operational EO starts with querying live orbital catalogs. ISRO NRSC exposes a STAC API at \texttt{bhoonidhi-api.nrsc.gov.in}. While building \texttt{src/data/bhoonidhi.py}, we hit four real-world operational lessons that every EO engineer needs to know:
+
+\begin{pitfallbox}[Four Real Bhoonidhi API Gotchas We Caught Live]
+\begin{enumerate}[leftmargin=1.4em]
+  \item \textbf{\texttt{HTTP 402 Payment Required} on \texttt{EOS-04\_SAR-FRS1\_L2A}:} Under India's Space Policy, data finer than $5\,\text{m}$ ($\sim 3\,\text{m}$ FRS1) is commercial, whereas $\ge 5\,\text{m}$ (\texttt{EOS-04\_SAR-MRS\_L2B} at $18\,\text{m}$) is free and open.
+  \item \textbf{\texttt{HTTP 424 Failed Dependency} (``Product not online''):} Many older granules sit on offline tape storage. Filtering \texttt{/data/search} with CQL2 \texttt{"Online" = "Y"} guarantees direct API downloadability.
+  \item \textbf{\texttt{HTTP 412} \& \texttt{HTTP 429} Throttling:} Bhoonidhi forbids concurrent downloads and rate-limits rapid requests via OpenResty. Our client reuses one JWT token, sleeps $6.5\,\text{s}$ between downloads, supports HTTP \texttt{Range} resume, and backs off exponentially.
+  \item \textbf{Cloud/Sunglint Trap on OCM-3:} Our first Mumbai OCM-3 download (\texttt{23APR2025}) had \textbf{0.0\%} valid ocean inside Mumbai Harbor due to sunglint/swath edge! Screening quicklook thumbnails for ocean-blue fraction immediately found \texttt{13APR2025} (\textbf{88.4\%} clear ocean over Mumbai) and \texttt{30MAR2025} (\textbf{95.0\%} over Andaman).
+\end{enumerate}
+\end{pitfallbox}
+
+\section{Aligning Two Very Different Satellites on One Grid}
+EOS-04 SAR arrives as a giant $10{,}601 \times 10{,}601$ GeoTIFF already projected in UTM (\texttt{EPSG:32643} for Mumbai, \texttt{EPSG:32646} for Andaman) at $18\,\text{m}$ pixel spacing. EOS-06 OCM-3 arrives as a CF-1.7 NetCDF (\texttt{BAND.nc}) in latitude/longitude (\texttt{EPSG:4326}) at $\sim 360\,\text{m}$ spacing with \textbf{10 water-leaving reflectance bands} (\texttt{412--710 nm}).
+
+To fuse them without misalignment:
+\begin{enumerate}[leftmargin=1.5em]
+  \item We snap the SAR grid to $20\,\text{m}$ and the OCM-3 grid to $360\,\text{m}$---an \textbf{exact $18\times$ integer ratio} sharing the exact same top-left UTM coordinate.
+  \item We use \textbf{windowed reading} (\texttt{rasterio.windows.from\_bounds}) so we never load a $1.14\,\text{GB}$ SAR strip into RAM all at once.
+  \item We build the ocean mask from OCM-3's valid ocean pixels and \textbf{erode the coastline by $300\,\text{m}$} ($15$ SAR pixels) so harbor cranes, seawalls, and jetties never masquerade as ships!
+\end{enumerate}
+
+\section{Why Random Pixel Splits Lie (and How $5 \times 5$ Macro-Blocks Fix It)}
+Neighboring ocean pixels $360\,\text{m}$ apart share nearly identical water color and backscatter. If you randomly shuffle pixels into train and test, a model memorizes local neighborhoods and reports fake $99\%$ accuracy. Instead, we divide the ocean into a \textbf{$5 \times 5$ spatial macro-block grid} stratified across the coastal-to-offshore gradient ($60\%$ train, $20\%$ val, $20\%$ test) and discard any $5 \times 5$ patch touching a split border.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.96\textwidth]{../../outputs/mumbai_arabian_sea/figures/01_aoi_multimodal_overview.png}
+  \caption{Real ISRO multi-sensor co-registration over Mumbai / Arabian Sea ($3{,}255.41\,\text{km}^2$ joint valid ocean): EOS-04 \texttt{HH}/\texttt{HV} SAR, EOS-06 OCM-3 ocean color, official \texttt{L2C-CHL} and \texttt{L2C-TSM}, and leak-free $5\times 5$ macro-blocks.}
+\end{figure}
+
+\begin{checkbox}
+\textbf{Q2.} Why did we stratify our $5 \times 5$ macro-blocks along the East--West (coastal-to-offshore) columns instead of assigning all 25 blocks completely at random?
+\end{checkbox}

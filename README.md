@@ -1,84 +1,177 @@
-# RADAR-HSI: Radiometric Analysis, Destriping & Automated Recognition for Hyperspectral Imagery
+# RADAR-HSI — Sovereign Indian Ocean Maritime Domain Awareness & Coastal Spectroscopy
 
-[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![PyTorch](https://img.shields.io/badge/PyTorch-2.0+-ee4c2c.svg)](https://pytorch.org/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)](https://www.python.org/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-CPU%20%7C%20CUDA-ee4c2c.svg)](https://pytorch.org/)
+[![ONNX Runtime](https://img.shields.io/badge/ONNX%20Runtime-FP32%20%2B%20INT8%20Guardrail-005ced.svg)](https://onnxruntime.ai/)
+[![Tests](https://img.shields.io/badge/pytest-16%20passed-brightgreen.svg)](tests/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**RADAR-HSI** is a modular scientific machine learning (SciML) pipeline for hyperspectral remote sensing, evaluated on the **Pavia University (`PaviaU`)** airborne ROSIS sensor dataset ($610 \times 340$ pixels across $103$ spectral bands, $9$ ground-truth land-cover classes). 
+**RADAR-HSI** is a 100% Indian, multi-sensor **Maritime Domain Awareness (MDA)** and **coastal ocean-color spectroscopy** pipeline modeled after the Indian Navy's **Information Fusion Centre – Indian Ocean Region (IFC-IOR)** workflow. It fuses **ISRO EOS-04 Dual-Pol C-Band SAR (`MRS L2B`, `HH/HV`, `18 m` -> `20 m` UTM grid)** with **ISRO EOS-06 Oceansat-3 10-Band VNIR Spectroscopy (`OCM-3 L2C-RRS`, `412–710 nm`, `360 m`)** and official ISRO **`L2C-CHL` / `L2C-TSM`** geophysical products across **Mumbai / Arabian Sea (Western Naval Command)** and zero-shot over **Andaman & Nicobar / Malacca Approach (ANC)**.
 
-The repository investigates four foundational challenges in operational hyperspectral telemetry:
-1. **Spatial Autocorrelation & Data Leakage:** Quantifying the ~45% accuracy inflation caused by standard random pixel splitting versus strict spatial block cuts.
-2. **Optoelectronic Sensor Physics & Radiometric Restoration:** Modeling forward detector degradations (photon shot noise, readout noise, vertical striping, 12-bit ADC quantization) and restoring signal fidelity via spatially adaptive moving-window moment matching.
-3. **3D Spatial-Spectral Generalization:** Benchmarking 3D convolutional architectures against 1D spectral models on out-of-distribution spatial regions with strict guard-band isolation.
-4. **Object-Based Image Analysis (OBIA) & Sub-Cluster Discovery:** Combining SLIC superpixels with connected-component spatial object stratification to uncover 23 intra-class material sub-clusters without class dropout.
-
----
-
-## Architecture & Experimental Phases
-
-### Phase 1: Spatial Autocorrelation & Data Leakage Benchmark (`phase1_leakage.py`)
-Standard pixel-wise random splits allow neighboring pixels—which share strong spatial autocorrelation—to leak across training and test sets. Phase 1 contrasts stratified random pixel splits against a strict North/South spatial block cut at `row = 305`, evaluating across all 9 target classes (`labels=1..9`, `zero_division=0`) to prevent skewed Macro F1 scores from absent test classes.
-
-| Model Architecture | Split Strategy | Accuracy | Cohen's $\kappa$ | Macro F1 | Accuracy Inflation ($\Delta$) |
-| :--- | :--- | :---: | :---: | :---: | :---: |
-| **SAM (Physics Baseline)** | Random Split | 56.75% | 0.4740 | 0.6245 | — |
-| **PCA + RBF SVM** | Random Split | 93.98% | 0.9198 | 0.9254 | — |
-| **PCA + RBF SVM** | Spatial Block Cut | 47.07% | 0.3816 | 0.4123 | **+46.90%** |
-| **PyTorch 1D-CNN** | Random Split | 95.31% | 0.9377 | 0.9381 | — |
-| **PyTorch 1D-CNN** | Spatial Block Cut | 50.77% | 0.4271 | 0.5138 | **+44.54%** |
+- **Operational Brief (IFC-IOR / Maritime Security):** [outputs/reports/MARITIME_BRIEF.md](outputs/reports/MARITIME_BRIEF.md)
+- **Technical Ablation & Verification Report:** [outputs/reports/REPORT_TECHNICAL.md](outputs/reports/REPORT_TECHNICAL.md)
+- **Learning Guides (`113` pages total, LaTeX + Compiled PDFs):**
+  - [RADAR-HSI Feynman-Style Guide (72 pages, PDF)](docs/feynman_guide/RADAR_HSI_Feynman_Guide.pdf) — Zero-jargon intuition-first guide with analogies, by-hand calculations, real Bhoonidhi pitfalls, all 9 figures embedded, zero-shot Andaman audit, symbol translator, self-check answer key, and a verbatim annotated walkthrough of the core `src/` modules.
+  - [RADAR-HSI First-Principles Guide (41 pages, PDF)](docs/first_principles_guide/RADAR_HSI_First_Principles_Guide.pdf) — Graduate-level derivations (EOS-04 radiometry, Bragg damping, OS-CFAR, SAR azimuth Doppler shift, continuum removal, VCA/FISTA-FCLS, RX/ACE GLRT, Spectral Transformer + ONNX), formal proofs appendix, mathematical code walkthrough, and a 22-question Pixxel/GalaxEye/ISRO/TRDDC interview bank.
 
 ---
 
-### Phase 2: Sensor Noise Degradation & Radiometric Restoration (`phase2_restoration.py`)
-Simulates realistic airborne/spaceborne payload degradation using isolated pseudo-random generators (`np.random.default_rng`) and evaluates a two-stage radiometric restoration pipeline:
-* **Spatially Adaptive Column De-striping:** Uses a localized horizontal moving window ($W = 31$) for column moment matching, eliminating sensor striping while preventing over-smoothing of contiguous natural terrain (e.g., wide meadows).
-* **Savitzky-Golay Spectral Smoothing:** Suppresses high-frequency readout noise while preserving narrow mineral and vegetation absorption features.
-
-| Readout Noise ($\sigma$) | Unrestored Accuracy | Restored Accuracy | Net Recovery ($\Delta$) | Regime Interpretation |
-| :---: | :---: | :---: | :---: | :--- |
-| **0.001** | 84.06% | 74.78% | -9.28% | Minor over-smoothing penalty on pristine optical data |
-| **0.010** | 47.56% | **51.92%** | **+4.36%** | Significant recovery across urban roofs and roads |
-| **0.030** | 13.40% | **17.81%** | **+4.42%** | Suppresses salt-and-pepper spectral collapse |
-| **0.080** | 3.97% | **4.85%** | **+0.88%** | Prevents metric inversion under extreme noise |
-| **0.150** | 3.31% | 3.28% | -0.03% | Signal saturation near random chance |
-
----
-
-### Phase 3: 3D Spatial-Spectral CNN Generalization (`phase3_spatial3D.py`)
-Extracts $3 \times 3 \times 103$ spatial-spectral cubes around target pixels. To guarantee zero spatial patch leakage across the `row = 305` boundary, a 1-pixel guard band (`guard_row = 305`) purges patch centers touching or adjacent to the split line ($14,608$ train patches / $28,000$ test patches).
-
-| Model Architecture | Split Strategy | Accuracy | Cohen's $\kappa$ | Macro F1 | Generalization Gain |
-| :--- | :--- | :---: | :---: | :---: | :---: |
-| **PyTorch 1D Spectral CNN** | Spatial Block (`guard_row=305`) | 50.15% | 0.4196 | 0.5000 | Baseline |
-| **PyTorch 3D Spatial-Spectral CNN** | Spatial Block (`guard_row=305`) | **57.36%** | **0.4997** | **0.6164** | **+7.21% Accuracy** |
-
----
-
-### Phase 4: Unsupervised & Constrained OBIA Discovery (`phase4_unsupervised_pipeline.py`)
-Combines spatial superpixel segmentation with unsupervised intra-class clustering:
-* **Phase 4A (Double-Blind SLIC):** Unconstrained SLIC superpixel segmentation ($N_{\text{segments}} = 250$, compactness $m = 10$) locks onto physical object boundaries without ground-truth supervision, achieving $\text{NMI} = 0.4878$.
-* **Phase 4B (GT-Constrained Discovery & Object Stratification):** Performs K-Means sub-clustering within ground-truth boundaries to uncover **23 distinct intra-class material sub-clusters** (e.g., separating moisture and canopy density variations within Meadows). Uses `scipy.ndimage.label` connected-component extraction to stratify physical spatial objects per parent class, achieving **100% test class coverage (9/9 classes)** and **53.48% accuracy (0.5482 Macro F1)** on object-level 3D-CNN validation.
-
----
-
-## Repository Structure
+## Architecture Overview
 
 ```text
-RADAR-HSI/
+ISRO Bhoonidhi STAC (Online="Y" CQL2)
+ ├── EOS-04 SAR MRS L2B (HH / HV, K_cal from product.xml) ──► Windowed UTM (20 m)
+ │      ├── CA-CFAR & OS-CFAR + DualPolVesselCNN (~45K) ──► Verified Fleet + AIS Doppler-Hungarian Stress Test
+ │      └── SAR Dark-Spot Detector + Bragg Wind-Calm Gate ──┐
+ │                                                          ├──► Multi-Sensor Pollution Gate (GeoJSON Alerts)
+ └── EOS-06 OCM-3 L2C (10-Band RRS 412–710 nm + CHL + TSM) ─┘──► UTM (360 m, 5×5 Leak-Free Macro-Blocks)
+        ├── Spatially Adaptive Local Destriping (W=31) + Convex-Hull Continuum Removal + FLH/Turbidity
+        ├── VCA+FCLS vs. PhysicsUnmixingAE (ANC + ASC) ──► Validated vs. ISRO L2C-CHL & L2C-TSM
+        ├── RX (Reed-Xiaoli) / ACE / AE Reconstruction Anomaly Detection
+        └── MaritimeSpectralTransformer + Differentiable Band Selector ──► ONNX FP32/INT8 Edge Deployment
+```
+
+---
+
+## 1. Sovereign Multi-Sensor Datasets & Leak-Free Splits
+
+| AOI | Role | UTM CRS | SAR Grid (`20 m`) | OCM-3 Grid (`360 m`) | Joint Valid Ocean |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **`mumbai_arabian_sea`** *(Western Naval Command)* | Train / Val / Test | `EPSG:32643` | `5040 × 5328` | `280 × 296 × 10` | **`3,255.41 km²`** (`30.31%`) |
+| **`andaman_malacca`** *(Andaman & Nicobar Command)* | Zero-Shot Held-Out | `EPSG:32646` | `7182 × 5994` | `399 × 333 × 10` | **`2,473.84 km²`** (`14.37%`) |
+
+- **OCM-3 Wavelengths (`L2C-RRS`):** `[412, 443, 490, 510, 555, 566, 620, 670, 681, 710]` nm (`10` ocean-color bands parsed from `BAND.nc`).
+- **Leak-Free Partitioning:** Disjoint `5 × 5` spatial macro-blocks stratified across the coastal-to-offshore gradient (`60%` train / `20%` val / `20%` test) with patch guard-band isolation.
+
+![Mumbai Multi-Sensor Overview](outputs/mumbai_arabian_sea/figures/01_aoi_multimodal_overview.png)
+
+---
+
+## 2. Dual-Pol SAR Vessel Detection & Controlled AIS Stress Test (`mumbai_arabian_sea`)
+
+- **CFAR & Deep Verification:** `CA-CFAR` flagged `171` triggers (`5.25` / 100 km²), `OS-CFAR` flagged `141` candidates (`4.33` / 100 km²), and `DualPolVesselCNN` verified **`99` vessel hulls** (`3.04` / 100 km²) with **`Accuracy = 93.98%`**, **`Precision = 100.00%`**, **`Recall = 88.64%`**, **`F1 = 0.9398`**, and **`ROC-AUC = 0.9685`** on held-out spatial blocks.
+- **Doppler-Compensated AIS Correlation Stress Test:** Over the `99` verified real SAR hulls (with controlled moving-target azimuth Doppler shifts and `8%` spoofed ghost AIS pings):
+
+| Matching Strategy | Dark-Vessel Precision | Dark-Vessel Recall | Dark-Vessel F1 | False-Dark Rate (↓) | Spoof-Ping Precision |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Naive Nearest-Neighbor (Uncompensated)** | 0.2319 | 0.8889 | 0.3678 | 0.6543 | 0.1356 |
+| **Doppler-Compensated Hungarian** | **1.0000** | **1.0000** | **1.0000** | **0.0000** | **1.0000** |
+
+| SAR CFAR vs. Dual-Pol CNN | Dark-Vessel AIS Correlation |
+| :---: | :---: |
+| ![SAR Vessel Detection](outputs/mumbai_arabian_sea/figures/02_sar_cfar_vs_cnn_vessels.png) | ![SAR-AIS Correlation](outputs/mumbai_arabian_sea/figures/03_dark_vessel_ais_correlation.png) |
+
+---
+
+## 3. OCM-3 Spectroscopy, Physics-Constrained Unmixing & Slick Physics Gate
+
+- **Unmixing vs. Official ISRO `L2C-CHL` & `L2C-TSM` (Held-Out Test Blocks):**
+
+| Unmixing Engine | Recon RMSE (↓) | SAD (rad, ↓) | Max CHL Pearson `r` | Max CHL Spearman `ρ` | Max TSM Pearson `r` |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **VCA + FCLS** *(Simplex Classical)* | **0.00016** | **0.1064** | **0.777** (`R² = 0.604`) | **0.750** | **0.155** |
+| **PhysicsUnmixingAE** *(Softmax ANC+ASC)* | 0.00064 | 0.4396 | -0.516 (`R² = 0.267`) | -0.385 | 0.144 |
+
+- **Spectral Anomaly & Oil-Slick Physics Gate:**
+  - Mumbai OCM-3 anomaly ROC-AUC: **`RX = 0.8162`**, **`ACE = 0.8731`**, **`AE Reconstruction = 0.7584`**.
+  - On Mumbai, `2` SAR dark-spot depressions passed both the Bragg wind-calm gate and OCM-3 algal/FLH gate as verified pollution alerts; on Andaman (`42` dark spots), the Bragg gate rejected **`31` low-wind calm-sea lookalikes**, retaining **`11` verified slick alerts**.
+
+| Continuum Removal & Marine Indices | Unmixing vs. ISRO CHL / TSM | Multi-Sensor Oil-Slick Gate |
+| :---: | :---: | :---: |
+| ![OCM-3 Spectroscopy](outputs/mumbai_arabian_sea/figures/04_ocm3_continuum_and_indices.png) | ![Spectral Unmixing](outputs/mumbai_arabian_sea/figures/05_spectral_unmixing_vs_isro_gt.png) | ![Slick Gate](outputs/mumbai_arabian_sea/figures/06_multimodal_oil_slick_gate.png) |
+
+---
+
+## 4. Spectral-Spatial Transformer, Band Pruning & ONNX Edge Deployment
+
+- **Onboard Downlink Compression Ablation (`MaritimeSpectralTransformer`):**
+
+| Band Subset | Selected Wavelengths (nm) | Test Accuracy | Kappa (`κ`) | Macro F1 |
+| :--- | :--- | :---: | :---: | :---: |
+| **All 10 Bands** | `412–710` nm | 91.50% | 0.8298 | 0.9141 |
+| **Top-8 Learned** | `412, 443, 490, 510, 555, 566, 620, 670` | **91.60%** | **0.8319** | **0.9152** |
+| **Top-6 Learned** *(40% bandwidth cut)* | `412, 443, 490, 510, 555, 620` | **91.56%** | **0.8300** | **0.9145** |
+| **Top-6 Uniform** *(baseline)* | `412, 443, 510, 566, 670, 710` | 58.58% | 0.2265 | 0.5814 |
+| **Top-4 Learned** | `412, 443, 490, 510` | 43.45% | 0.0111 | 0.3770 |
+
+- **ONNX Runtime CPU Edge Benchmark (`<= 0.02` F1 Drift Guardrail):**
+
+| Model | Runtime | Mean Latency (ms) | Throughput (FPS) | Size (KB) | F1 | `|Δ F1|` | Guardrail |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `DualPolVesselCNN` | PyTorch FP32 | 0.77 | 1,300 | — | 0.9398 | — | baseline |
+| `DualPolVesselCNN` | **ONNX FP32** | **0.13** | **7,886** | 164.9 | 0.9398 | **0.00000** | **PASS** |
+| `DualPolVesselCNN` | ONNX INT8 | 0.77 | 1,293 | **54.7** | 0.9398 | **0.00000** | **PASS** |
+| `MaritimeSpectralTransformer` | PyTorch FP32 | 1.08 | 924 | — | 0.9141 | — | baseline |
+| `MaritimeSpectralTransformer` | ONNX FP32 | 0.53 | 1,871 | 222.9 | 0.9141 | **0.00000** | **PASS** |
+| `MaritimeSpectralTransformer` | **ONNX INT8** | **0.36** | **2,764** | **139.1** | 0.9148 | **0.00063** | **PASS** |
+
+| Differentiable Band Selection Ablation | ONNX CPU Edge Benchmark |
+| :---: | :---: |
+| ![Band Selection](outputs/mumbai_arabian_sea/figures/07_band_selection_and_transformer.png) | ![ONNX Benchmark](outputs/mumbai_arabian_sea/figures/08_onnx_edge_benchmark.png) |
+
+---
+
+## 5. Zero-Shot Held-Out Transfer: Andaman & Nicobar / Malacca Approach
+
+Applying the Mumbai-trained checkpoints directly to **`andaman_malacca`** (`2,473.84 km²` joint valid ocean) with **zero retraining**:
+- **SAR Fleet & Slick Gate:** `17` `OS-CFAR` candidates, `8` `DualPolVesselCNN`-verified vessels, and `31 / 42` low-wind SAR dark spots filtered by the Bragg gate (`11` verified slick alerts).
+- **Zero-Shot Unmixing & Anomaly Detection:** `PhysicsUnmixingAE` achieved **`SAD = 0.0526 rad`** and correlated strongly with official ISRO Andaman `L2C-CHL` (**`pearson_r = 0.831`, `spearman_rho = 0.915`, `R² = 0.691`**) and `L2C-TSM` (`pearson_r = -0.801`); `RX AUC = 0.7394`.
+- **Coastal Regime Domain Shift (Honest Limitation):** Zero-shot `MaritimeSpectralTransformer` regime accuracy drops from `91.50%` (turbid Case-2 Mumbai shelf) to **`33.22%` (`Macro F1 = 0.2884`)** in oligotrophic Andaman waters due to per-scene quantile normalization shifting spectral baselines across biomes.
+
+![Andaman Zero-Shot MDA Panel](outputs/andaman_malacca/figures/09_andaman_zeroshot_mda_panel.png)
+
+---
+
+## 6. Methodological Scope & Honest Limitations
+
+1. **AIS & Scatterometer API Availability:** `Novasar-1_AIS` returned `HTTP 500` on Bhoonidhi and `EOS-06_SCAT_2B` had no `Online="Y"` granules; consequently, AIS dark-vessel correlation is evaluated as a controlled Doppler/AIS-dropout stress test over the real Mumbai SAR vessel fleet, and wind-calm gating relies on calibrated SAR ocean $\sigma^0_{\text{HH}}$.
+2. **OCM-3 `L2C-RRS` Band Count:** NRSC's `L2C-RRS` NetCDF delivers the `10` ocean-color bands (`412–710 nm`) and omits the `3` NIR atmospheric-correction bands (`780, 870, 1010 nm`).
+
+---
+
+## 7. Repository Structure & Quickstart
+
+```text
+8_RADAR-HSI/
+├── .github/workflows/ci.yml            # GitHub Actions CI (pytest on Python 3.11)
+├── configs/default.yaml                # Verified Bhoonidhi IDs, UTM grids, CFAR/spectral/ONNX params
 ├── src/
-│   ├── dataset.py                      # PaviaU .mat ingestion, normalization, and spatial splits
-│   ├── phase1_baseline.py              # SAM, PCA+SVM, and 1D-CNN leakage benchmarks
-│   ├── phase2_simulator.py             # Forward optoelectronic sensor noise engine
-│   ├── phase2_restoration.py           # Moving-window column destriping & Savitzky-Golay filter
-│   ├── phase3_spatial_nn.py            # 3D Spatial-Spectral CNN & guard-band patch extraction
-│   ├── phase4a_unconstrained_slic.py   # Double-blind SLIC superpixel segmentation
-│   └── phase4b_constrained_discovery.py # Connected-component stratification & sub-cluster discovery
-├── tests/                              # Pytest unit test suite (11 verified tests)
-├── outputs/                            # Generated classification maps, SNR curves, and OBIA panels
-├── phase1_leakage.py                   # CLI entrypoint for Phase 1
-├── phase2_restoration.py               # CLI entrypoint for Phase 2
-├── phase3_spatial3D.py                 # CLI entrypoint for Phase 3
-├── phase4_unsupervised_pipeline.py     # CLI entrypoint for Phase 4
-├── pyproject.toml                      # Project metadata and dependencies
-└── README.md
+│   ├── config.py                       # YAML loader & deterministic seeding
+│   ├── data/
+│   │   ├── bhoonidhi.py                # Bhoonidhi STAC client (Online="Y" CQL2, polite backoff, Range resume)
+│   │   ├── ingest.py                   # Windowed EOS-04 SAR calibration + OCM-3 NetCDF UTM reprojection
+│   │   └── synthetic.py                # Synthetic maritime scene generator & stratified 5x5 macro-blocks
+│   ├── radar/
+│   │   ├── cfar.py                     # Dual-Pol CA/OS-CFAR vessel detector + Bragg wind-calm gate
+│   │   ├── vessel_cnn.py               # DualPolVesselCNN (~45K params) trainer & chip builder
+│   │   └── ais_fusion.py               # Azimuth Doppler shift + Hungarian AIS dark-vessel benchmark
+│   ├── spectral/
+│   │   ├── spectroscopy.py             # Local moving-window destriping, continuum removal, FLH & turbidity
+│   │   ├── unmixing.py                 # VCA+FCLS vs. PhysicsUnmixingAE + ISRO CHL/TSM validation
+│   │   └── anomaly.py                  # RX, ACE, AE reconstruction anomaly + multi-sensor slick gate
+│   ├── models/spectral_transformer.py  # MaritimeSpectralTransformer + differentiable band selector
+│   ├── deploy/onnx_bench.py            # FP32/INT8 ONNX export & <= 0.02 F1 drift guardrail
+│   ├── viz/diagnostics.py              # 9 publication figures (300 DPI) + QGIS GeoJSON/GeoTIFF exporter
+│   └── pipeline.py                     # End-to-end orchestration & Markdown/JSON reporting
+├── tests/                              # 16 self-contained pytest unit tests
+├── outputs/                            # Figures, QGIS GeoJSON/GeoTIFFs, and reports
+├── main.py                             # Unified CLI
+├── Makefile
+└── pyproject.toml
+```
+
+```bash
+pip install -r requirements.txt
+
+# Configure Bhoonidhi credentials (copy .env.example -> .env)
+cp .env.example .env
+
+# Run full Mumbai pipeline (download -> ingest -> radar -> spectral -> transformer -> onnx -> reports)
+python main.py all
+
+# Run zero-shot transfer on Andaman & Nicobar / Malacca Approach
+python main.py aoi --name andaman_malacca
+
+# Run self-contained unit tests (no raw satellite downloads required)
+pytest
 ```

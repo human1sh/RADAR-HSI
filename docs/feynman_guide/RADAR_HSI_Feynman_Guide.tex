@@ -1,0 +1,166 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+\usepackage[top=1.0in,bottom=1.0in,left=1.05in,right=1.05in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{float}
+\usepackage{caption}
+\usepackage[dvipsnames,svgnames]{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{hyperref}
+
+\definecolor{PrimaryNavy}{HTML}{1D3557}
+\definecolor{AccentTeal}{HTML}{0077B6}
+\definecolor{AstroPurple}{HTML}{5B2C83}
+\definecolor{IndCyan}{HTML}{0E7490}
+\definecolor{ToyGreen}{HTML}{1B6B4A}
+\definecolor{WarnAmber}{HTML}{B45309}
+\definecolor{SoftBg}{HTML}{F4F7FA}
+\definecolor{AstroBg}{HTML}{F7F2FC}
+\definecolor{IndBg}{HTML}{ECFEFF}
+\definecolor{ToyBg}{HTML}{EFF9F4}
+\definecolor{PitfallBg}{HTML}{FFF8EC}
+\definecolor{CheckBg}{HTML}{F0F4FF}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=PrimaryNavy,
+  urlcolor=AccentTeal,
+  pdftitle={RADAR-HSI from Zero: A Feynman-Style Guide to Sovereign Indian Ocean Maritime Domain Awareness},
+  pdfauthor={Himanshu Abhay Bhisikar}
+}
+
+\pagestyle{fancy}
+\setlength{\headheight}{14.5pt}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{PrimaryNavy}{\nouppercase{\leftmark}}}
+\fancyhead[R]{\small\textcolor{Gray}{RADAR-HSI from Zero (Feynman Edition)}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.0pt}
+
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\color{PrimaryNavy}}
+  {\filleft\Large\textsc{Chapter \thechapter}}
+  {0.6ex}
+  {\titlerule[1.2pt]\vspace{1ex}\Huge}
+  [\vspace{1ex}\titlerule]
+
+\titleformat{\section}{\normalfont\Large\bfseries\color{PrimaryNavy}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries\color{AccentTeal}}{\thesubsection}{0.8em}{}
+
+\tcbset{
+  boxrule=0.8pt, arc=4pt, left=10pt, right=10pt, top=7pt, bottom=7pt, fonttitle=\bfseries
+}
+
+\newtcolorbox{plainbox}[1][In Plain English]{
+  colback=SoftBg, colframe=PrimaryNavy, coltitle=white, title={#1}
+}
+\newtcolorbox{industrybox}[1][Naval \& SpaceTech MDA Link]{
+  colback=IndBg, colframe=IndCyan, coltitle=white, title={#1}
+}
+\newtcolorbox{astrobox}[1][Portfolio Lineage (\texttt{VISTAR} $\to$ \texttt{RADAR-HSI})]{
+  colback=AstroBg, colframe=AstroPurple, coltitle=white, title={#1}
+}
+\newtcolorbox{toybox}[1][Work It Out By Hand]{
+  colback=ToyBg, colframe=ToyGreen, coltitle=white, title={#1}
+}
+\newtcolorbox{pitfallbox}[1][Watch Out! Real Mistake We Caught]{
+  colback=PitfallBg, colframe=WarnAmber, coltitle=white, title={#1}
+}
+\newtcolorbox{checkbox}[1][Test Yourself in 60 Seconds]{
+  colback=CheckBg, colframe=AccentTeal, coltitle=white, title={#1}
+}
+
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\scriptsize,
+  backgroundcolor=\color{SoftBg},
+  frame=single,
+  rulecolor=\color{PrimaryNavy!35},
+  breaklines=true,
+  breakatwhitespace=false,
+  numbers=left,
+  numberstyle=\tiny\color{Gray},
+  numbersep=6pt,
+  xleftmargin=1.4em,
+  framexleftmargin=1.0em,
+  aboveskip=0.6em,
+  belowskip=0.6em,
+  showstringspaces=false,
+  columns=fullflexible,
+  keepspaces=true,
+  keywordstyle=\color{PrimaryNavy}\bfseries,
+  commentstyle=\color{Gray}\itshape,
+  stringstyle=\color{AccentTeal},
+  literate={σ}{{$\sigma$}}1 {λ}{{$\lambda$}}1 {μ}{{$\mu$}}1 {Σ}{{$\Sigma$}}1 {Δ}{{$\Delta$}}1 {ρ}{{$\rho$}}1 {κ}{{$\kappa$}}1 {²}{{$^2$}}1 {³}{{$^3$}}1 {×}{{$\times$}}1 {≥}{{$\ge$}}1 {≤}{{$\le$}}1 {→}{{$\to$}}1 {↓}{{$\downarrow$}}1 {↑}{{$\uparrow$}}1 {—}{{---}}1 {–}{{--}}1 {−}{{$-$}}1
+}
+
+\setlength{\parskip}{0.55em}
+\setlength{\parindent}{0pt}
+\linespread{1.12}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  \vspace*{0.8cm}
+  {\large\textsc{\textcolor{AccentTeal}{Zero Radar Physics Assumed $\cdot$ Zero Spectroscopy Jargon Assumed $\cdot$ Zero Deep Learning Jargon Assumed}}}\\[0.65cm]
+  \rule{\textwidth}{1.8pt}\\[0.5cm]
+  {\Huge\bfseries\textcolor{PrimaryNavy}{RADAR-HSI from Zero}}\\[0.35cm]
+  {\Large\bfseries\textcolor{PrimaryNavy}{A Feynman-Style, Intuition-First Guide to Sovereign Indian Ocean\\Maritime Domain Awareness, Dual-Pol SAR \& Coastal Spectroscopy}}\\[0.5cm]
+  \rule{\textwidth}{1.8pt}\\[1.0cm]
+
+  {\large
+  \textit{Every idea built from scratch using plain-English analogies, tiny by-hand\\
+  calculations, real ISRO Bhoonidhi API pitfalls, EOS-04 Dual-Pol SAR ship\\
+  and oil-slick detection, Doppler-compensated AIS dark-vessel matching,\\
+  EOS-06 OCM-3 10-band ocean spectroscopy, spectral unmixing, band-pruning\\
+  Transformers, 0.13\,ms ONNX edge deployment, zero-shot Andaman failure\\
+  audits, and a verbatim annotated walkthrough of the entire codebase.}}\\[1.1cm]
+
+  \begin{tcolorbox}[colback=SoftBg,colframe=PrimaryNavy,width=0.92\textwidth]
+    \centering
+    \textbf{Space Assets:} 100\% Indian ISRO \texttt{EOS-04 SAR MRS L2B} ($20\,\text{m}$) + \texttt{EOS-06 OCM-3 L2C} ($360\,\text{m}$, 10 VNIR bands)\\
+    \textbf{Naval AOIs:} Mumbai / Arabian Sea (Western Naval Command, $3{,}255\,\text{km}^2$) \& Andaman / Malacca Approach (Zero-Shot, $2{,}474\,\text{km}^2$)\\
+    \textbf{Portfolio Lineage:} \texttt{VISTAR} $\cdot$ \texttt{DRISHTI} $\cdot$ \texttt{KINETIC} $\cdot$ \texttt{GEOSAR} $\cdot$ \texttt{LUMEN} $\cdot$ \texttt{CELL-PINN}\\
+    \textbf{Repository:} \href{https://github.com/human1sh/RADAR-HSI}{\texttt{github.com/human1sh/RADAR-HSI}}
+  \end{tcolorbox}
+
+  \vfill
+  {\Large\textbf{Himanshu Abhay Bhisikar}}\\[0.3cm]
+  {\normalsize BS--MS Physics, IISER Pune $\cdot$ Former Researcher, IIA Bengaluru, IUCAA Pune \& IIT Indore}\\[0.55cm]
+  {\small\textcolor{Gray}{Feynman-Style Learning Guide $\cdot$ Version 2.0 (Complete Edition)}}
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+\input{chapters/ch00_roadmap_and_glossary}
+\input{chapters/ch01_radar_and_ocean_physics}
+\input{chapters/ch02_bhoonidhi_and_ingestion}
+\input{chapters/ch03_cfar_and_vessel_cnn}
+\input{chapters/ch04_doppler_ais_dark_vessels}
+\input{chapters/ch05_ocm3_spectroscopy_and_unmixing}
+\input{chapters/ch06_anomaly_and_oil_slick_gate}
+\input{chapters/ch07_transformer_band_pruning_onnx}
+\input{chapters/ch08_zeroshot_andaman_and_ops}
+\input{chapters/appA_symbol_and_answer_key}
+\input{chapters/appC_codebase_walkthrough}
+
+\end{document}
