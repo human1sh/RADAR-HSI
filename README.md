@@ -1,4 +1,4 @@
-# RADAR-HSI — Sovereign Indian Ocean Maritime Domain Awareness & Coastal Spectroscopy
+# RADAR-HSI — Radar Anomaly, Dark-vessel & AIS Reconnaissance · Hyperspectral Sea Intelligence
 
 [![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-CPU%20%7C%20CUDA-ee4c2c.svg)](https://pytorch.org/)
@@ -6,7 +6,7 @@
 [![Tests](https://img.shields.io/badge/pytest-16%20passed-brightgreen.svg)](tests/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**RADAR-HSI** is a 100% Indian, multi-sensor **Maritime Domain Awareness (MDA)** and **coastal ocean-color spectroscopy** pipeline modeled after the Indian Navy's **Information Fusion Centre – Indian Ocean Region (IFC-IOR)** workflow. It fuses **ISRO EOS-04 Dual-Pol C-Band SAR (`MRS L2B`, `HH/HV`, `18 m` -> `20 m` UTM grid)** with **ISRO EOS-06 Oceansat-3 10-Band VNIR Spectroscopy (`OCM-3 L2C-RRS`, `412–710 nm`, `360 m`)** and official ISRO **`L2C-CHL` / `L2C-TSM`** geophysical products across **Mumbai / Arabian Sea (Western Naval Command)** and zero-shot over **Andaman & Nicobar / Malacca Approach (ANC)**.
+**RADAR-HSI** (**R**adar **A**nomaly, **D**ark-vessel & **A**IS **R**econnaissance — **H**yperspectral **S**ea **I**ntelligence) is a 100% Indian, multi-sensor **Maritime Domain Awareness (MDA)** and **coastal ocean-color spectroscopy** pipeline modeled after the Indian Navy's **Information Fusion Centre – Indian Ocean Region (IFC-IOR)** workflow. It fuses **ISRO EOS-04 Dual-Pol C-Band SAR (`MRS L2B`, `HH/HV`, `18 m` -> `20 m` UTM grid)** with **ISRO EOS-06 Oceansat-3 10-Band VNIR Spectroscopy (`OCM-3 L2C-RRS`, `412–710 nm`, `360 m`)** and official ISRO **`L2C-CHL` / `L2C-TSM`** geophysical products across **Mumbai / Arabian Sea (Western Naval Command)** and zero-shot over **Andaman & Nicobar / Malacca Approach (ANC)**.
 
 - **Operational Brief (IFC-IOR / Maritime Security):** [outputs/reports/MARITIME_BRIEF.md](outputs/reports/MARITIME_BRIEF.md)
 - **Technical Ablation & Verification Report:** [outputs/reports/REPORT_TECHNICAL.md](outputs/reports/REPORT_TECHNICAL.md)
