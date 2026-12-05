@@ -16,6 +16,20 @@
 
 ---
 
+## Research Summary
+
+| | |
+|---|---|
+| **Question** | Can all-weather ISRO SAR and OCM-3 ocean-colour spectroscopy be fused for vessel detection, slick gating and water-regime classification over Indian waters, with leak-free validation? |
+| **Approach** | Dual-pol SAR vessel detection with a controlled AIS-dropout stress test; physics-constrained spectral unmixing and slick gate; spectral-spatial transformer with band pruning and ONNX deployment. |
+| **Baselines & validation** | Spatially blocked splits; baselines include uniform band selection and a CNN; zero-shot transfer to the Andaman/Malacca approach. |
+| **Headline result** | Regime accuracy 91.50% on the turbid Mumbai shelf; ONNX INT8 deployment with an accuracy-drift guardrail; 16 unit tests pass. |
+| **Limitations** | Zero-shot regime accuracy falls to 33.22% (macro F1 0.288) in oligotrophic Andaman waters. AIS data were unavailable, so dark-vessel correlation is a controlled stress test, not a real-AIS evaluation. OCM-3 L2C-RRS omits the three NIR bands. |
+| **Open questions** | Per-scene normalisation that transfers across biomes; evaluation against real AIS tracks; additional regions. |
+| **Reproduce** | See Quickstart below (Bhoonidhi credentials required for raw data; unit tests run without downloads). |
+
+---
+
 ## Architecture Overview
 
 ```text
