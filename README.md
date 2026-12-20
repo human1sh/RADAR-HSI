@@ -3,7 +3,7 @@
 [![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-CPU%20%7C%20CUDA-ee4c2c.svg)](https://pytorch.org/)
 [![ONNX Runtime](https://img.shields.io/badge/ONNX%20Runtime-FP32%20%2B%20INT8%20Guardrail-005ced.svg)](https://onnxruntime.ai/)
-[![Tests](https://img.shields.io/badge/pytest-25%20passed-brightgreen.svg)](tests/)
+[![CI](https://github.com/human1sh/RADAR-HSI/actions/workflows/ci.yml/badge.svg)](https://github.com/human1sh/RADAR-HSI/actions/workflows/ci.yml)
 [![C++17](https://img.shields.io/badge/C%2B%2B17-89.7x%20CFAR%20%7C%20ORT-00599C.svg)](cpp/src/radar_hsi_engine.cpp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
