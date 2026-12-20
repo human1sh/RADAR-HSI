@@ -30,6 +30,7 @@ from src.radar.tracking import (
     load_ais_tracks,
 )
 from src.viz.tactical_map import export_port_tactical_outputs
+from src.models.calibration import BiomeAdaptiveNormalizer, TemperatureScaler, compute_ece
 
 
 def test_port_resolver_east_west_civil_military():
@@ -300,4 +301,34 @@ def test_production_health_metrics_async_jobs_and_eviction(tmp_path: Path):
     (raw_p / "big.zip").write_bytes(b"0" * 1024 * 1024)
     ev = evict_raw_port_scratch(fake_cfg, "test_port")
     assert ev["freed_mb"] >= 0.99
+
+
+def test_calibration_ece_and_biome_adaptation():
+    rng = np.random.default_rng(42)
+    # Overconfident logits on 400 samples
+    labels = rng.integers(0, 2, size=400)
+    raw_logits = np.zeros((400, 2), dtype=np.float32)
+    for i, y in enumerate(labels):
+        flip = rng.random() < 0.12
+        pred = 1 - y if flip else y
+        raw_logits[i, pred] = 3.8
+        raw_logits[i, 1 - pred] = -3.8
+
+    probs_before = torch.softmax(torch.tensor(raw_logits), dim=1).numpy()
+    rep_before = compute_ece(probs_before, labels)
+
+    scaler = TemperatureScaler(init_temp=1.0)
+    temp = scaler.fit(raw_logits[:200], labels[:200])
+    assert temp > 1.0
+    probs_after = torch.softmax(scaler(torch.tensor(raw_logits[200:])), dim=1).detach().numpy()
+    rep_after = compute_ece(probs_after, labels[200:])
+    assert rep_after.ece < rep_before.ece
+    assert abs(rep_after.accuracy - rep_before.accuracy) < 0.05
+
+    # Cross-biome spectral alignment (turbid -> oligotrophic shift)
+    x_src = rng.normal(loc=0.5, scale=0.2, size=(120, 10, 5, 5)).astype(np.float32)
+    x_tgt = (x_src * 0.65 + 1.8).astype(np.float32)
+    norm = BiomeAdaptiveNormalizer().fit_source(x_src)
+    x_aligned = norm.adapt_target(x_tgt)
+    assert np.allclose(np.median(x_aligned, axis=(0, 2, 3)), np.median(x_src, axis=(0, 2, 3)), atol=0.05)
     assert not raw_p.exists()
