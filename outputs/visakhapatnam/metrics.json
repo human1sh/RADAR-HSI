@@ -1,0 +1,50 @@
+{
+  "port": {
+    "slug": "visakhapatnam",
+    "label": "Visakhapatnam / Eastern Naval Command HQ (ENC)",
+    "coast": "east",
+    "command": "Eastern Naval Command (ENC)",
+    "port_type": "civil_military",
+    "center_lon": 83.3,
+    "center_lat": 17.69,
+    "bbox": [
+      83.05,
+      17.2,
+      84.0,
+      18.1
+    ],
+    "utm_epsg": 32644,
+    "source": "registry"
+  },
+  "sensor_mode": "synthetic",
+  "temporal_gap_days": null,
+  "granules": {},
+  "os_cfar_candidates": 12,
+  "verified_vessels": 12,
+  "dark_vessels": 0,
+  "ais_spoof_alerts": 1,
+  "kalman_psd_failures": 0,
+  "sts_clusters": 0,
+  "slick_gate_counts": {
+    "total_sar_dark_spots": 2,
+    "low_wind_rejected": 1,
+    "biogenic_algal_rejected": 0,
+    "verified_pollution_alerts": 1
+  },
+  "spectral_regime_accuracy": null,
+  "liss4_tip_and_cue": {
+    "n_cues": 0,
+    "area_savings_all_pct": 100.0,
+    "area_savings_top1_pct": 0.0
+  },
+  "cpp17_benchmark": {
+    "cfar_py_ms": 5.65,
+    "cfar_cpp_ms": 2.345,
+    "cfar_speedup_x": 2.41,
+    "cfar_interior_max_z_diff": 1e-06,
+    "cfar_interior_trigger_match_pct": 100.0,
+    "hungarian_py_ms": 0.026,
+    "hungarian_cpp_ms": 0.009,
+    "hungarian_cost_diff": 0.0
+  }
+}

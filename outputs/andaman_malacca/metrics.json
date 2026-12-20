@@ -1,0 +1,67 @@
+{
+  "port": {
+    "slug": "andaman_malacca",
+    "label": "Port Blair / Andaman & Nicobar Command (ANC \u2014 Malacca Approach)",
+    "coast": "island",
+    "command": "Andaman & Nicobar Command (ANC)",
+    "port_type": "military",
+    "center_lon": 92.74,
+    "center_lat": 11.67,
+    "bbox": [
+      92.5,
+      11.2,
+      93.6,
+      12.5
+    ],
+    "utm_epsg": 32646,
+    "source": "registry"
+  },
+  "sensor_mode": "dual_sensor",
+  "temporal_gap_days": null,
+  "granules": {
+    "sar": {
+      "collection": "EOS-04_SAR-MRS_L2B",
+      "id": "E04_SAR_MRS_26NOV2026_330233928092_26411_STUC00ZTD_3491_19_DH_D_R_N11045_E092455"
+    },
+    "ocm_rrs": {
+      "collection": "EOS-06_OCM-LAC_L2C-RRS",
+      "id": "E06_OCM_LAC_30MAR2025_089060957003_12365_STGORRHND_63_14_F"
+    },
+    "ocm_chl": {
+      "collection": "EOS-06_OCM-LAC_L2C-CHL",
+      "id": "E06_OCM_LAC_30MAR2025_089060957003_12365_STGOCLHND_63_14_F"
+    },
+    "ocm_tsm": {
+      "collection": "EOS-06_OCM-LAC_L2C-TSM",
+      "id": "E06_OCM_LAC_30MAR2025_089060957003_12365_STGOTSHND_63_14_F"
+    }
+  },
+  "os_cfar_candidates": 17,
+  "verified_vessels": 17,
+  "dark_vessels": 0,
+  "ais_spoof_alerts": 1,
+  "kalman_psd_failures": 0,
+  "sts_clusters": 0,
+  "slick_gate_counts": {
+    "total_sar_dark_spots": 42,
+    "low_wind_rejected": 31,
+    "biogenic_algal_rejected": 0,
+    "verified_pollution_alerts": 11
+  },
+  "spectral_regime_accuracy": 0.1405,
+  "liss4_tip_and_cue": {
+    "n_cues": 0,
+    "area_savings_all_pct": 100.0,
+    "area_savings_top1_pct": 0.0
+  },
+  "cpp17_benchmark": {
+    "cfar_py_ms": 65358.981,
+    "cfar_cpp_ms": 768.039,
+    "cfar_speedup_x": 85.1,
+    "cfar_interior_max_z_diff": 1e-06,
+    "cfar_interior_trigger_match_pct": 100.0,
+    "hungarian_py_ms": 1.678,
+    "hungarian_cpp_ms": 0.009,
+    "hungarian_cost_diff": 0.0
+  }
+}

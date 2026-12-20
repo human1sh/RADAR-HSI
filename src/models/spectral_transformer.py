@@ -95,6 +95,7 @@ def derive_maritime_regime_labels(
     tsm_map: np.ndarray,
     rx_map: np.ndarray,
     ocean_mask: np.ndarray,
+    physical_thresholds: bool = False,
 ) -> np.ndarray:
     """
     Construct 4 physical maritime water/hazard regime labels from ISRO official
@@ -103,6 +104,10 @@ def derive_maritime_regime_labels(
       1: Productive / Algal Shelf (elevated CHL)
       2: High-Turbidity Coastal / Port Channel (elevated TSM)
       3: Spectral Anomaly / Surface Film (top RX tail)
+
+    When physical_thresholds=True (v2.0 cross-biome mode), uses fixed physical
+    Case-1/Case-2 ocean-color boundaries instead of per-scene percentiles so
+    labels remain consistent across West Coast, East Coast, and Andaman waters.
     """
     H, W = ocean_mask.shape
     labels = np.full((H, W), -1, dtype=np.int64)
@@ -112,20 +117,47 @@ def derive_maritime_regime_labels(
     if not valid.any():
         return labels
 
-    chl_med = float(np.median(chl_map[valid]))
-    tsm_fin = tsm_map[valid & np.isfinite(tsm_map)]
-    tsm_thr = float(np.percentile(tsm_fin, 35)) if tsm_fin.size > 10 else 2.0
     rx_p95 = float(np.percentile(rx_map[valid], 95.0))
+    if physical_thresholds:
+        chl_cut = 0.40
+        tsm_cut = 5.0
+    else:
+        chl_med = float(np.median(chl_map[valid]))
+        tsm_fin = tsm_map[valid & np.isfinite(tsm_map)]
+        tsm_thr = float(np.percentile(tsm_fin, 35)) if tsm_fin.size > 10 else 2.0
+        chl_cut = max(chl_med, float(np.percentile(chl_map[valid], 65)))
+        tsm_cut = max(tsm_thr, 2.0)
 
     # Default open ocean
     labels[valid] = 0
     # Productive / algal shelf
-    labels[valid & (chl_map > max(chl_med, float(np.percentile(chl_map[valid], 65))))] = 1
+    labels[valid & (chl_map > chl_cut)] = 1
     # High-turbidity coastal / port channel
-    labels[valid & (tsm_filled > max(tsm_thr, 2.0))] = 2
+    labels[valid & (tsm_filled > tsm_cut)] = 2
     # Spectral anomaly / surface film (highest priority)
     labels[valid & (rx_map >= rx_p95)] = 3
     return labels
+
+
+def normalize_rrs_physics_invariant(
+    rrs_cube: np.ndarray,
+    ref_rrs: float = 0.005,
+    rrs_floor: float = 1e-4,
+    rrs_ceil: float = 0.04,
+) -> np.ndarray:
+    """
+    Scene-independent, physics-anchored spectral-shape normalization for OCM-3
+    R_rs(lambda) cubes (C, H, W). Normalizes each pixel's log10 reflectance
+    relative to its own band-mean reflectance so blue/green/red spectral slopes
+    remain invariant to cross-biome solar-zenith and atmospheric brightness shifts.
+    """
+    arr = rrs_cube.astype(np.float32)
+    arr = np.where(np.isfinite(arr), arr, ref_rrs)
+    clipped = np.clip(arr, rrs_floor, rrs_ceil)
+    log_rrs = np.log10(clipped)
+    pix_mean = np.mean(log_rrs, axis=0, keepdims=True)
+    out = np.clip((log_rrs - pix_mean) / 0.5, -3.0, 3.0)
+    return out.astype(np.float32)
 
 
 def extract_ocm_patches(
@@ -133,6 +165,7 @@ def extract_ocm_patches(
     labels_map: np.ndarray,
     split_map: np.ndarray,
     patch_size: int = 5,
+    normalization: str = "scene_quantile",
 ) -> Dict[str, Tuple[np.ndarray, np.ndarray]]:
     """
     Extract (N, C, patch_size, patch_size) OCM-3 patches strictly grouped by
@@ -141,15 +174,23 @@ def extract_ocm_patches(
     C, H, W = rrs_cube.shape
     half = patch_size // 2
 
-    # Fill NaNs by per-band ocean median before reflecting boundaries, then standardize per band
-    filled = rrs_cube.copy().astype(np.float32)
-    valid_global = np.all(np.isfinite(filled), axis=0)
-    for b in range(C):
-        med = float(np.nanmedian(filled[b][valid_global])) if valid_global.any() else 0.0
-        scale = float(np.nanpercentile(filled[b][valid_global], 98)) - float(np.nanpercentile(filled[b][valid_global], 2)) if valid_global.any() else 1.0
-        scale = max(scale, 1e-4)
-        band = np.where(np.isfinite(filled[b]), filled[b], med)
-        filled[b] = np.clip((band - med) / scale, -3.0, 3.0)
+    valid_global = np.all(np.isfinite(rrs_cube), axis=0)
+    if normalization == "physics_invariant":
+        filled = normalize_rrs_physics_invariant(rrs_cube)
+    else:
+        # Legacy v1.0 per-band scene-quantile standardization
+        filled = rrs_cube.copy().astype(np.float32)
+        for b in range(C):
+            med = float(np.nanmedian(filled[b][valid_global])) if valid_global.any() else 0.0
+            scale = (
+                float(np.nanpercentile(filled[b][valid_global], 98))
+                - float(np.nanpercentile(filled[b][valid_global], 2))
+                if valid_global.any()
+                else 1.0
+            )
+            scale = max(scale, 1e-4)
+            band = np.where(np.isfinite(filled[b]), filled[b], med)
+            filled[b] = np.clip((band - med) / scale, -3.0, 3.0)
 
     padded = np.pad(filled, ((0, 0), (half, half), (half, half)), mode="reflect")
     splits: Dict[str, Tuple[List[np.ndarray], List[int]]] = {

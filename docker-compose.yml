@@ -1,0 +1,23 @@
+services:
+  radar-hsi-dashboard:
+    build: .
+    container_name: radar-hsi-command-center
+    ports:
+      - "8050:8050"
+    env_file:
+      - .env
+    volumes:
+      - ./outputs:/app/outputs
+      - ./checkpoints:/app/checkpoints
+    restart: unless-stopped
+
+  radar-hsi-overpass-worker:
+    build: .
+    container_name: radar-hsi-overpass-worker
+    env_file:
+      - .env
+    volumes:
+      - ./outputs:/app/outputs
+      - ./checkpoints:/app/checkpoints
+    command: ["python3", "main.py", "worker", "--interval-hours", "12"]
+    restart: unless-stopped

@@ -1,0 +1,67 @@
+{
+  "port": {
+    "slug": "karwar",
+    "label": "Karwar / INS Kadamba (Project Seabird, WNC)",
+    "coast": "west",
+    "command": "Western Naval Command (WNC)",
+    "port_type": "military",
+    "center_lon": 74.12,
+    "center_lat": 14.81,
+    "bbox": [
+      73.5,
+      14.35,
+      74.35,
+      15.25
+    ],
+    "utm_epsg": 32643,
+    "source": "registry"
+  },
+  "sensor_mode": "dual_sensor",
+  "temporal_gap_days": 602.04,
+  "granules": {
+    "sar": {
+      "collection": "EOS-04_SAR-MRS_L2B",
+      "id": "E04_SAR_MRS_16DEC2026_350005112328_26699_STUC00ZTD_3956_21_DH_D_R_N14888_E074982"
+    },
+    "ocm_rrs": {
+      "collection": "EOS-06_OCM-LAC_L2C-RRS",
+      "id": "E06_OCM_LAC_23APR2025_113074219022_12713_STGORRHND_51_14_F"
+    },
+    "ocm_chl": {
+      "collection": "EOS-06_OCM-LAC_L2C-CHL",
+      "id": "E06_OCM_LAC_23APR2025_113074219022_12713_STGOCLHND_51_14_F"
+    },
+    "ocm_tsm": {
+      "collection": "EOS-06_OCM-LAC_L2C-TSM",
+      "id": "E06_OCM_LAC_23APR2025_113074219022_12713_STGOTSHND_51_14_F"
+    }
+  },
+  "os_cfar_candidates": 0,
+  "verified_vessels": 0,
+  "dark_vessels": 0,
+  "ais_spoof_alerts": 0,
+  "kalman_psd_failures": 0,
+  "sts_clusters": 0,
+  "slick_gate_counts": {
+    "total_sar_dark_spots": 0,
+    "low_wind_rejected": 0,
+    "biogenic_algal_rejected": 0,
+    "verified_pollution_alerts": 0
+  },
+  "spectral_regime_accuracy": null,
+  "liss4_tip_and_cue": {
+    "n_cues": 0,
+    "area_savings_all_pct": 100.0,
+    "area_savings_top1_pct": 0.0
+  },
+  "cpp17_benchmark": {
+    "cfar_py_ms": 8648.0,
+    "cfar_cpp_ms": 442.782,
+    "cfar_speedup_x": 19.53,
+    "cfar_interior_max_z_diff": 0.0,
+    "cfar_interior_trigger_match_pct": 100.0,
+    "hungarian_py_ms": 1.619,
+    "hungarian_cpp_ms": 0.006,
+    "hungarian_cost_diff": 0.0
+  }
+}

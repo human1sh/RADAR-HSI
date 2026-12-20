@@ -4,11 +4,14 @@ import argparse
 import json
 
 from src.config import load_config
+from src.data.port_resolver import list_registered_ports
 from src.pipeline import (
     run_all_mumbai,
+    stage_cpp_benchmark,
     stage_download,
     stage_ingest,
     stage_onnx,
+    stage_port_run,
     stage_radar,
     stage_spectral,
     stage_transformer,
@@ -39,7 +42,36 @@ def main() -> None:
     _add_common(p_aoi)
     p_aoi.add_argument("--name", default="andaman_malacca", help="AOI key in configs/default.yaml")
 
+    sub.add_parser("ports", help="List registered East/West Coast civil & military ports")
+
+    p_port = sub.add_parser("port", help="Run sovereign v2.0 dual-use ISR + EO analysis on ANY Indian coastal city/port")
+    _add_common(p_port)
+    p_port.add_argument("--city", required=True, help="Indian coastal city or civil/military port (e.g. Kochi, Visakhapatnam, Karwar, Chennai)")
+    p_port.add_argument("--ais", default=None, help="Optional real AIS CSV/GeoJSON track file")
+    p_port.add_argument("--no-cue", action="store_true", help="Skip LISS-4 catalog lookup")
+    p_port.add_argument("--dry-run", action="store_true", help="Run full v2.0 pipeline on synthetic scene for offline verification")
+    p_port.add_argument("--keep-raw", action="store_true", help="Keep raw Bhoonidhi ZIPs on disk instead of auto-cleaning after processing")
+
+    p_worker = sub.add_parser("worker", help="Production overpass sync worker (polls Bhoonidhi for new passes across all ports)")
+    p_worker.add_argument("--config", default="configs/default.yaml", help="Path to YAML config")
+    p_worker.add_argument("--interval-hours", type=float, default=12.0, help="Hours between STAC sync cycles")
+    p_worker.add_argument("--keep-raw", action="store_true", help="Keep raw Bhoonidhi ZIPs on disk instead of auto-cleaning")
+    p_worker.add_argument("--once", action="store_true", help="Run a single sync cycle and exit")
+
+    p_cpp = sub.add_parser("cpp-bench", help="Benchmark C++17 CFAR, Hungarian & ONNX engine vs. Python")
+    _add_common(p_cpp)
+    p_cpp.add_argument("--aoi", default="mumbai_arabian_sea")
+
+    p_dash = sub.add_parser("dashboard", help="Launch interactive RADAR-HSI v2.0 Maritime Command Center web app")
+    p_dash.add_argument("--config", default="configs/default.yaml", help="Path to YAML config")
+    p_dash.add_argument("--host", default="127.0.0.1", help="Bind host")
+    p_dash.add_argument("--port", type=int, default=8050, help="Bind port")
+
     args = parser.parse_args()
+    if args.command == "ports":
+        for p in list_registered_ports():
+            print(f"{p.slug:20s} | {p.coast:6s} | {p.port_type:14s} | EPSG:{p.utm_epsg} | {p.label}")
+        return
     cfg = load_config(args.config)
 
     if args.command == "download":
@@ -87,6 +119,43 @@ def main() -> None:
         )
         print(f"Zero-shot AOI '{args.name}' complete:")
         print(json.dumps({k: zs[k] for k in ("os_cfar_vessels", "verified_vessels", "slick_gate_counts", "zeroshot_spectral_transformer")}, indent=2))
+    elif args.command == "ports":
+        for p in list_registered_ports():
+            print(f"{p.slug:20s} | {p.coast:6s} | {p.port_type:14s} | EPSG:{p.utm_epsg} | {p.label}")
+    elif args.command == "port":
+        res = stage_port_run(
+            cfg,
+            city_or_port=args.city,
+            ais_path=args.ais,
+            cue_liss4=not args.no_cue,
+            user_id=args.bhoonidhi_user,
+            password=args.bhoonidhi_password,
+            prompt=args.bhoonidhi_prompt,
+            dry_run_synthetic=args.dry_run,
+            cleanup_raw=not args.keep_raw,
+        )
+        print(json.dumps(res, indent=2))
+    elif args.command == "worker":
+        import time
+        from src.deploy.production import run_overpass_sync_cycle, structured_log
+
+        while True:
+            rep = run_overpass_sync_cycle(cfg, cleanup_raw=not args.keep_raw)
+            structured_log("worker_cycle_complete", **rep)
+            if args.once:
+                print(json.dumps(rep, indent=2))
+                break
+            time.sleep(max(60.0, float(args.interval_hours) * 3600.0))
+    elif args.command == "cpp-bench":
+        res = stage_cpp_benchmark(cfg, aoi_name=args.aoi)
+        print(json.dumps(res, indent=2))
+    elif args.command == "dashboard":
+        import uvicorn
+        from src.viz.dashboard import create_dashboard_app
+
+        app = create_dashboard_app(config_path=args.config)
+        print(f"Launching RADAR-HSI v2.0 Command Center at http://{args.host}:{args.port}")
+        uvicorn.run(app, host=args.host, port=args.port)
 
 
 if __name__ == "__main__":

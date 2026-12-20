@@ -1,0 +1,67 @@
+{
+  "port": {
+    "slug": "kochi",
+    "label": "Kochi / Cochin Port & Southern Naval Command (SNC)",
+    "coast": "west",
+    "command": "Southern Naval Command (SNC)",
+    "port_type": "civil_military",
+    "center_lon": 76.26,
+    "center_lat": 9.96,
+    "bbox": [
+      75.6,
+      9.5,
+      76.45,
+      10.4
+    ],
+    "utm_epsg": 32643,
+    "source": "registry"
+  },
+  "sensor_mode": "dual_sensor",
+  "temporal_gap_days": 604.03,
+  "granules": {
+    "sar": {
+      "collection": "EOS-04_SAR-MRS_L2B",
+      "id": "E04_SAR_MRS_17DEC2026_351004121388_26714_STUC00ZTD_3978_25_DH_D_R_N09764_E076801"
+    },
+    "ocm_rrs": {
+      "collection": "EOS-06_OCM-LAC_L2C-RRS",
+      "id": "E06_OCM_LAC_22APR2025_112064841045_12698_STGORRHND_58_14_F"
+    },
+    "ocm_chl": {
+      "collection": "EOS-06_OCM-LAC_L2C-CHL",
+      "id": "E06_OCM_LAC_22APR2025_112064841045_12698_STGOCLHND_58_14_F"
+    },
+    "ocm_tsm": {
+      "collection": "EOS-06_OCM-LAC_L2C-TSM",
+      "id": "E06_OCM_LAC_18APR2025_108063318049_12640_STGOTSHND_60_14_F"
+    }
+  },
+  "os_cfar_candidates": 55,
+  "verified_vessels": 55,
+  "dark_vessels": 0,
+  "ais_spoof_alerts": 1,
+  "kalman_psd_failures": 0,
+  "sts_clusters": 1,
+  "slick_gate_counts": {
+    "total_sar_dark_spots": 0,
+    "low_wind_rejected": 0,
+    "biogenic_algal_rejected": 0,
+    "verified_pollution_alerts": 0
+  },
+  "spectral_regime_accuracy": 0.1431,
+  "liss4_tip_and_cue": {
+    "n_cues": 1,
+    "area_savings_all_pct": 97.88,
+    "area_savings_top1_pct": 97.88
+  },
+  "cpp17_benchmark": {
+    "cfar_py_ms": 9125.237,
+    "cfar_cpp_ms": 415.987,
+    "cfar_speedup_x": 21.94,
+    "cfar_interior_max_z_diff": 0.000244,
+    "cfar_interior_trigger_match_pct": 100.0,
+    "hungarian_py_ms": 1.079,
+    "hungarian_cpp_ms": 0.132,
+    "hungarian_cost_diff": 0.0
+  }
+}

@@ -29,6 +29,11 @@ models/*.pt
 # Notebooks & agent workspaces
 notebooks/*.ipynb
 skills/
+docs/notebooklm_sources/
+
+# C++17 build & third-party ONNX Runtime headers
+cpp/build/
+cpp/third_party/
 
 # LaTeX build artifacts
 docs/**/*.aux
@@ -43,3 +48,8 @@ docs/**/*.synctex.gz
 .vscode/
 .idea/
 .DS_Store
+
+# Local session checkpoints & rendered HTML exports
+HANDOFF.md
+README.html
+README_files/

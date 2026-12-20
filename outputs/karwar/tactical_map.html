@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RADAR-HSI v2.0 — Karwar / INS Kadamba (Project Seabird, WNC)</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    body { margin: 0; background: #0b1016; color: #e6edf3; font-family: system-ui, -apple-system, sans-serif; }
+    #map { width: 100vw; height: 100vh; }
+    .hud {
+      position: absolute; top: 12px; left: 54px; z-index: 1000;
+      background: rgba(13, 17, 23, 0.90); border: 1px solid #30363d;
+      border-radius: 8px; padding: 12px 16px; max-width: 360px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+    }
+    .hud h2 { margin: 0 0 6px 0; font-size: 15px; color: #58a6ff; }
+    .hud p { margin: 3px 0; font-size: 12px; color: #c9d1d9; }
+    .badge { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 11px; margin-right: 4px; background: #1f2937; }
+  </style>
+</head>
+<body>
+  <div class="hud">
+    <h2>RADAR-HSI v2.0 · Sovereign Maritime ISR</h2>
+    <p><b>Karwar / INS Kadamba (Project Seabird, WNC)</b></p>
+    <p><span class="badge">Western Naval Command (WNC)</span><span class="badge">military</span><span class="badge">EPSG:32643</span></p>
+    <p>Verified Hulls: <b>0</b> · Dark Vessels: <b style="color:#f85149">0</b> · Spoof Alerts: <b style="color:#d29922">0</b></p>
+    <p>STS Pairs: <b style="color:#ff7b72">0</b> · Oil Slicks: <b style="color:#a371f7">0</b> · LISS-4 Cues: <b style="color:#3fb950">0</b> (100.0% saved)</p>
+  </div>
+  <div id="map"></div>
+  <script>
+    const map = L.map('map').setView([14.81, 74.12], 10);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+      attribution: 'Tiles &copy; Esri | Sovereign ISRO EOS-04 / EOS-06 / LISS-4',
+      maxZoom: 16
+    }).addTo(map);
+
+    const aoiBounds = [[14.35, 73.5], [15.25, 74.35]];
+    const aoiLayer = L.rectangle(aoiBounds, { color: '#58a6ff', weight: 1.5, fillOpacity: 0.04, dashArray: '6,4' }).addTo(map);
+    map.fitBounds(aoiBounds, { padding: [24, 24] });
+
+    const vesselsData = {"type": "FeatureCollection", "features": []};
+    const darkData = {"type": "FeatureCollection", "features": []};
+    const spoofData = {"type": "FeatureCollection", "features": []};
+    const stsData = {"type": "FeatureCollection", "features": []};
+    const slickData = {"type": "FeatureCollection", "features": []};
+    const cueData = {"type": "FeatureCollection", "features": []};
+
+    const mkPts = (fc, color, radius) => L.geoJSON(fc, {
+      pointToLayer: (f, ll) => L.circleMarker(ll, { radius, color, fillColor: color, fillOpacity: 0.85, weight: 1.2 }),
+      onEachFeature: (f, l) => l.bindPopup('<pre style="margin:0;font-size:11px">' + JSON.stringify(f.properties, null, 2) + '</pre>')
+    });
+
+    const lVessels = mkPts(vesselsData, '#38bdf8', 4).addTo(map);
+    const lDark = mkPts(darkData, '#f85149', 6).addTo(map);
+    const lSpoof = mkPts(spoofData, '#d29922', 6).addTo(map);
+    const lSts = mkPts(stsData, '#ff7b72', 8).addTo(map);
+    const lSlicks = mkPts(slickData, '#a371f7', 7).addTo(map);
+    const lCues = L.geoJSON(cueData, {
+      style: { color: '#3fb950', weight: 2, fillOpacity: 0.12 },
+      onEachFeature: (f, l) => l.bindPopup('<b>LISS-4 Cue #' + f.properties.rank + '</b><br/>' + f.properties.reasons)
+    }).addTo(map);
+
+    L.control.layers(null, {
+      'Seaward AOI Corridor': aoiLayer,
+      'Verified SAR Hulls': lVessels,
+      'Dark Vessels': lDark,
+      'AIS Spoof Alerts': lSpoof,
+      'Offshore STS Pairs': lSts,
+      'Verified Oil Slicks': lSlicks,
+      'LISS-4 (5.8m) Tip-and-Cue': lCues
+    }, { collapsed: false }).addTo(map);
+  </script>
+</body>
+</html>

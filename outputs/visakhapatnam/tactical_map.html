@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RADAR-HSI v2.0 — Visakhapatnam / Eastern Naval Command HQ (ENC)</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    body { margin: 0; background: #0b1016; color: #e6edf3; font-family: system-ui, -apple-system, sans-serif; }
+    #map { width: 100vw; height: 100vh; }
+    .hud {
+      position: absolute; top: 12px; left: 54px; z-index: 1000;
+      background: rgba(13, 17, 23, 0.90); border: 1px solid #30363d;
+      border-radius: 8px; padding: 12px 16px; max-width: 360px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+    }
+    .hud h2 { margin: 0 0 6px 0; font-size: 15px; color: #58a6ff; }
+    .hud p { margin: 3px 0; font-size: 12px; color: #c9d1d9; }
+    .badge { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 11px; margin-right: 4px; background: #1f2937; }
+  </style>
+</head>
+<body>
+  <div class="hud">
+    <h2>RADAR-HSI v2.0 · Sovereign Maritime ISR</h2>
+    <p><b>Visakhapatnam / Eastern Naval Command HQ (ENC)</b></p>
+    <p><span class="badge">Eastern Naval Command (ENC)</span><span class="badge">civil_military</span><span class="badge">EPSG:32644</span></p>
+    <p>Verified Hulls: <b>12</b> · Dark Vessels: <b style="color:#f85149">0</b> · Spoof Alerts: <b style="color:#d29922">1</b></p>
+    <p>STS Pairs: <b style="color:#ff7b72">0</b> · Oil Slicks: <b style="color:#a371f7">0</b> · LISS-4 Cues: <b style="color:#3fb950">0</b> (100.0% saved)</p>
+  </div>
+  <div id="map"></div>
+  <script>
+    const map = L.map('map').setView([17.69, 83.3], 10);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+      attribution: 'Tiles &copy; Esri | Sovereign ISRO EOS-04 / EOS-06 / LISS-4',
+      maxZoom: 16
+    }).addTo(map);
+
+    const aoiBounds = [[17.2, 83.05], [18.1, 84.0]];
+    const aoiLayer = L.rectangle(aoiBounds, { color: '#58a6ff', weight: 1.5, fillOpacity: 0.04, dashArray: '6,4' }).addTo(map);
+    map.fitBounds(aoiBounds, { padding: [24, 24] });
+
+    const vesselsData = {"type": "FeatureCollection", "features": [{"type": "Feature", "geometry": {"type": "Point", "coordinates": [78.17606091232601, 19.326084311221397]}, "properties": {"vessel_id": "V_0001", "row": 33.0, "col": 163.0, "utm_x": 203270.0, "utm_y": 2139330.0, "lon": 78.17606091232601, "lat": 19.326084311221397, "area_px": 35, "length_m": 160.0, "width_m": 113.13708498984761, "heading_deg": 0.0, "peak_hh_db": 4.24306583404541, "peak_hv_db": -3.8649611473083496, "z_hv": 8.03342342376709, "z_hh": 7.634701728820801, "cfar_score": 7.873934745788574, "split_code": 0, "cnn_prob": 1.0, "x_m": 203270.0, "y_m": 2139330.0, "peak_snr_db": 7.873934745788574, "layer_kind": "verified_vessel"}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [78.15327260123192, 19.323924010906644]}, "properties": {"vessel_id": "V_0002", "row": 43.0, "col": 43.0, "utm_x": 200870.0, "utm_y": 2139130.0, "lon": 78.15327260123192, "lat": 19.323924010906644, "area_px": 35, "length_m": 160.0, "width_m": 113.13708498984761, "heading_deg": 0.0, "peak_hh_db": 3.520320177078247, "peak_hv_db": -4.528308868408203, "z_hv": 7.092838764190674, "z_hh": 7.280027866363525, "cfar_score": 7.167714405059814, "split_code": 0, "cnn_prob": 1.0, "x_m": 200870.0, "y_m": 2139130.0, "peak_snr_db": 7.167714405059814, "layer_kind": "verified_vessel"}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [78.17024045048974, 19.321660239424414]}, "properties": {"vessel_id": "V_0003", "row": 57.0, "col": 132.0, "utm_x": 202650.0, "utm_y": 2138850.0, "lon": 78.17024045048974, "lat": 19.321660239424414, "area_px": 35, "length_m": 160.0, "width_m": 113.13708498984761, "heading_deg": 0.0, "peak_hh_db": 3.5483806133270264, "peak_hv_db": -4.561522960662842, "z_hv": 10.84358024597168, "z_hh": 7.275471210479736, "cfar_score": 9.416336631774902, "split_code": 0, "cnn_prob": 1.0, "x_m": 202650.0, "y_m": 2138850.0, "peak_snr_db": 9.416336631774902, "layer_kind": "verified_vessel"}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [78.17716996567911, 19.316892172413446]}, "properties": {"vessel_id": "V_0004", "row": 84.0, "col": 168.0, "utm_x": 203370.0, "utm_y": 2138310.0, "lon": 78.17716996567911, "lat": 19.316892172413446, "area_px": 35, "length_m": 160.0, "width_m": 113.13708498984761, "heading_deg": 0.0, "peak_hh_db": 3.066607713699341, "peak_hv_db": -3.9585745334625244, "z_hv": 8.332012176513672, "z_hh": 6.5615410804748535, "cfar_score": 7.623823738098144, "split_code": 0, "cnn_prob": 1.0, "x_m": 203370.0, "y_m": 2138310.0, "peak_snr_db": 7.623823738098144, "layer_kind": "verified_vessel"}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [78.15516222716647, 19.313660898120943]}, "properties": {"vessel_id": "V_0005", "row": 100.0, "col": 52.0, "utm_x": 201050.0, "utm_y": 2137990.0, "lon": 78.15516222716647, "lat": 19.313660898120943, "area_px": 35, "length_m": 160.0, "width_m": 113.13708498984761, "heading_deg": 0.0, "peak_hh_db": 3.44796085357666, "peak_hv_db": -4.402736663818359, "z_hv": 8.967958450317383, "z_hh": 6.665135860443115, "cfar_score": 8.046829414367675, "split_code": 0, "cnn_prob": 1.0, "x_m": 201050.0, "y_m": 2137990.0, "peak_snr_db": 8.046829414367675, "layer_kind": "verified_vessel"}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [78.17268080357141, 19.31248881453254]}, "properties": {"vessel_id": "V_0006", "row": 108.0, "col": 144.0, "utm_x": 202890.0, "utm_y": 2137830.0, "lon": 78.17268080357141, "lat": 19.31248881453254, "area_px": 35, "length_m": 160.0, "width_m": 113.13708498984761, "heading_deg": 0.0, "peak_hh_db": 4.381469249725342, "peak_hv_db": -4.361508846282959, "z_hv": 7.313862323760986, "z_hh": 8.698347091674805, "cfar_score": 7.867656230926514, "split_code": 0, "cnn_prob": 1.0, "x_m": 202890.0, "y_m": 2137830.0, "peak_snr_db": 7.867656230926514, "layer_kind": "verified_vessel"}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [78.16591016376229, 19.30804992915359]}, "properties": {"vessel_id": "V_0007", "row": 132.0, "col": 108.0, "utm_x": 202170.0, "utm_y": 2137350.0, "lon": 78.16591016376229, "lat": 19.30804992915359, "area_px": 35, "length_m": 160.0, "width_m": 113.13708498984761, "heading_deg": 0.0, "peak_hh_db": 3.581482410430908, "peak_hv_db": -4.4739789962768555, "z_hv": 7.0061187744140625, "z_hh": 9.692405700683594, "cfar_score": 8.080633544921875, "split_code": 0, "cnn_prob": 1.0, "x_m": 202170.0, "y_m": 2137350.0, "peak_snr_db": 8.080633544921875, "layer_kind": "verified_vessel"}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [78.1750866981346, 19.30530311043801]}, "properties": {"vessel_id": "V_0008", "row": 148.0, "col": 156.0, "utm_x": 203130.0, "utm_y": 2137030.0, "lon": 78.1750866981346, "lat": 19.30530311043801, "area_px": 35, "length_m": 160.0, "width_m": 113.13708498984761, "heading_deg": 0.0, "peak_hh_db": 3.5624330043792725, "peak_hv_db": -4.1717658042907715, "z_hv": 7.918796539306641, "z_hh": 9.842490196228027, "cfar_score": 8.688274002075195, "split_code": 0, "cnn_prob": 1.0, "x_m": 203130.0, "y_m": 2137030.0, "peak_snr_db": 8.688274002075195, "layer_kind": "verified_vessel"}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [78.15173085937812, 19.303134146207135]}, "properties": {"vessel_id": "V_0009", "row": 158.0, "col": 33.0, "utm_x": 200670.0, "utm_y": 2136830.0, "lon": 78.15173085937812, "lat": 19.303134146207135, "area_px": 35, "length_m": 160.0, "width_m": 113.13708498984761, "heading_deg": 0.0, "peak_hh_db": 3.7036948204040527, "peak_hv_db": -4.467196464538574, "z_hv": 7.171317100524902, "z_hh": 7.995327472686768, "cfar_score": 7.500921249389648, "split_code": 0, "cnn_prob": 1.0, "x_m": 200670.0, "y_m": 2136830.0, "peak_snr_db": 7.500921249389648, "layer_kind": "verified_vessel"}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [78.16910786509942, 19.299070884197544]}, "properties": {"vessel_id": "V_0010", "row": 182.0, "col": 124.0, "utm_x": 202490.0, "utm_y": 2136350.0, "lon": 78.16910786509942, "lat": 19.299070884197544, "area_px": 35, "length_m": 160.0, "width_m": 113.13708498984761, "heading_deg": 0.0, "peak_hh_db": 3.4874184131622314, "peak_hv_db": -3.5029990673065186, "z_hv": 6.807311058044434, "z_hh": 6.496981143951416, "cfar_score": 6.683179092407227, "split_code": 0, "cnn_prob": 1.0, "x_m": 202490.0, "y_m": 2136350.0, "peak_snr_db": 6.683179092407227, "layer_kind": "verified_vessel"}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [78.15471718558561, 19.29541613540966]}, "properties": {"vessel_id": "V_0011", "row": 201.0, "col": 48.0, "utm_x": 200970.0, "utm_y": 2135970.0, "lon": 78.15471718558561, "lat": 19.29541613540966, "area_px": 35, "length_m": 160.0, "width_m": 113.13708498984761, "heading_deg": 0.0, "peak_hh_db": 3.3972179889678955, "peak_hv_db": -4.241225719451904, "z_hv": 7.457249164581299, "z_hh": 5.377037525177002, "cfar_score": 6.62516450881958, "split_code": 0, "cnn_prob": 1.0, "x_m": 200970.0, "y_m": 2135970.0, "peak_snr_db": 6.62516450881958, "layer_kind": "verified_vessel"}}, {"type": "Feature", "geometry": {"type": "Point", "coordinates": [78.17376102215293, 19.29390635627107]}, "properties": {"vessel_id": "V_0012", "row": 211.0, "col": 148.0, "utm_x": 202970.0, "utm_y": 2135770.0, "lon": 78.17376102215293, "lat": 19.29390635627107, "area_px": 35, "length_m": 160.0, "width_m": 113.13708498984761, "heading_deg": 0.0, "peak_hh_db": 3.6209306716918945, "peak_hv_db": -3.7271997928619385, "z_hv": 9.485328674316406, "z_hh": 7.728447437286377, "cfar_score": 8.782576179504394, "split_code": 0, "cnn_prob": 1.0, "x_m": 202970.0, "y_m": 2135770.0, "peak_snr_db": 8.782576179504394, "layer_kind": "verified_vessel"}}]};
+    const darkData = {"type": "FeatureCollection", "features": []};
+    const spoofData = {"type": "FeatureCollection", "features": [{"type": "Feature", "geometry": {"type": "Point", "coordinates": [78.297747, 19.30066]}, "properties": {"mmsi": "419000011", "timestamp_s": 360.0, "x_m": 216020.0, "y_m": 2136310.0, "mahalanobis_d2": 626.82, "implied_speed_knots": 200.08, "reason": "teleportation_speed", "layer_kind": "ais_spoof"}}]};
+    const stsData = {"type": "FeatureCollection", "features": []};
+    const slickData = {"type": "FeatureCollection", "features": []};
+    const cueData = {"type": "FeatureCollection", "features": []};
+
+    const mkPts = (fc, color, radius) => L.geoJSON(fc, {
+      pointToLayer: (f, ll) => L.circleMarker(ll, { radius, color, fillColor: color, fillOpacity: 0.85, weight: 1.2 }),
+      onEachFeature: (f, l) => l.bindPopup('<pre style="margin:0;font-size:11px">' + JSON.stringify(f.properties, null, 2) + '</pre>')
+    });
+
+    const lVessels = mkPts(vesselsData, '#38bdf8', 4).addTo(map);
+    const lDark = mkPts(darkData, '#f85149', 6).addTo(map);
+    const lSpoof = mkPts(spoofData, '#d29922', 6).addTo(map);
+    const lSts = mkPts(stsData, '#ff7b72', 8).addTo(map);
+    const lSlicks = mkPts(slickData, '#a371f7', 7).addTo(map);
+    const lCues = L.geoJSON(cueData, {
+      style: { color: '#3fb950', weight: 2, fillOpacity: 0.12 },
+      onEachFeature: (f, l) => l.bindPopup('<b>LISS-4 Cue #' + f.properties.rank + '</b><br/>' + f.properties.reasons)
+    }).addTo(map);
+
+    L.control.layers(null, {
+      'Seaward AOI Corridor': aoiLayer,
+      'Verified SAR Hulls': lVessels,
+      'Dark Vessels': lDark,
+      'AIS Spoof Alerts': lSpoof,
+      'Offshore STS Pairs': lSts,
+      'Verified Oil Slicks': lSlicks,
+      'LISS-4 (5.8m) Tip-and-Cue': lCues
+    }, { collapsed: false }).addTo(map);
+  </script>
+</body>
+</html>

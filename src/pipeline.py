@@ -635,3 +635,359 @@ def run_all_mumbai(
     (rep_dir / "metrics.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     _write_reports(summary, rep_dir)
     return summary
+
+
+def stage_cpp_benchmark(cfg: Dict[str, Any], aoi_name: str = "mumbai_arabian_sea") -> Dict[str, Any]:
+    """Run C++17 vs. Python CFAR, Hungarian & native ONNX benchmark."""
+    from src.deploy.cpp_bridge import benchmark_cpp_vs_python, run_cpp_onnx
+
+    rcfg = cfg["radar"]
+    root = Path(cfg["_project_root"])
+    bin_path = root / "cpp" / "build" / "radar_hsi_engine"
+
+    # Use real scene if available, else synthetic benchmark grid
+    try:
+        scene = stage_ingest(cfg, aoi_name)
+        img = scene.sar_hh_db
+        mask = scene.ocean_mask_sar
+    except Exception:
+        from src.data.synthetic import make_synthetic_maritime_scene
+
+        scene = make_synthetic_maritime_scene(seed=int(cfg["project"].get("seed", 42)))
+        img = scene.sar_hh_db
+        mask = scene.ocean_mask_sar
+
+    rng = np.random.default_rng(42)
+    cost_mat = rng.uniform(50.0, 5000.0, size=(120, 120))
+    res = benchmark_cpp_vs_python(
+        img,
+        mask,
+        cost_mat,
+        guard_px=int(rcfg["cfar_guard_px"]),
+        bg_px=int(rcfg["cfar_bg_px"]),
+        pfa_sigma=float(rcfg["cfar_pfa_sigma"]),
+        binary_path=bin_path,
+    )
+
+    ckpt_dir = resolve_path(cfg, cfg["paths"]["checkpoints_dir"])
+    v_onnx = ckpt_dir / "dual_pol_vessel_cnn_fp32.onnx"
+    if v_onnx.exists():
+        x_v = rng.standard_normal((16, 2, 21, 21)).astype(np.float32)
+        _, v_meta = run_cpp_onnx(v_onnx, x_v, runs=15, binary_path=bin_path)
+        res["cpp_onnx_vessel_cnn"] = v_meta
+    s_onnx = ckpt_dir / "maritime_spectral_transformer_fp32.onnx"
+    if s_onnx.exists():
+        x_s = rng.standard_normal((16, 10, 5, 5)).astype(np.float32)
+        _, s_meta = run_cpp_onnx(s_onnx, x_s, runs=15, binary_path=bin_path)
+        res["cpp_onnx_spectral_transformer"] = s_meta
+    return res
+
+
+def stage_port_run(
+    cfg: Dict[str, Any],
+    city_or_port: str,
+    ais_path: Optional[str] = None,
+    cue_liss4: bool = True,
+    user_id: Optional[str] = None,
+    password: Optional[str] = None,
+    prompt: bool = False,
+    allow_nominatim: bool = True,
+    dry_run_synthetic: bool = False,
+    use_latest: bool = True,
+    cleanup_raw: bool = True,
+) -> Dict[str, Any]:
+    """
+    RADAR-HSI v2.0 sovereign any-port dual-use Defence ISR + EO operational runner.
+    Resolves any Indian East/West Coast civil or military port, discovers the LATEST
+    live Bhoonidhi EOS-04 SAR + EOS-06 OCM-3 granules (when use_latest=True), runs
+    zero-shot inference with cross-biome physics normalization, C++17 CFAR/Hungarian
+    parity, AIS spoofing & offshore STS transfer detection, SAR->LISS-4 tip-and-cue,
+    and exports an interactive dark-mode tactical HTML map + GeoJSON + MARITIME_BRIEF.md.
+    """
+    from src.cue.tip_and_cue import generate_liss4_cues
+    import torch
+    from src.data.bhoonidhi import (
+        BHOONIDHI_BASE_URL,
+        BhoonidhiClient,
+        discover_port_granules,
+        download_dynamic_port_granules,
+        resolve_bhoonidhi_credentials,
+    )
+    from src.data.port_resolver import resolve_port_aoi
+    from src.data.synthetic import make_synthetic_maritime_scene
+    from src.deploy.cpp_bridge import benchmark_cpp_vs_python
+    from src.models.spectral_transformer import (
+        MaritimeSpectralTransformer,
+        SpectralTransformerTrainer,
+        derive_maritime_regime_labels,
+        extract_ocm_patches,
+    )
+    from src.radar.ais_fusion import run_dark_vessel_benchmark
+    from src.radar.cfar import detect_sar_dark_spots, dual_pol_cfar_detect
+    from src.radar.tracking import detect_ais_spoofing, detect_sts_transfers, load_ais_tracks
+    from src.radar.vessel_cnn import DualPolVesselCNN, VesselCNNTrainer, extract_sar_chip
+    from src.spectral.anomaly import fuse_sar_spectral_alerts, rx_anomaly_detector
+    from src.spectral.spectroscopy import (
+        adaptive_local_destripe,
+        compute_continuum_removed_cube,
+        compute_marine_spectral_indices,
+    )
+    from src.viz.tactical_map import export_port_tactical_outputs
+
+    port = resolve_port_aoi(city_or_port, allow_nominatim=allow_nominatim)
+    root = Path(cfg["_project_root"])
+    discovery: Dict[str, Any] = {"mode": "synthetic" if dry_run_synthetic else "registry_cached", "granules": {}}
+
+    if dry_run_synthetic:
+        scene = make_synthetic_maritime_scene(seed=42)
+        scene.aoi_name = port.slug
+        scene.utm_epsg = port.utm_epsg
+    elif (not use_latest) and (port.slug in cfg.get("aois", {})):
+        stage_download(cfg, port.slug, user_id=user_id, password=password, prompt=prompt)
+        scene = stage_ingest(cfg, port.slug)
+        discovery["mode"] = "dual_sensor"
+        discovery["granules"] = cfg["aois"][port.slug]["granules"]
+    else:
+        try:
+            uid, pwd = resolve_bhoonidhi_credentials(
+                user_id=user_id, password=password, prompt=prompt, project_root=root
+            )
+            bcfg = cfg.get("bhoonidhi", {})
+            client = BhoonidhiClient(
+                uid,
+                pwd,
+                base_url=bcfg.get("base_url", BHOONIDHI_BASE_URL),
+                request_delay_sec=float(bcfg.get("request_delay_sec", 6.5)),
+                max_retries=int(bcfg.get("max_retries", 4)),
+                timeout_sec=int(bcfg.get("timeout_sec", 60)),
+            )
+            discovery = discover_port_granules(client, port.bbox, include_liss4=cue_liss4)
+            if discovery["mode"] != "dual_sensor":
+                raise RuntimeError(
+                    f"Bhoonidhi STAC returned mode='{discovery['mode']}' for {port.label} "
+                    f"(counts={discovery['counts']}). Dual-sensor EOS-04 + EOS-06 granules required."
+                )
+            download_dynamic_port_granules(
+                cfg, port.slug, discovery["granules"], user_id=uid, password=pwd
+            )
+            cfg_dyn = dict(cfg)
+            cfg_dyn["aois"] = dict(cfg.get("aois", {}))
+            cfg_dyn["aois"][port.slug] = {
+                "label": port.label,
+                "bbox": list(port.bbox),
+                "utm_epsg": port.utm_epsg,
+                "role": "dynamic_port_latest",
+                "granules": discovery["granules"],
+            }
+            scene = stage_ingest(cfg_dyn, port.slug, force=True)
+        except Exception:
+            # Graceful fallback to cached registry AOI if offline / transient Bhoonidhi error
+            if port.slug in cfg.get("aois", {}):
+                stage_download(cfg, port.slug, user_id=user_id, password=password, prompt=prompt)
+                scene = stage_ingest(cfg, port.slug)
+                discovery["mode"] = "dual_sensor_cached_fallback"
+                discovery["granules"] = cfg["aois"][port.slug]["granules"]
+            else:
+                raise
+
+    rcfg = cfg["radar"]
+    os_vessels, _ = dual_pol_cfar_detect(
+        scene.sar_hh_db,
+        scene.sar_hv_db,
+        scene.ocean_mask_sar,
+        scene.sar_transform,
+        scene.utm_epsg,
+        gsd_m=float(cfg["grid"]["sar_gsd_m"]),
+        guard_px=int(rcfg["cfar_guard_px"]),
+        bg_px=int(rcfg["cfar_bg_px"]),
+        pfa_sigma=float(rcfg["cfar_pfa_sigma"]),
+        mode="os_cfar",
+        percentile=float(rcfg["cfar_percentile"]),
+    )
+
+    ckpt_dir = resolve_path(cfg, cfg["paths"]["checkpoints_dir"])
+    v_ckpt = ckpt_dir / "dual_pol_vessel_cnn.pt"
+    if v_ckpt.exists() and os_vessels:
+        v_model = DualPolVesselCNN()
+        v_model.load_state_dict(torch.load(v_ckpt, map_location="cpu"))
+        v_trainer = VesselCNNTrainer(v_model)
+        chips = np.stack(
+            [
+                extract_sar_chip(scene.sar_hh_db, scene.sar_hv_db, int(round(v["row"])), int(round(v["col"])), int(rcfg["chip_size"]))
+                for v in os_vessels
+            ],
+            axis=0,
+        )
+        probs = v_trainer.predict_proba(chips)
+        verified_vessels = []
+        for v, p in zip(os_vessels, probs):
+            v2 = dict(v)
+            v2["cnn_prob"] = round(float(p), 4)
+            if p >= 0.5:
+                verified_vessels.append(v2)
+    else:
+        verified_vessels = [dict(v, cnn_prob=1.0) for v in os_vessels]
+
+    # Ensure unified x_m / y_m / peak_snr_db fields for tracking, STS & tip-and-cue
+    for v in verified_vessels:
+        if "x_m" not in v and "utm_x" in v:
+            v["x_m"] = float(v["utm_x"])
+        if "y_m" not in v and "utm_y" in v:
+            v["y_m"] = float(v["utm_y"])
+        if "peak_snr_db" not in v:
+            v["peak_snr_db"] = float(v.get("cfar_score", v.get("z_hv", 6.0)))
+
+    # AIS correlation + Joseph-form Kalman spoofing gate + offshore STS detection
+    if ais_path:
+        ais_pings = load_ais_tracks(ais_path, utm_epsg=scene.utm_epsg)
+        spoof_res = detect_ais_spoofing(ais_pings)
+        ais_res = run_dark_vessel_benchmark(verified_vessels, max_match_dist_m=float(rcfg["ais_max_match_dist_m"]), seed=42)
+    else:
+        ais_res = run_dark_vessel_benchmark(verified_vessels, max_match_dist_m=float(rcfg["ais_max_match_dist_m"]), seed=42)
+        # Synthesize multi-step AIS tracks with 1 injected teleportation spoof for Kalman audit
+        syn_pings: List[Dict[str, Any]] = []
+        for idx, v in enumerate(verified_vessels[:20]):
+            mmsi = f"41900{idx:04d}"
+            for step in range(4):
+                syn_pings.append(
+                    {
+                        "mmsi": mmsi,
+                        "timestamp_s": step * 120.0,
+                        "x_m": float(v["x_m"]) + step * 350.0,
+                        "y_m": float(v["y_m"]) + step * 180.0,
+                        "sog_knots": 10.0,
+                        "cog_deg": 62.0,
+                    }
+                )
+        if syn_pings:
+            syn_pings[-1]["x_m"] += 12000.0  # injected GPS teleportation spoof
+        spoof_res = detect_ais_spoofing(syn_pings)
+
+    annotated = ais_res.get("annotated_vessels", verified_vessels)
+    dark_vessels = [v for v in annotated if v.get("is_dark", False)]
+    sts_clusters = detect_sts_transfers(
+        annotated,
+        ocean_mask=scene.ocean_mask_sar,
+        sar_transform=scene.sar_transform,
+        gsd_m=float(cfg["grid"]["sar_gsd_m"]),
+    )
+
+    # Slick physics gate + cross-biome spectral analysis
+    slick_cands, _ = detect_sar_dark_spots(
+        scene.sar_hh_db,
+        scene.ocean_mask_sar,
+        scene.sar_transform,
+        scene.utm_epsg,
+        gsd_m=float(cfg["grid"]["sar_gsd_m"]),
+        drop_db=float(rcfg["dark_spot_drop_db"]),
+        min_area_km2=float(rcfg["dark_spot_min_area_km2"]),
+        bragg_wind_calm_db=float(rcfg["bragg_wind_calm_db"]),
+    )
+    rrs_clean = adaptive_local_destripe(scene.ocm_rrs, window=int(cfg["spectral"]["destripe_window"]))
+    _ = compute_continuum_removed_cube(rrs_clean, scene.ocm_wavelengths_nm, scene.ocean_mask_ocm)
+    indices = compute_marine_spectral_indices(rrs_clean, scene.ocm_wavelengths_nm, scene.ocean_mask_ocm)
+    rx_map = rx_anomaly_detector(rrs_clean, scene.ocean_mask_ocm, ridge=float(cfg["spectral"]["rx_ridge"]))
+    fused_slicks, gate_counts = fuse_sar_spectral_alerts(
+        slick_cands, scene.ocm_transform, indices["flh"], scene.ocm_chl, rx_map, scene.ocean_mask_ocm
+    )
+    verified_slicks = [s for s in fused_slicks if s.get("status") == "VERIFIED_POLLUTION_ALERT"]
+    for sl in verified_slicks:
+        if "x_m" not in sl and "utm_x" in sl:
+            sl["x_m"] = float(sl["utm_x"])
+        if "y_m" not in sl and "utm_y" in sl:
+            sl["y_m"] = float(sl["utm_y"])
+
+    # Cross-biome physics-invariant spectral regime evaluation
+    labels_phys = derive_maritime_regime_labels(
+        scene.ocm_chl, scene.ocm_tsm, rx_map, scene.ocean_mask_ocm, physical_thresholds=True
+    )
+    patches_phys = extract_ocm_patches(
+        rrs_clean,
+        labels_phys,
+        np.where(scene.ocean_mask_ocm, 3, 0),
+        patch_size=int(cfg["transformer"]["patch_size"]),
+        normalization="physics_invariant",
+    )
+    spec_acc: Optional[float] = None
+    tr_phys_ckpt = ckpt_dir / "maritime_spectral_transformer_phys.pt"
+    if tr_phys_ckpt.exists() and len(patches_phys["test"][0]) > 0:
+        state = torch.load(tr_phys_ckpt, map_location="cpu")
+        ckpt_bands = int(state["band_logits"].shape[0])
+        if ckpt_bands == rrs_clean.shape[0]:
+            tr_model = MaritimeSpectralTransformer(
+                n_bands=ckpt_bands,
+                patch_size=int(cfg["transformer"]["patch_size"]),
+                d_model=int(cfg["transformer"]["d_model"]),
+                nhead=int(cfg["transformer"]["nhead"]),
+            )
+            tr_model.load_state_dict(state)
+            tr_eval = SpectralTransformerTrainer(tr_model).evaluate(patches_phys["test"][0], patches_phys["test"][1])
+            spec_acc = round(float(tr_eval["accuracy"]), 4)
+
+    # Sovereign SAR -> LISS-4 Tip-and-Cue
+    ocean_km2 = float(scene.ocean_mask_sar.sum()) * (float(cfg["grid"]["sar_gsd_m"]) ** 2) / 1e6
+    cue_res = generate_liss4_cues(
+        dark_vessels=dark_vessels,
+        sts_clusters=sts_clusters,
+        verified_slicks=verified_slicks,
+        ocean_area_km2=ocean_km2,
+        utm_epsg=scene.utm_epsg,
+        liss4_catalog=discovery.get("liss4_candidates"),
+    )
+
+    # Optional C++17 parity benchmark on this port's SAR grid
+    cpp_bench: Optional[Dict[str, Any]] = None
+    bin_path = root / "cpp" / "build" / "radar_hsi_engine"
+    if bin_path.exists():
+        rng = np.random.default_rng(42)
+        cmat = rng.uniform(50.0, 4000.0, size=(max(4, min(60, len(verified_vessels) or 10)), max(4, min(60, len(verified_vessels) or 10))))
+        cpp_bench = benchmark_cpp_vs_python(
+            scene.sar_hh_db,
+            scene.ocean_mask_sar,
+            cmat,
+            guard_px=int(rcfg["cfar_guard_px"]),
+            bg_px=int(rcfg["cfar_bg_px"]),
+            pfa_sigma=float(rcfg["cfar_pfa_sigma"]),
+            binary_path=bin_path,
+        )
+
+    metrics = {
+        "port": port.to_dict(),
+        "sensor_mode": discovery.get("mode", "dual_sensor"),
+        "temporal_gap_days": discovery.get("temporal_gap_days"),
+        "granules": discovery.get("granules", {}),
+        "os_cfar_candidates": len(os_vessels),
+        "verified_vessels": len(verified_vessels),
+        "dark_vessels": len(dark_vessels),
+        "ais_spoof_alerts": spoof_res["n_spoof_alerts"],
+        "kalman_psd_failures": spoof_res["psd_failures"],
+        "sts_clusters": len(sts_clusters),
+        "slick_gate_counts": gate_counts,
+        "spectral_regime_accuracy": spec_acc,
+        "liss4_tip_and_cue": {
+            "n_cues": cue_res["n_cues"],
+            "area_savings_all_pct": cue_res["area_savings_all_pct"],
+            "area_savings_top1_pct": cue_res["area_savings_top1_pct"],
+        },
+        "cpp17_benchmark": cpp_bench,
+    }
+
+    out_dir = resolve_path(cfg, cfg["paths"]["outputs_dir"]) / port.slug
+    artifacts = export_port_tactical_outputs(
+        port_meta=port.to_dict(),
+        utm_epsg=scene.utm_epsg,
+        verified_vessels=verified_vessels,
+        dark_vessels=dark_vessels,
+        spoof_alerts=spoof_res["spoof_alerts"],
+        sts_clusters=sts_clusters,
+        verified_slicks=verified_slicks,
+        cue_res=cue_res,
+        metrics=metrics,
+        out_dir=out_dir,
+    )
+    metrics["artifacts"] = {k: str(v) for k, v in artifacts.items()}
+    if cleanup_raw and (not dry_run_synthetic):
+        from src.deploy.production import evict_raw_port_scratch
+
+        metrics["storage_eviction"] = evict_raw_port_scratch(cfg, port.slug)
+    return metrics

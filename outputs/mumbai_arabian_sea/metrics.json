@@ -1,0 +1,67 @@
+{
+  "port": {
+    "slug": "mumbai_arabian_sea",
+    "label": "Mumbai / JNPT & Western Naval Command (WNC)",
+    "coast": "west",
+    "command": "Western Naval Command (WNC)",
+    "port_type": "civil_military",
+    "center_lon": 72.83,
+    "center_lat": 18.95,
+    "bbox": [
+      72.2,
+      18.5,
+      73.2,
+      19.4
+    ],
+    "utm_epsg": 32643,
+    "source": "registry"
+  },
+  "sensor_mode": "dual_sensor",
+  "temporal_gap_days": null,
+  "granules": {
+    "sar": {
+      "collection": "EOS-04_SAR-MRS_L2B",
+      "id": "E04_SAR_MRS_29APR2025_119010321374_17689_STUC00ZTD_23820_19_DH_D_R_N18728_E072921"
+    },
+    "ocm_rrs": {
+      "collection": "EOS-06_OCM-LAC_L2C-RRS",
+      "id": "E06_OCM_LAC_13APR2025_103070349087_12568_STGORRHND_56_14_F"
+    },
+    "ocm_chl": {
+      "collection": "EOS-06_OCM-LAC_L2C-CHL",
+      "id": "E06_OCM_LAC_13APR2025_103070349087_12568_STGOCLHND_56_14_F"
+    },
+    "ocm_tsm": {
+      "collection": "EOS-06_OCM-LAC_L2C-TSM",
+      "id": "E06_OCM_LAC_13APR2025_103070349087_12568_STGOTSHND_56_14_F"
+    }
+  },
+  "os_cfar_candidates": 141,
+  "verified_vessels": 141,
+  "dark_vessels": 0,
+  "ais_spoof_alerts": 1,
+  "kalman_psd_failures": 0,
+  "sts_clusters": 5,
+  "slick_gate_counts": {
+    "total_sar_dark_spots": 2,
+    "low_wind_rejected": 0,
+    "biogenic_algal_rejected": 0,
+    "verified_pollution_alerts": 2
+  },
+  "spectral_regime_accuracy": 0.8534,
+  "liss4_tip_and_cue": {
+    "n_cues": 5,
+    "area_savings_all_pct": 99.04,
+    "area_savings_top1_pct": 99.81
+  },
+  "cpp17_benchmark": {
+    "cfar_py_ms": 54232.653,
+    "cfar_cpp_ms": 604.523,
+    "cfar_speedup_x": 89.71,
+    "cfar_interior_max_z_diff": 1e-06,
+    "cfar_interior_trigger_match_pct": 100.0,
+    "hungarian_py_ms": 0.939,
+    "hungarian_cpp_ms": 0.189,
+    "hungarian_cost_diff": 0.0
+  }
+}

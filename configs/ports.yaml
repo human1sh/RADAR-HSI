@@ -1,0 +1,96 @@
+# Sovereign Indian Maritime Port Registry (East Coast, West Coast & Island Command)
+# Used by RADAR-HSI v2.0 for both Civil & Military (Naval) port corridors.
+# Any coastal Indian city not listed here is resolved dynamically via Nominatim + seaward projection.
+
+collections:
+  sar: "EOS-04_SAR-MRS_L2B"
+  ocm_rrs: "EOS-06_OCM-LAC_L2C-RRS"
+  ocm_chl: "EOS-06_OCM-LAC_L2C-CHL"
+  ocm_tsm: "EOS-06_OCM-LAC_L2C-TSM"
+  liss4: "ResourceSat-2A_LISS4-FMX_L2"
+
+seaward_corridor:
+  half_width_deg: 0.45
+  half_height_deg: 0.45
+  seaward_shift_deg: 0.25
+
+ports:
+  mumbai_arabian_sea:
+    label: "Mumbai / JNPT & Western Naval Command (WNC)"
+    aliases: ["mumbai", "bombay", "jnpt", "nhava sheva", "wnc"]
+    coast: "west"
+    command: "Western Naval Command (WNC)"
+    port_type: "civil_military"
+    center: [72.83, 18.95]
+    bbox: [72.2, 18.5, 73.2, 19.4]
+    utm_epsg: 32643
+
+  karwar:
+    label: "Karwar / INS Kadamba (Project Seabird, WNC)"
+    aliases: ["karwar", "ins kadamba", "seabird", "project seabird"]
+    coast: "west"
+    command: "Western Naval Command (WNC)"
+    port_type: "military"
+    center: [74.12, 14.81]
+    bbox: [73.50, 14.35, 74.35, 15.25]
+    utm_epsg: 32643
+
+  kochi:
+    label: "Kochi / Cochin Port & Southern Naval Command (SNC)"
+    aliases: ["kochi", "cochin", "cochin port", "snc", "vallarpadam"]
+    coast: "west"
+    command: "Southern Naval Command (SNC)"
+    port_type: "civil_military"
+    center: [76.26, 9.96]
+    bbox: [75.60, 9.50, 76.45, 10.40]
+    utm_epsg: 32643
+
+  kandla:
+    label: "Kandla (Deendayal) / Mundra Port Corridor"
+    aliases: ["kandla", "deendayal", "mundra", "gulf of kutch", "kutch"]
+    coast: "west"
+    command: "Western Naval Command (WNC)"
+    port_type: "civil"
+    center: [70.22, 22.98]
+    bbox: [69.50, 22.45, 70.50, 23.35]
+    utm_epsg: 32642
+
+  visakhapatnam:
+    label: "Visakhapatnam / Eastern Naval Command HQ (ENC)"
+    aliases: ["visakhapatnam", "vizag", "enc", "gangavaram"]
+    coast: "east"
+    command: "Eastern Naval Command (ENC)"
+    port_type: "civil_military"
+    center: [83.30, 17.69]
+    bbox: [83.05, 17.20, 84.00, 18.10]
+    utm_epsg: 32644
+
+  chennai:
+    label: "Chennai / Ennore / Kattupalli Maritime Corridor"
+    aliases: ["chennai", "madras", "ennore", "kamarajar", "kattupalli"]
+    coast: "east"
+    command: "Eastern Naval Command (ENC)"
+    port_type: "civil_military"
+    center: [80.29, 13.08]
+    bbox: [80.05, 12.60, 81.00, 13.55]
+    utm_epsg: 32644
+
+  paradip:
+    label: "Paradip Port / Odisha Bay of Bengal Corridor"
+    aliases: ["paradip", "paradeep", "dhamra"]
+    coast: "east"
+    command: "Eastern Naval Command (ENC)"
+    port_type: "civil"
+    center: [86.67, 20.26]
+    bbox: [86.40, 19.75, 87.35, 20.70]
+    utm_epsg: 32645
+
+  andaman_malacca:
+    label: "Port Blair / Andaman & Nicobar Command (ANC — Malacca Approach)"
+    aliases: ["andaman", "port blair", "anc", "malacca", "nicobar"]
+    coast: "island"
+    command: "Andaman & Nicobar Command (ANC)"
+    port_type: "military"
+    center: [92.74, 11.67]
+    bbox: [92.5, 11.2, 93.6, 12.5]
+    utm_epsg: 32646
