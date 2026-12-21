@@ -247,4 +247,18 @@ Adds a 2D constant-velocity **Kalman + Hungarian (`scipy.optimize.linear_sum_ass
 | :--- | :---: | :---: | :---: | :---: |
 | **PS 82 Target (`3.5 lakh`)** | **`350,000`** | **`2.002 s`** | **`174,804 tracks/s`** | **`0.52 ms`** |
 
-- **Tests:** `31/31` Python tests pass (`pytest -q`, including `tests/test_v3_voi_and_store.py` and the fixed `test_evict_raw_port_scratch` check) and `1/1` C++17 `ctest` passes (`0.01 s`).
+- **Tests:** `33/33` Python tests pass (`pytest -q`, including `tests/test_v3_voi_and_store.py`, `tests/test_v4_real_eval_adapters.py`, and the fixed `test_evict_raw_port_scratch` check) and `1/1` C++17 `ctest` passes (`0.01 s`).
+
+### Reproducible Docker & Real-Data Evaluation Adapters
+
+```bash
+# Reproducible C++17 + Python test container
+docker build -t radar-hsi:v3 .
+docker run --rm radar-hsi:v3
+
+# Run VOI + gap + loitering triage on any real NOAA MarineCadastre / DMA AIS CSV
+python3 scripts/eval_real_ais.py --csv path/to/ais_day.csv --out outputs/reports/real_ais_eval.json
+
+# Score predictions on an independently labelled SAR manifest (xView3-SAR / SSDD / EOS-04)
+python3 scripts/eval_external_sar.py --manifest path/to/labels_scores.csv --out outputs/reports/external_sar_eval.json
+```
