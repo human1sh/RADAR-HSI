@@ -1,0 +1,54 @@
+\chapter{RADAR-HSI v3.0: From Detections to Analyst Decisions (PS 82)}
+
+\begin{industrybox}[Scope Statement (Modelled on iDEX DISC 14, PS 82)]
+\textbf{RADAR-HSI v3.0} is \emph{modelled on} the closed Indian Coast Guard challenge \textbf{DISC 14, PS 82} (\emph{Maritime Security Analytics Software with AI/ML}). This prototype covers multi-sensor SAR/ocean-colour fusion, behaviour anomaly rules (loitering, STS proximity, boundary crossings), ranked Vessels-of-Interest (VOI) triage with auditable evidence strings, and indexed track storage. It does \textbf{not} yet cover voice transcription, document search, or live EO camera tasking.
+\end{industrybox}
+
+\section{Why Raw Speed Matters: The C++17 Integral-Image Trick}
+Scanning a full $5040 \times 5328$ \texttt{EOS-04} scene with naive Python CFAR loops takes \textbf{$54{,}233\,\text{ms}$} (nearly a full minute). Rewriting the annular-ring background sum as an \textbf{integral image} (2D prefix-sum table) makes every window sum cost just \textbf{4 array lookups} regardless of window radius!
+
+\begin{toybox}[Box Sum in $O(1)$ With 4 Corners]
+Suppose a prefix-sum grid $S(r, c)$ stores the sum of all pixels above and left of $(r, c)$. For any rectangle from $(r_1, c_1)$ to $(r_2, c_2)$:
+\[
+  \text{Sum} = S(r_2, c_2) - S(r_1 - 1, c_2) - S(r_2, c_1 - 1) + S(r_1 - 1, c_1 - 1).
+\]
+On Mumbai, \texttt{cpp/src/radar\_hsi\_engine.cpp} drops CFAR scan time from $54{,}233\,\text{ms}$ to \textbf{$604.5\,\text{ms}$ ($89.71\times$ faster)} with \textbf{$100.0\%$ interior trigger parity} and \texttt{ctest} $1/1$ passing.
+\end{toybox}
+
+\section{Flashlight to Laser Pointer: LISS-4 Tip-and-Cue}
+High-resolution optical imagery (\texttt{ResourceSat-2A LISS-4}, $5.8\,\text{m}$) is expensive to task and downlink across an entire ocean swath. \textbf{Tip-and-cue} uses wide-swath $20\,\text{m}$ SAR to sweep through clouds first, then points LISS-4 only at the top-priority vessel coordinates---cutting Mumbai optical area by \textbf{$99.04\%$} (and $99.81\%$ for the top-1 cue).
+
+\section{Behaviour Anomalies \& Ranked VOI Queue (\texttt{src/radar/voi\_engine.py})}
+An operator cannot inspect hundreds of anonymous blips on a screen. \texttt{RADAR-HSI v3.0} turns tracks into a prioritized list with plain-English \textbf{evidence strings}:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Loitering (\texttt{detect\_loitering}):} Low mean speed ($\le 1.5\,\text{kn}$), tight drift radius ($\le 500\,\text{m}$), and sustained dwell ($\ge 30\,\text{min}$).
+  \item \textbf{EEZ / IMBL Boundary Crossings (\texttt{detect\_boundary\_crossings}):} Ray-casting point-in-polygon checks counting entry events into restricted maritime buffers.
+  \item \textbf{Deterministic VOI Risk Score (\texttt{rank\_vessels\_of\_interest}):} Combines dark vessel ($+35$), AIS spoof ($+30$), boundary crossing ($+25$), STS proximity ($+20$), loitering ($+15$), and large uncooperative SAR hull ($+5$), capped at $100$ with severity bands \texttt{LOW / MEDIUM / HIGH / CRITICAL}.
+\end{itemize}
+
+\section{Testing at Operational Scale: 3.5 Lakh Tracks}
+PS 82 calls for handling roughly \textbf{3.5 lakh ($350{,}000$) maritime tracks}. \texttt{MaritimeTrackStore} uses SQLite in \textbf{WAL (Write-Ahead Logging)} mode with composite B-tree indexes on \texttt{(risk\_score DESC, t\_sec DESC)} and \texttt{(lat, lon)}.
+
+\begin{table}[H]
+\centering
+\caption{Measured single-core CPU benchmark (\texttt{python3 -m src.radar.voi\_engine}).}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Workload} & \textbf{Inserted Rows} & \textbf{Ingest Time} & \textbf{Throughput} & \textbf{Top-50 VOI Query} \\
+\midrule
+PS 82 Target (3.5 lakh) & $350{,}000$ & $2.002\,\text{s}$ & $174{,}804\,\text{tracks/s}$ & $\mathbf{0.52\,\text{ms}}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{The v3.0 Honest Evaluation Checklist}
+Before presenting any metric from this repository to reviewers or interviewers, separate \textbf{verified engineering} from \textbf{synthetic/internal sanity checks}:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Measured \& verified:} C++17 CFAR speedup ($89.71\times$, $100\%$ interior parity), ONNX INT8 latency/drift guardrail ($0.36\,\text{ms}$, $0.00063\,\Delta F_1$), LISS-4 cue area savings ($99.04\%$), SQLite $350\text{k}$-track benchmark ($2.002\,\text{s}$ ingest, $0.52\,\text{ms}$ query), and $31/31$ Python + $1/1$ C++17 tests passing.
+  \item \textbf{Internal sanity checks (not real-world accuracy):} \texttt{DualPolVesselCNN} ($0.9685$ AUC, rule-based/synthetic labels) and Doppler-Hungarian AIS ($F_1 = 1.000$, simulated pings).
+  \item \textbf{Next scientific step:} Evaluate detection on independently labelled SAR imagery (\texttt{xView3-SAR} or hand-labelled \texttt{EOS-04}) and replay real historical coastal AIS logs.
+\end{enumerate}
+
+\begin{checkbox}
+\textbf{Q9.} Why does a SQLite WAL store with an index on \texttt{(risk\_score DESC, t\_sec DESC)} answer a top-50 VOI query over $350{,}000$ tracks in just $0.52\,\text{ms}$?
+\end{checkbox}

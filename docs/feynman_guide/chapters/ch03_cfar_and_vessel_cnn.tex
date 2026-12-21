@@ -28,8 +28,12 @@ On real Mumbai EOS-04 SAR data ($3{,}255\,\text{km}^2$):
 \begin{itemize}[leftmargin=1.5em]
   \item \texttt{CA-CFAR}: $171$ detections ($5.25$ / $100\,\text{km}^2$)
   \item \texttt{OS-CFAR}: $141$ detections ($4.33$ / $100\,\text{km}^2$)
-  \item \texttt{OS-CFAR + DualPolVesselCNN}: \textbf{$99$ verified vessel hulls} ($3.04$ / $100\,\text{km}^2$), achieving \textbf{$93.98\%$ accuracy, $100\%$ precision, $88.64\%$ recall, $0.9398$ F1, and $0.9685$ ROC-AUC} on held-out spatial blocks!
+  \item \texttt{OS-CFAR + DualPolVesselCNN}: \textbf{$99$ verified vessel hulls} ($3.04$ / $100\,\text{km}^2$), achieving $93.98\%$ accuracy, $100\%$ precision, $88.64\%$ recall, $0.9398$ F1, and $0.9685$ ROC-AUC on held-out spatial blocks.
 \end{itemize}
+
+\begin{pitfallbox}[v3.0 Honest Evaluation Audit: Rule-Agreement vs.\ Ground Truth]
+Independently hand-labelled \texttt{EOS-04} ship chips were not available in this benchmark. As a result, \texttt{src/radar/vessel\_cnn.py} labels candidates using brightness/CFAR rules and adds synthetic ship chips to train, validation, and test splits. Therefore, \textbf{$0.9685$ ROC-AUC and $100\%$ precision measure internal agreement with those rules---not real-world ship detection accuracy}. Always treat them as a pipeline sanity check until evaluated on an externally labelled dataset such as \texttt{xView3-SAR}.
+\end{pitfallbox}
 
 \begin{figure}[H]
   \centering

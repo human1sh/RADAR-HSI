@@ -30,8 +30,12 @@ In \texttt{src/radar/ais\_fusion.py}, we:
 Because Bhoonidhi's \texttt{Novasar-1\_AIS} endpoint returned \texttt{HTTP 500}, we anchored a controlled stress test directly onto the \textbf{99 real Mumbai SAR hulls} ($18\%$ dark vessels, $8\%$ spoofed ghost AIS pings, realistic $5\text{--}13\,\text{m/s}$ velocities):
 \begin{itemize}[leftmargin=1.5em]
   \item \textbf{Naive Nearest-Neighbor (no Doppler):} Dark-Vessel F1 $= 0.3678$, False-Dark Rate $= \mathbf{65.4\%}$!
-  \item \textbf{Doppler-Compensated Hungarian:} Dark-Vessel F1 $= \mathbf{1.0000}$, False-Dark Rate $= \mathbf{0.0\%}$, Spoof Precision $= \mathbf{1.0000}$!
+  \item \textbf{Doppler-Compensated Hungarian:} Dark-Vessel F1 $= 1.0000$, False-Dark Rate $= 0.0\%$, Spoof Precision $= 1.0000$.
 \end{itemize}
+
+\begin{pitfallbox}[v3.0 Honest Evaluation Audit: Simulated AIS Matches by Construction]
+In \texttt{src/radar/ais\_fusion.py}, synthetic AIS pings are generated directly from the radar detections using the \emph{exact} azimuth Doppler shift formula that the matcher subsequently removes. That means \textbf{$F_1 = 1.0000$ is expected by construction}---it verifies the Doppler-inversion algebra and Hungarian assignment logic, not performance on noisy, delayed, real-world coastal AIS streams.
+\end{pitfallbox}
 
 \begin{figure}[H]
   \centering
