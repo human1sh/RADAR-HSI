@@ -44,9 +44,9 @@ PS 82 Target (3.5 lakh) & $350{,}000$ & $2.002\,\text{s}$ & $174{,}804\,\text{tr
 \section{The v3.0 Honest Evaluation Checklist}
 Before presenting any metric from this repository to reviewers or interviewers, separate \textbf{verified engineering} from \textbf{synthetic/internal sanity checks}:
 \begin{enumerate}[leftmargin=1.5em]
-  \item \textbf{Measured \& verified:} C++17 CFAR speedup ($89.71\times$, $100\%$ interior parity), ONNX INT8 latency/drift guardrail ($0.36\,\text{ms}$, $0.00063\,\Delta F_1$), LISS-4 cue area savings ($99.04\%$), SQLite $350\text{k}$-track benchmark ($2.002\,\text{s}$ ingest, $0.52\,\text{ms}$ query), and $31/31$ Python + $1/1$ C++17 tests passing.
-  \item \textbf{Internal sanity checks (not real-world accuracy):} \texttt{DualPolVesselCNN} ($0.9685$ AUC, rule-based/synthetic labels) and Doppler-Hungarian AIS ($F_1 = 1.000$, simulated pings).
-  \item \textbf{Next scientific step:} Evaluate detection on independently labelled SAR imagery (\texttt{xView3-SAR} or hand-labelled \texttt{EOS-04}) and replay real historical coastal AIS logs.
+  \item \textbf{Measured \& verified:} C++17 CFAR speedup ($89.71\times$, $100\%$ interior parity), ONNX INT8 latency/drift guardrail ($0.36\,\text{ms}$, $0.00063\,\Delta F_1$), LISS-4 cue area savings ($99.04\%$), SQLite $350\text{k}$-track benchmark ($2.002\,\text{s}$ ingest, $0.52\,\text{ms}$ query), and $34/34$ Python + $1/1$ C++17 tests passing (green CI).
+  \item \textbf{Internal sanity checks (not real-world accuracy):} original \texttt{DualPolVesselCNN} ($0.9685$ AUC, rule-based/synthetic labels) and Doppler-Hungarian AIS ($F_1 = 1.000$, simulated pings).
+  \item \textbf{Completed in Chapter~10:} Live GFW v3 Indian-theatre AIS validation, independent \texttt{SSDD} zero-shot + hard-negative clutter audit, and a 3-way blind \texttt{xView3-SAR} dual-pol benchmark.
 \end{enumerate}
 
 \begin{checkbox}
