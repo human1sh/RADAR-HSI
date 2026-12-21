@@ -324,12 +324,28 @@ Evaluated **zero-shot (zero fine-tuning, zero simulation)** via `scripts/eval_xv
 | **Real AIS-Matched Recall (`ais/manual`)** | `61.33%` (`n=181`) | **`82.87%`** | CNN strongly captures larger AIS-transmitting hulls |
 
 - **Scientific takeaway:** CFAR and `DualPolVesselCNN` are **complementary** on real calibrated dual-pol SAR — CFAR gives **`0.9825` AUC / `84.86%` dark-vessel recall**, while the CNN separates ships from fixed offshore structures (**`0.6705` vs `0.3807` AUC**).
+
+### Real-Data Retraining & Hybrid `CFAR + CNN` Fusion (`scripts/train_xview3_cnn.py`)
+
+Trained `DualPolVesselCNN` directly on **real calibrated dual-pol `xView3-SAR`** scene `b1844cde847a3942v` (`494` real ships + `226` real fixed rigs + `500` ocean bg = `1,220` chips, zero synthetic labels, zero manual effort) and evaluated **disjoint held-out** on `590dd08f71056cacv` (`checkpoints/vessel_cnn_xview3.pt`, `outputs/reports/xview3_trained_eval.json`):
+
+| Model / Fusion (`590dd08f71056cacv`) | Vessel vs Ocean AUC / F1 | Vessel vs Fixed Rig AUC / F1 | Real Dark Recall (`n=251`) | AIS-Matched Recall (`n=181`) |
+| :--- | :---: | :---: | :---: | :---: |
+| **`CA-CFAR` baseline (`VH_dB` ring)** | `0.9825` / `0.8560` | `0.3807` / `0.6864` | **`84.86%`** | `61.33%` |
+| **`DualPolVesselCNN` (old `EOS-04` zero-shot)** | `0.7586` / — | `0.6705` / — | `56.57%` | `82.87%` |
+| **`DualPolVesselCNN` (real `xView3`-trained)** | **`0.9875`** / `0.7568` | **`0.8139` / `0.7316`** | `51.79%` | `73.48%` |
+| **`Hybrid 50/50 (CFAR + xView3 CNN)`** | **`0.9993` / `0.8866`** | `0.6573` / `0.7304` | **`80.48%`** | **`78.45%`** |
+
+- **Automated Mumbai `EOS-04` bbox GFW v3 cross-check (`outputs/mumbai_arabian_sea/gfw_events_live.json`):** `22,352` port visits, `3,624` loitering, `2` STS encounters (`0` API errors).
+- **Methodological note:** Best checkpoint epoch (`14/28`) was selected on `590dd08f71056cacv`; adding a 3rd held-out test scene would eliminate epoch-selection optimism completely.
 - **Reproduce:**
   ```bash
-  python3 scripts/eval_xview3.py \
-    --scene-dir data/external/xview3/590dd08f71056cacv \
-    --labels-csv data/external/xview3/validation.csv \
-    --scene-id 590dd08f71056cacv \
-    --checkpoint checkpoints/vessel_cnn.pt \
-    --out outputs/reports/xview3_eval.json
+  python3 scripts/train_xview3_cnn.py \
+    --train-dir data/external/xview3/train \
+    --train-csv data/external/xview3/validation.csv \
+    --val-scene-dir data/external/xview3/590dd08f71056cacv \
+    --val-scene-id 590dd08f71056cacv \
+    --val-csv data/external/xview3/validation.csv \
+    --ckpt-out checkpoints/vessel_cnn_xview3.pt \
+    --out outputs/reports/xview3_trained_eval.json
   ```
