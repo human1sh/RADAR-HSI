@@ -1,0 +1,451 @@
+{
+  "dataset": "SSDD (SAR Ship Detection Dataset) \u2014 official test split",
+  "source_mirror": "https://huggingface.co/datasets/dronefreak/SSDD (Apache-2.0)",
+  "honesty_note": "Independent human-annotated bounding boxes (RadarSat-2 / TerraSAR-X / Sentinel-1, 8-bit grayscale JPEG). Zero training on SSDD; measures cross-sensor chip discrimination, NOT calibrated dual-pol EOS-04 operational accuracy.",
+  "split_stats": {
+    "n_images": 232,
+    "n_pos": 546,
+    "n_neg": 464
+  },
+  "manifest_csv": "outputs/reports/ssdd_cfar_manifest.csv",
+  "ca_cfar_baseline": {
+    "threshold_z": 3.0,
+    "n_samples": 1010,
+    "n_positive": 546,
+    "n_negative": 464,
+    "threshold": 0.5,
+    "precision": 0.819,
+    "recall": 0.348,
+    "f1": 0.4884,
+    "roc_auc": 0.6563,
+    "average_precision": 0.7453,
+    "fp_count": 42,
+    "fn_count": 356,
+    "top_false_positives": [
+      {
+        "id": "000089_bg_0",
+        "label": 0,
+        "score": 0.9264
+      },
+      {
+        "id": "000709_bg_1",
+        "label": 0,
+        "score": 0.8481
+      },
+      {
+        "id": "001109_bg_1",
+        "label": 0,
+        "score": 0.786
+      },
+      {
+        "id": "000511_bg_0",
+        "label": 0,
+        "score": 0.7416
+      },
+      {
+        "id": "000821_bg_0",
+        "label": 0,
+        "score": 0.7209
+      },
+      {
+        "id": "000479_bg_1",
+        "label": 0,
+        "score": 0.7135
+      },
+      {
+        "id": "000331_bg_1",
+        "label": 0,
+        "score": 0.706
+      },
+      {
+        "id": "000101_bg_1",
+        "label": 0,
+        "score": 0.6853
+      },
+      {
+        "id": "000299_bg_1",
+        "label": 0,
+        "score": 0.6851
+      },
+      {
+        "id": "000721_bg_1",
+        "label": 0,
+        "score": 0.682
+      },
+      {
+        "id": "000469_bg_0",
+        "label": 0,
+        "score": 0.6735
+      },
+      {
+        "id": "000829_bg_1",
+        "label": 0,
+        "score": 0.6654
+      },
+      {
+        "id": "000109_bg_1",
+        "label": 0,
+        "score": 0.6594
+      },
+      {
+        "id": "000191_bg_1",
+        "label": 0,
+        "score": 0.6361
+      },
+      {
+        "id": "000209_bg_0",
+        "label": 0,
+        "score": 0.6188
+      },
+      {
+        "id": "000201_bg_1",
+        "label": 0,
+        "score": 0.6125
+      },
+      {
+        "id": "000289_bg_1",
+        "label": 0,
+        "score": 0.6112
+      },
+      {
+        "id": "000361_bg_1",
+        "label": 0,
+        "score": 0.6038
+      },
+      {
+        "id": "000021_bg_1",
+        "label": 0,
+        "score": 0.597
+      },
+      {
+        "id": "000829_bg_0",
+        "label": 0,
+        "score": 0.5897
+      },
+      {
+        "id": "001049_bg_0",
+        "label": 0,
+        "score": 0.5853
+      },
+      {
+        "id": "000409_bg_0",
+        "label": 0,
+        "score": 0.5775
+      },
+      {
+        "id": "000321_bg_0",
+        "label": 0,
+        "score": 0.5688
+      },
+      {
+        "id": "000639_bg_1",
+        "label": 0,
+        "score": 0.5676
+      },
+      {
+        "id": "000769_bg_0",
+        "label": 0,
+        "score": 0.5604
+      }
+    ],
+    "top_false_negatives": [
+      {
+        "id": "000271_ship_0",
+        "label": 1,
+        "score": 0.068
+      },
+      {
+        "id": "000471_ship_0",
+        "label": 1,
+        "score": 0.0703
+      },
+      {
+        "id": "000221_ship_0",
+        "label": 1,
+        "score": 0.0706
+      },
+      {
+        "id": "000001_ship_0",
+        "label": 1,
+        "score": 0.0716
+      },
+      {
+        "id": "000411_ship_0",
+        "label": 1,
+        "score": 0.0721
+      },
+      {
+        "id": "000219_ship_1",
+        "label": 1,
+        "score": 0.0734
+      },
+      {
+        "id": "000239_ship_1",
+        "label": 1,
+        "score": 0.0775
+      },
+      {
+        "id": "000639_ship_0",
+        "label": 1,
+        "score": 0.0782
+      },
+      {
+        "id": "000129_ship_0",
+        "label": 1,
+        "score": 0.0806
+      },
+      {
+        "id": "000749_ship_3",
+        "label": 1,
+        "score": 0.0813
+      },
+      {
+        "id": "000481_ship_0",
+        "label": 1,
+        "score": 0.082
+      },
+      {
+        "id": "000741_ship_0",
+        "label": 1,
+        "score": 0.082
+      },
+      {
+        "id": "000131_ship_0",
+        "label": 1,
+        "score": 0.0823
+      },
+      {
+        "id": "000231_ship_1",
+        "label": 1,
+        "score": 0.0827
+      },
+      {
+        "id": "000229_ship_0",
+        "label": 1,
+        "score": 0.084
+      },
+      {
+        "id": "000751_ship_7",
+        "label": 1,
+        "score": 0.0846
+      },
+      {
+        "id": "000231_ship_4",
+        "label": 1,
+        "score": 0.0847
+      },
+      {
+        "id": "000799_ship_0",
+        "label": 1,
+        "score": 0.0858
+      },
+      {
+        "id": "000749_ship_1",
+        "label": 1,
+        "score": 0.0859
+      },
+      {
+        "id": "000231_ship_2",
+        "label": 1,
+        "score": 0.086
+      },
+      {
+        "id": "000459_ship_0",
+        "label": 1,
+        "score": 0.0864
+      },
+      {
+        "id": "000931_ship_0",
+        "label": 1,
+        "score": 0.0865
+      },
+      {
+        "id": "001091_ship_8",
+        "label": 1,
+        "score": 0.087
+      },
+      {
+        "id": "000641_ship_0",
+        "label": 1,
+        "score": 0.0872
+      },
+      {
+        "id": "001159_ship_6",
+        "label": 1,
+        "score": 0.0873
+      }
+    ]
+  },
+  "dual_pol_vessel_cnn_zeroshot": {
+    "n_samples": 1010,
+    "n_positive": 546,
+    "n_negative": 464,
+    "threshold": 0.5,
+    "precision": 0.8668,
+    "recall": 0.989,
+    "f1": 0.9239,
+    "roc_auc": 0.9819,
+    "average_precision": 0.9797,
+    "fp_count": 83,
+    "fn_count": 6,
+    "top_false_positives": [
+      {
+        "id": "000231_bg_1",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "001019_bg_0",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "001049_bg_1",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "001089_bg_0",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "000039_bg_1",
+        "label": 0,
+        "score": 0.9999
+      },
+      {
+        "id": "000219_bg_1",
+        "label": 0,
+        "score": 0.9999
+      },
+      {
+        "id": "000221_bg_0",
+        "label": 0,
+        "score": 0.9999
+      },
+      {
+        "id": "000239_bg_0",
+        "label": 0,
+        "score": 0.9999
+      },
+      {
+        "id": "000251_bg_0",
+        "label": 0,
+        "score": 0.9999
+      },
+      {
+        "id": "000349_bg_0",
+        "label": 0,
+        "score": 0.9999
+      },
+      {
+        "id": "001081_bg_1",
+        "label": 0,
+        "score": 0.9999
+      },
+      {
+        "id": "001159_bg_1",
+        "label": 0,
+        "score": 0.9999
+      },
+      {
+        "id": "000229_bg_1",
+        "label": 0,
+        "score": 0.9998
+      },
+      {
+        "id": "000239_bg_1",
+        "label": 0,
+        "score": 0.9998
+      },
+      {
+        "id": "001019_bg_1",
+        "label": 0,
+        "score": 0.9998
+      },
+      {
+        "id": "000759_bg_1",
+        "label": 0,
+        "score": 0.9997
+      },
+      {
+        "id": "001069_bg_0",
+        "label": 0,
+        "score": 0.9997
+      },
+      {
+        "id": "000349_bg_1",
+        "label": 0,
+        "score": 0.9996
+      },
+      {
+        "id": "000631_bg_1",
+        "label": 0,
+        "score": 0.9993
+      },
+      {
+        "id": "001159_bg_0",
+        "label": 0,
+        "score": 0.9993
+      },
+      {
+        "id": "001151_bg_0",
+        "label": 0,
+        "score": 0.9991
+      },
+      {
+        "id": "001081_bg_0",
+        "label": 0,
+        "score": 0.9989
+      },
+      {
+        "id": "000219_bg_0",
+        "label": 0,
+        "score": 0.9974
+      },
+      {
+        "id": "000799_bg_0",
+        "label": 0,
+        "score": 0.9972
+      },
+      {
+        "id": "000811_bg_0",
+        "label": 0,
+        "score": 0.9969
+      }
+    ],
+    "top_false_negatives": [
+      {
+        "id": "000371_ship_2",
+        "label": 1,
+        "score": 0.0614
+      },
+      {
+        "id": "000189_ship_2",
+        "label": 1,
+        "score": 0.0675
+      },
+      {
+        "id": "000201_ship_1",
+        "label": 1,
+        "score": 0.0918
+      },
+      {
+        "id": "000181_ship_4",
+        "label": 1,
+        "score": 0.104
+      },
+      {
+        "id": "000331_ship_1",
+        "label": 1,
+        "score": 0.172
+      },
+      {
+        "id": "000329_ship_1",
+        "label": 1,
+        "score": 0.2446
+      }
+    ]
+  }
+}

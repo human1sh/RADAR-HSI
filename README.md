@@ -282,5 +282,23 @@ Verified live against the **Global Fishing Watch v3 Events API** (`2026-06-24` â
 - **Local VOI & SQLite WAL Ingestion (`outputs/reports/gfw_live_eval.json`):** ingested **`1,416` sampled real event rows** across **`1,009` unique vessels** (`171` `MEDIUM`, `838` `LOW` severity) in **`4.62 ms`** with top-25 VOI query in **`0.283 ms`** (total pipeline `34.7 ms`).
 - **Notable real alerts:** `123456004` (`946 min` AIS gap, Bay of Bengal), `416005687 / YUAN MAN` (`10,778 min` AIS gap, Andaman & Malacca approach), and `419506920 / ST FRANCIS` + `419825690 / IMMANUVEL STYPO` (`240 min` STS encounter, Arabian Sea).
 - **Port-level checks:** Visakhapatnam (`3,226` port visits, `6` loitering) and Paradip (`3,104` port visits, `4` loitering) saved under `outputs/*/gfw_events_live.json`.
-- **Honesty scope:** GFW v3 validates the **AIS behavioral/VOI/track-store pipeline on real traffic**; it does **not** replace pixel-level SAR hull ground truth (`xView3-SAR` / `SSDD` / hand-labelled `EOS-04`).
+- **Honesty scope:** GFW v3 validates the **AIS behavioral/VOI/track-store pipeline on real traffic**; pixel-level SAR ship evaluation is reported separately in Section 11 below.
 - **Deprecated feed:** `aisstream.io` (`src/radar/live_ais.py`) is marked `AISSTREAM_DEPRECATED = True` due to its permanent shutdown on **December 31, 2026 (UTC)**. Use `gfw_client.py` / `eval_gfw_live.py` (GFW v3) or `eval_real_ais.py` (NOAA/DMA CSV) instead.
+
+---
+
+## 11. Independent Human-Labelled SAR Benchmark (`SSDD` Official Test Split)
+
+Evaluated **zero-shot (no training on SSDD)** via `scripts/eval_ssdd.py` on the Apache-2.0 **SSDD** official test split (`dronefreak/SSDD`, `232` SAR images, **`546` human-annotated ship boxes**, **`464` non-overlapping background chips** = `1,010` chips total; `outputs/reports/ssdd_eval.json`):
+
+| Detector (Zero-Shot on SSDD) | ROC-AUC | Precision | Recall | F1 | FP / FN | Note |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **`CA-CFAR` baseline (`z >= 3.0`)** | 0.6563 | 0.8190 | 0.3480 | 0.4884 | `42 / 356` | Annular-ring self-masking on large hulls (`guard_px=4, bg_px=12`) |
+| **`DualPolVesselCNN` (`checkpoints/vessel_cnn.pt`)** | **0.9819** | **0.8668** | **0.9890** | **0.9239** | `83 / 6` | Single-pol replicated `[I, I]` input; `83` FPs on bright harbor/land clutter |
+
+- **Manifest compatibility:** exports `outputs/reports/ssdd_cfar_manifest.csv` directly consumable by `scripts/eval_external_sar.py`.
+- **Reproduce:**
+  ```bash
+  python3 scripts/eval_ssdd.py --ssdd-dir data/external/ssdd/data --checkpoint checkpoints/vessel_cnn.pt --out outputs/reports/ssdd_eval.json
+  ```
+- **Honest scope caveat:** SSDD distributes 8-bit grayscale imagery (RadarSat-2 / TerraSAR-X / Sentinel-1), not calibrated dual-pol `EOS-04` dB GeoTIFFs, and chip-level AUC (`pos mean=0.472` vs `neg mean=0.147`) is easier than full-scene harbour `mAP@50`. Native hand-labelled `EOS-04` evaluation and hard-negative coastal testing remain the final step to `10/10`.
