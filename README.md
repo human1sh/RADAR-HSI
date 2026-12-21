@@ -291,14 +291,21 @@ Verified live against the **Global Fishing Watch v3 Events API** (`2026-06-24` â
 
 Evaluated **zero-shot (no training on SSDD)** via `scripts/eval_ssdd.py` on the Apache-2.0 **SSDD** official test split (`dronefreak/SSDD`, `232` SAR images, **`546` human-annotated ship boxes**, **`464` non-overlapping background chips** = `1,010` chips total; `outputs/reports/ssdd_eval.json`):
 
-| Detector (Zero-Shot on SSDD) | ROC-AUC | Precision | Recall | F1 | FP / FN | Note |
-| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **`CA-CFAR` baseline (`z >= 3.0`)** | 0.6563 | 0.8190 | 0.3480 | 0.4884 | `42 / 356` | Annular-ring self-masking on large hulls (`guard_px=4, bg_px=12`) |
-| **`DualPolVesselCNN` (`checkpoints/vessel_cnn.pt`)** | **0.9819** | **0.8668** | **0.9890** | **0.9239** | `83 / 6` | Single-pol replicated `[I, I]` input; `83` FPs on bright harbor/land clutter |
+| Detector (Zero-Shot on SSDD) | Random-Bg AUC / F1 | **Hard-Neg Clutter AUC / F1** | Note |
+| :--- | :---: | :---: | :--- |
+| **`CA-CFAR` baseline (`z >= 3.0`)** | 0.6563 / 0.4884 | 0.3173 / 0.3585 | Self-masking on large hulls & bright coastal clutter without land mask |
+| **`DualPolVesselCNN` (`checkpoints/vessel_cnn.pt`)** | **0.9819 / 0.9239** | **0.8767 / 0.7595** | Zero-shot single-pol `[I, I]` input; drops `âˆ’0.105` AUC on brightest non-ship clutter |
 
-- **Manifest compatibility:** exports `outputs/reports/ssdd_cfar_manifest.csv` directly consumable by `scripts/eval_external_sar.py`.
-- **Reproduce:**
+- **Manifest & E2E scripts:**
   ```bash
+  # Single-command end-to-end verification & operational report
+  python3 scripts/run_e2e_demo.py
+
+  # Random-bg & hard-negative bright-clutter SSDD audits
   python3 scripts/eval_ssdd.py --ssdd-dir data/external/ssdd/data --checkpoint checkpoints/vessel_cnn.pt --out outputs/reports/ssdd_eval.json
+  python3 scripts/eval_ssdd_fullscene.py --ssdd-dir data/external/ssdd/data --checkpoint checkpoints/vessel_cnn.pt --out outputs/reports/ssdd_hard_neg_eval.json
+
+  # Generate blinded 120-chip human review sheet for native EOS-04 labelling
+  python3 scripts/build_eos04_review_sheet.py --scene data/processed/mumbai_arabian_sea/scene.npz
   ```
-- **Honest scope caveat:** SSDD distributes 8-bit grayscale imagery (RadarSat-2 / TerraSAR-X / Sentinel-1), not calibrated dual-pol `EOS-04` dB GeoTIFFs, and chip-level AUC (`pos mean=0.472` vs `neg mean=0.147`) is easier than full-scene harbour `mAP@50`. Native hand-labelled `EOS-04` evaluation and hard-negative coastal testing remain the final step to `10/10`.
+- **Honest scope caveat:** SSDD distributes 8-bit grayscale imagery (RadarSat-2 / TerraSAR-X / Sentinel-1), not calibrated dual-pol `EOS-04` dB GeoTIFFs, and chip-level AUC (`pos mean=0.472`, `random neg=0.147`, `hard neg=0.247`) is easier than full-scene harbour `mAP@50`. Native hand-labelled `EOS-04` evaluation (using `eos04_review_sheet.png` + `eos04_manual_labels_template.csv`) and `xView3-SAR` full-scene evaluation remain the final step to `10/10`.

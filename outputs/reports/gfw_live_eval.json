@@ -1,7 +1,7 @@
 {
   "source": "Global Fishing Watch API v3 (Real AIS Behavioral Events)",
   "honesty_note": "Real AIS behavioral events validate VOI ranking, anomaly evidence, and SQLite WAL storage on live Indian maritime traffic. They do NOT substitute for pixel-level SAR hull labels (e.g., xView3-SAR / SSDD / hand-labelled EOS-04).",
-  "generated_utc": "2026-12-21T10:59:07Z",
+  "generated_utc": "2026-12-21T11:16:35Z",
   "window": {
     "start_date": "2026-06-24",
     "end_date": "2026-12-21",
@@ -106,10 +106,10 @@
     "seismic_vessel": 1
   },
   "store_metrics": {
-    "ingest_ms": 4.62,
-    "top_voi_query_ms": 0.283,
+    "ingest_ms": 6.05,
+    "top_voi_query_ms": 0.207,
     "top_voi_rows_returned": 25,
-    "total_pipeline_ms": 34.7
+    "total_pipeline_ms": 31.48
   },
   "top_voi_alerts": [
     {

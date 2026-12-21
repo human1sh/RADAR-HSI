@@ -1,0 +1,31 @@
+{
+  "generated_utc": "2026-12-21T11:16:56Z",
+  "gfw_v3": {
+    "api_totals": {
+      "port_visits": 106048,
+      "encounters": 410,
+      "loitering": 147631,
+      "ais_gaps": 12
+    },
+    "ingested_event_rows": 1416,
+    "unique_vessels": 1009,
+    "store_metrics": {
+      "ingest_ms": 6.05,
+      "top_voi_query_ms": 0.207,
+      "top_voi_rows_returned": 25,
+      "total_pipeline_ms": 31.48
+    }
+  },
+  "ssdd_random_bg": {
+    "ca_cfar_auc": 0.6563,
+    "ca_cfar_f1": 0.4884,
+    "cnn_auc": 0.9819,
+    "cnn_f1": 0.9239
+  },
+  "ssdd_hard_neg": {
+    "ca_cfar_auc": 0.3173,
+    "ca_cfar_f1": 0.3585,
+    "cnn_auc": 0.8767,
+    "cnn_f1": 0.7595
+  }
+}

@@ -160,7 +160,15 @@ def test_cpp17_cfar_hungarian_and_onnx_parity(tmp_path: Path):
     model = MaritimeSpectralTransformer(n_bands=10, patch_size=5, num_classes=4, d_model=48, nhead=4).eval()
     x = rng.standard_normal((4, 10, 5, 5)).astype(np.float32)
     onnx_p = tmp_path / "spec.onnx"
-    torch.onnx.export(model, torch.from_numpy(x), str(onnx_p), opset_version=17, input_names=["input"], output_names=["logits"])
+    torch.onnx.export(
+        model,
+        torch.from_numpy(x),
+        str(onnx_p),
+        opset_version=17,
+        input_names=["input"],
+        output_names=["logits"],
+        dynamo=False,
+    )
     with torch.no_grad():
         y_pt = model(torch.from_numpy(x)).numpy()
     y_cpp, meta = run_cpp_onnx(onnx_p, x, runs=3, binary_path=bin_path)

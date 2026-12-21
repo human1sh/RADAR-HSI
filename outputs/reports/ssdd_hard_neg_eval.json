@@ -1,0 +1,452 @@
+{
+  "dataset": "SSDD official test split \u2014 HARD-NEGATIVE bright-clutter stress test",
+  "honesty_note": "Negatives are the brightest non-ship pixels (harbor walls, land, breakwaters, sea clutter) strictly outside dilated ship bboxes. Expected to be much harder than random open-ocean chips.",
+  "split_stats": {
+    "n_images": 232,
+    "n_pos": 546,
+    "n_neg_hard": 464
+  },
+  "intensity_means": {
+    "pos_ship": 0.472,
+    "hard_neg_clutter": 0.247
+  },
+  "ca_cfar_hard_neg": {
+    "n_samples": 1010,
+    "n_positive": 546,
+    "n_negative": 464,
+    "threshold": 0.5,
+    "precision": 0.3696,
+    "recall": 0.348,
+    "f1": 0.3585,
+    "roc_auc": 0.3173,
+    "average_precision": 0.477,
+    "fp_count": 324,
+    "fn_count": 356,
+    "top_false_positives": [
+      {
+        "id": "000061_hardbg_0",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "000061_hardbg_1",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "000089_hardbg_0",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "000089_hardbg_1",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "000091_hardbg_1",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "000099_hardbg_1",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "000101_hardbg_1",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "000111_hardbg_0",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "000139_hardbg_0",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "000139_hardbg_1",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "000141_hardbg_0",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "000149_hardbg_0",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "000949_hardbg_0",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "000951_hardbg_0",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "001121_hardbg_1",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "001129_hardbg_1",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "001141_hardbg_0",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "000211_hardbg_0",
+        "label": 0,
+        "score": 0.9999
+      },
+      {
+        "id": "000379_hardbg_0",
+        "label": 0,
+        "score": 0.9998
+      },
+      {
+        "id": "000589_hardbg_1",
+        "label": 0,
+        "score": 0.9997
+      },
+      {
+        "id": "000739_hardbg_1",
+        "label": 0,
+        "score": 0.9997
+      },
+      {
+        "id": "000209_hardbg_0",
+        "label": 0,
+        "score": 0.9993
+      },
+      {
+        "id": "000691_hardbg_0",
+        "label": 0,
+        "score": 0.999
+      },
+      {
+        "id": "000059_hardbg_0",
+        "label": 0,
+        "score": 0.9987
+      },
+      {
+        "id": "000079_hardbg_0",
+        "label": 0,
+        "score": 0.9987
+      }
+    ],
+    "top_false_negatives": [
+      {
+        "id": "000271_ship_0",
+        "label": 1,
+        "score": 0.068
+      },
+      {
+        "id": "000471_ship_0",
+        "label": 1,
+        "score": 0.0703
+      },
+      {
+        "id": "000221_ship_0",
+        "label": 1,
+        "score": 0.0706
+      },
+      {
+        "id": "000001_ship_0",
+        "label": 1,
+        "score": 0.0716
+      },
+      {
+        "id": "000411_ship_0",
+        "label": 1,
+        "score": 0.0721
+      },
+      {
+        "id": "000219_ship_1",
+        "label": 1,
+        "score": 0.0734
+      },
+      {
+        "id": "000239_ship_1",
+        "label": 1,
+        "score": 0.0775
+      },
+      {
+        "id": "000639_ship_0",
+        "label": 1,
+        "score": 0.0782
+      },
+      {
+        "id": "000129_ship_0",
+        "label": 1,
+        "score": 0.0806
+      },
+      {
+        "id": "000749_ship_3",
+        "label": 1,
+        "score": 0.0813
+      },
+      {
+        "id": "000481_ship_0",
+        "label": 1,
+        "score": 0.082
+      },
+      {
+        "id": "000741_ship_0",
+        "label": 1,
+        "score": 0.082
+      },
+      {
+        "id": "000131_ship_0",
+        "label": 1,
+        "score": 0.0823
+      },
+      {
+        "id": "000231_ship_1",
+        "label": 1,
+        "score": 0.0827
+      },
+      {
+        "id": "000229_ship_0",
+        "label": 1,
+        "score": 0.084
+      },
+      {
+        "id": "000751_ship_7",
+        "label": 1,
+        "score": 0.0846
+      },
+      {
+        "id": "000231_ship_4",
+        "label": 1,
+        "score": 0.0847
+      },
+      {
+        "id": "000799_ship_0",
+        "label": 1,
+        "score": 0.0858
+      },
+      {
+        "id": "000749_ship_1",
+        "label": 1,
+        "score": 0.0859
+      },
+      {
+        "id": "000231_ship_2",
+        "label": 1,
+        "score": 0.086
+      },
+      {
+        "id": "000459_ship_0",
+        "label": 1,
+        "score": 0.0864
+      },
+      {
+        "id": "000931_ship_0",
+        "label": 1,
+        "score": 0.0865
+      },
+      {
+        "id": "001091_ship_8",
+        "label": 1,
+        "score": 0.087
+      },
+      {
+        "id": "000641_ship_0",
+        "label": 1,
+        "score": 0.0872
+      },
+      {
+        "id": "001159_ship_6",
+        "label": 1,
+        "score": 0.0873
+      }
+    ]
+  },
+  "dual_pol_vessel_cnn_zeroshot_hard_neg": {
+    "n_samples": 1010,
+    "n_positive": 546,
+    "n_negative": 464,
+    "threshold": 0.5,
+    "precision": 0.6164,
+    "recall": 0.989,
+    "f1": 0.7595,
+    "roc_auc": 0.8767,
+    "average_precision": 0.8717,
+    "fp_count": 336,
+    "fn_count": 6,
+    "top_false_positives": [
+      {
+        "id": "000009_hardbg_0",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "000031_hardbg_0",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "000031_hardbg_1",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "000039_hardbg_0",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "000061_hardbg_0",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "000069_hardbg_0",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "000069_hardbg_1",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "000219_hardbg_0",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "000219_hardbg_1",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "000241_hardbg_1",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "000249_hardbg_0",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "000251_hardbg_0",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "000251_hardbg_1",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "000261_hardbg_0",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "000349_hardbg_0",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "000349_hardbg_1",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "000359_hardbg_1",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "000379_hardbg_1",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "000391_hardbg_0",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "000399_hardbg_0",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "000409_hardbg_0",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "000439_hardbg_1",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "000459_hardbg_0",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "000461_hardbg_0",
+        "label": 0,
+        "score": 1.0
+      },
+      {
+        "id": "000599_hardbg_0",
+        "label": 0,
+        "score": 1.0
+      }
+    ],
+    "top_false_negatives": [
+      {
+        "id": "000371_ship_2",
+        "label": 1,
+        "score": 0.0614
+      },
+      {
+        "id": "000189_ship_2",
+        "label": 1,
+        "score": 0.0675
+      },
+      {
+        "id": "000201_ship_1",
+        "label": 1,
+        "score": 0.0918
+      },
+      {
+        "id": "000181_ship_4",
+        "label": 1,
+        "score": 0.104
+      },
+      {
+        "id": "000331_ship_1",
+        "label": 1,
+        "score": 0.172
+      },
+      {
+        "id": "000329_ship_1",
+        "label": 1,
+        "score": 0.2446
+      }
+    ]
+  }
+}
