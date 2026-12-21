@@ -1,0 +1,315 @@
+{
+  "source": "Global Fishing Watch API v3 (Real AIS Behavioral Events)",
+  "honesty_note": "Real AIS behavioral events validate VOI ranking, anomaly evidence, and SQLite WAL storage on live Indian maritime traffic. They do NOT substitute for pixel-level SAR hull labels (e.g., xView3-SAR / SSDD / hand-labelled EOS-04).",
+  "generated_utc": "2026-12-21T10:59:07Z",
+  "window": {
+    "start_date": "2026-06-24",
+    "end_date": "2026-12-21",
+    "days_back": 180
+  },
+  "theatres": {
+    "andaman_malacca_approach": {
+      "window": {
+        "start_date": "2026-06-24",
+        "end_date": "2026-12-21",
+        "days_back": 180
+      },
+      "totals": {
+        "port_visits": 4786,
+        "encounters": 0,
+        "loitering": 4356,
+        "ais_gaps": 3
+      },
+      "returned": {
+        "port_visits": 200,
+        "encounters": 0,
+        "loitering": 200,
+        "ais_gaps": 3
+      },
+      "errors": {}
+    },
+    "arabian_sea_eez": {
+      "window": {
+        "start_date": "2026-06-24",
+        "end_date": "2026-12-21",
+        "days_back": 180
+      },
+      "totals": {
+        "port_visits": 84135,
+        "encounters": 406,
+        "loitering": 126174,
+        "ais_gaps": 4
+      },
+      "returned": {
+        "port_visits": 200,
+        "encounters": 200,
+        "loitering": 200,
+        "ais_gaps": 4
+      },
+      "errors": {}
+    },
+    "bay_of_bengal_eez": {
+      "window": {
+        "start_date": "2026-06-24",
+        "end_date": "2026-12-21",
+        "days_back": 180
+      },
+      "totals": {
+        "port_visits": 17127,
+        "encounters": 4,
+        "loitering": 17101,
+        "ais_gaps": 5
+      },
+      "returned": {
+        "port_visits": 200,
+        "encounters": 4,
+        "loitering": 200,
+        "ais_gaps": 5
+      },
+      "errors": {}
+    }
+  },
+  "api_totals_across_theatres": {
+    "port_visits": 106048,
+    "encounters": 410,
+    "loitering": 147631,
+    "ais_gaps": 12
+  },
+  "ingested_event_rows": 1416,
+  "unique_vessels": 1009,
+  "severity_counts": {
+    "LOW": 838,
+    "MEDIUM": 171
+  },
+  "top_flags": {
+    "IND": 919,
+    "IDN": 106,
+    "LBR": 60,
+    "MHL": 58,
+    "SGP": 46,
+    "PAN": 35,
+    "UNK": 29,
+    "MNG": 21,
+    "THA": 20,
+    "CHN": 12
+  },
+  "top_vessel_types": {
+    "other_non_fishing": 559,
+    "gear": 272,
+    "fishing": 229,
+    "passenger": 138,
+    "cargo": 124,
+    "insufficient_data": 48,
+    "inactive": 41,
+    "carrier": 3,
+    "bunker": 1,
+    "seismic_vessel": 1
+  },
+  "store_metrics": {
+    "ingest_ms": 4.62,
+    "top_voi_query_ms": 0.283,
+    "top_voi_rows_returned": 25,
+    "total_pipeline_ms": 34.7
+  },
+  "top_voi_alerts": [
+    {
+      "vessel_id": "123456004",
+      "risk_score": 40.0,
+      "severity": "MEDIUM",
+      "anomalies": [
+        "ais_gap"
+      ],
+      "evidence": [
+        "GFW AIS gap (946 min) in bay_of_bengal_eez at (13.41, 86.57)",
+        "GFW AIS gap (1797 min) in bay_of_bengal_eez at (13.16, 88.85)"
+      ],
+      "source": "gfw_v3_live"
+    },
+    {
+      "vessel_id": "416005687 (YUAN MAN)",
+      "risk_score": 40.0,
+      "severity": "MEDIUM",
+      "anomalies": [
+        "ais_gap"
+      ],
+      "evidence": [
+        "GFW AIS gap (10778 min) in andaman_malacca_approach at (7.21, 92.88)",
+        "GFW AIS gap (1500 min) in andaman_malacca_approach at (8.73, 92.73)"
+      ],
+      "source": "gfw_v3_live"
+    },
+    {
+      "vessel_id": "419506920 (ST FRANCIS)",
+      "risk_score": 40.0,
+      "severity": "MEDIUM",
+      "anomalies": [
+        "sts_encounter"
+      ],
+      "evidence": [
+        "GFW STS encounter (240 min) in arabian_sea_eez at (13.97, 73.04)",
+        "GFW STS encounter (190 min) in arabian_sea_eez at (13.97, 72.96)",
+        "GFW STS encounter (430 min) in arabian_sea_eez at (13.97, 72.80)",
+        "GFW STS encounter (130 min) in arabian_sea_eez at (14.01, 72.74)"
+      ],
+      "source": "gfw_v3_live"
+    },
+    {
+      "vessel_id": "419825690 (IMMANUVEL STYPO)",
+      "risk_score": 40.0,
+      "severity": "MEDIUM",
+      "anomalies": [
+        "sts_encounter"
+      ],
+      "evidence": [
+        "GFW STS encounter (240 min) in arabian_sea_eez at (13.97, 73.04)",
+        "GFW STS encounter (190 min) in arabian_sea_eez at (13.97, 72.96)",
+        "GFW STS encounter (430 min) in arabian_sea_eez at (13.97, 72.80)",
+        "GFW STS encounter (130 min) in arabian_sea_eez at (14.01, 72.74)"
+      ],
+      "source": "gfw_v3_live"
+    },
+    {
+      "vessel_id": "419906104 (FATHIMA ANNAI 1)",
+      "risk_score": 40.0,
+      "severity": "MEDIUM",
+      "anomalies": [
+        "sts_encounter"
+      ],
+      "evidence": [
+        "GFW STS encounter (170 min) in arabian_sea_eez at (11.41, 74.94)",
+        "GFW STS encounter (130 min) in arabian_sea_eez at (11.38, 74.95)",
+        "GFW STS encounter (250 min) in arabian_sea_eez at (11.57, 74.78)",
+        "GFW STS encounter (150 min) in arabian_sea_eez at (11.44, 74.84)"
+      ],
+      "source": "gfw_v3_live"
+    },
+    {
+      "vessel_id": "12345602",
+      "risk_score": 35.0,
+      "severity": "MEDIUM",
+      "anomalies": [
+        "ais_gap"
+      ],
+      "evidence": [
+        "GFW AIS gap (2038 min) in bay_of_bengal_eez at (12.05, 89.65)"
+      ],
+      "source": "gfw_v3_live"
+    },
+    {
+      "vessel_id": "232053731 (KURSIS)",
+      "risk_score": 35.0,
+      "severity": "MEDIUM",
+      "anomalies": [
+        "ais_gap"
+      ],
+      "evidence": [
+        "GFW AIS gap (896838 min) in bay_of_bengal_eez at (16.17, 88.98)"
+      ],
+      "source": "gfw_v3_live"
+    },
+    {
+      "vessel_id": "306865000 (ASHA)",
+      "risk_score": 35.0,
+      "severity": "MEDIUM",
+      "anomalies": [
+        "ais_gap"
+      ],
+      "evidence": [
+        "GFW AIS gap (14145 min) in bay_of_bengal_eez at (10.50, 82.61)"
+      ],
+      "source": "gfw_v3_live"
+    },
+    {
+      "vessel_id": "314001170 (YQ HARMONY)",
+      "risk_score": 35.0,
+      "severity": "MEDIUM",
+      "anomalies": [
+        "ais_gap"
+      ],
+      "evidence": [
+        "GFW AIS gap (12826 min) in arabian_sea_eez at (10.37, 72.60)"
+      ],
+      "source": "gfw_v3_live"
+    },
+    {
+      "vessel_id": "314242000 (FONVERITY)",
+      "risk_score": 35.0,
+      "severity": "MEDIUM",
+      "anomalies": [
+        "ais_gap"
+      ],
+      "evidence": [
+        "GFW AIS gap (9421 min) in arabian_sea_eez at (10.70, 71.58)"
+      ],
+      "source": "gfw_v3_live"
+    },
+    {
+      "vessel_id": "357170000 (AH SHIN)",
+      "risk_score": 35.0,
+      "severity": "MEDIUM",
+      "anomalies": [
+        "ais_gap"
+      ],
+      "evidence": [
+        "GFW AIS gap (6109 min) in arabian_sea_eez at (8.77, 72.62)"
+      ],
+      "source": "gfw_v3_live"
+    },
+    {
+      "vessel_id": "419819179 (AL.MINA.VHF.113)",
+      "risk_score": 35.0,
+      "severity": "MEDIUM",
+      "anomalies": [
+        "sts_encounter"
+      ],
+      "evidence": [
+        "GFW STS encounter (170 min) in arabian_sea_eez at (9.68, 75.74)",
+        "GFW STS encounter (230 min) in arabian_sea_eez at (12.00, 74.59)",
+        "GFW STS encounter (180 min) in arabian_sea_eez at (13.07, 73.90)"
+      ],
+      "source": "gfw_v3_live"
+    },
+    {
+      "vessel_id": "419826543 (SHENZA)",
+      "risk_score": 35.0,
+      "severity": "MEDIUM",
+      "anomalies": [
+        "sts_encounter"
+      ],
+      "evidence": [
+        "GFW STS encounter (130 min) in arabian_sea_eez at (12.62, 74.32)",
+        "GFW STS encounter (130 min) in arabian_sea_eez at (12.99, 73.98)",
+        "GFW STS encounter (340 min) in arabian_sea_eez at (11.21, 75.61)"
+      ],
+      "source": "gfw_v3_live"
+    },
+    {
+      "vessel_id": "419827151 (SAHARA113)",
+      "risk_score": 35.0,
+      "severity": "MEDIUM",
+      "anomalies": [
+        "sts_encounter"
+      ],
+      "evidence": [
+        "GFW STS encounter (170 min) in arabian_sea_eez at (9.68, 75.74)",
+        "GFW STS encounter (230 min) in arabian_sea_eez at (12.00, 74.59)",
+        "GFW STS encounter (180 min) in arabian_sea_eez at (13.07, 73.90)"
+      ],
+      "source": "gfw_v3_live"
+    },
+    {
+      "vessel_id": "419828379 (SHREE DIVYANASHI)",
+      "risk_score": 35.0,
+      "severity": "MEDIUM",
+      "anomalies": [
+        "sts_encounter"
+      ],
+      "evidence": [
+        "GFW STS encounter (140 min) in arabian_sea_eez at (13.07, 74.69)",
+        "GFW STS encounter (150 min) in arabian_sea_eez at (13.32, 74.54)",
+        "GFW STS encounter (220 min) in arabian_sea_eez at (13.11, 74.52)"
+      ],
+      "source": "gfw_v3_live"
+    }
+  ]
+}

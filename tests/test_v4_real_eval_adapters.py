@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 
 from scripts.eval_external_sar import evaluate_manifest_csv, evaluate_predictions
+from scripts.eval_gfw_live import evaluate_gfw_snapshots
 from scripts.eval_real_ais import evaluate_ais_csv
 
 
@@ -59,3 +60,61 @@ def test_eval_external_sar_manifest_and_failures(tmp_path: Path):
     m_res = evaluate_manifest_csv(m_csv, threshold=0.5)
     assert m_res["fp_count"] == 1
     assert m_res["fn_count"] == 0
+
+
+def test_eval_gfw_live_snapshot_adapter():
+    mock_snapshots = {
+        "bay_of_bengal_eez": {
+            "window": {"start_date": "2026-06-24", "end_date": "2026-12-21", "days_back": 180},
+            "totals": {"port_visits": 10, "encounters": 1, "loitering": 1, "ais_gaps": 1},
+            "returned": {"port_visits": 1, "encounters": 1, "loitering": 1, "ais_gaps": 1},
+            "errors": {},
+            "layers": {
+                "ais_gaps": {
+                    "type": "FeatureCollection",
+                    "features": [
+                        {
+                            "type": "Feature",
+                            "geometry": {"type": "Point", "coordinates": [86.5, 13.4]},
+                            "properties": {
+                                "layer_kind": "gfw_ais_gaps",
+                                "mmsi": "419000999",
+                                "vessel_name": "TEST DARK",
+                                "flag": "IND",
+                                "vessel_type": "cargo",
+                                "start_utc": "2026-08-01T00:00:00.000Z",
+                                "end_utc": "2026-08-01T12:00:00.000Z",
+                            },
+                        }
+                    ],
+                },
+                "encounters": {
+                    "type": "FeatureCollection",
+                    "features": [
+                        {
+                            "type": "Feature",
+                            "geometry": {"type": "Point", "coordinates": [86.6, 13.5]},
+                            "properties": {
+                                "layer_kind": "gfw_encounters",
+                                "mmsi": "419000999",
+                                "vessel_name": "TEST DARK",
+                                "flag": "IND",
+                                "vessel_type": "cargo",
+                                "start_utc": "2026-08-02T00:00:00.000Z",
+                                "end_utc": "2026-08-02T03:00:00.000Z",
+                            },
+                        }
+                    ],
+                },
+                "loitering": {"type": "FeatureCollection", "features": []},
+                "port_visits": {"type": "FeatureCollection", "features": []},
+            },
+        }
+    }
+    res = evaluate_gfw_snapshots(mock_snapshots)
+    assert res["ingested_event_rows"] == 2
+    assert res["unique_vessels"] == 1
+    top = res["top_voi_alerts"][0]
+    assert top["risk_score"] == 60.0
+    assert "ais_gap" in top["anomalies"]
+    assert "sts_encounter" in top["anomalies"]

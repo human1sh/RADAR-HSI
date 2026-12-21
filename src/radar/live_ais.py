@@ -17,6 +17,8 @@ from src.radar.tracking import KNOTS_TO_MPS, JosephCVKalmanFilter
 
 
 AISSTREAM_WS_URL = "wss://stream.aisstream.io/v0/stream"
+AISSTREAM_DEPRECATED = True
+AISSTREAM_SUNSET_UTC = "2026-12-31T23:59:59Z"
 # Covers India's West Coast (Arabian Sea), East Coast (Bay of Bengal), and Andaman & Nicobar
 INDIA_EEZ_BBOX_AISSTREAM = [[[6.0, 67.0], [24.5, 95.5]]]
 
@@ -36,8 +38,16 @@ def _lonlat_to_local_m(lon: float, lat: float, ref_lat: float = 15.0) -> Tuple[f
 
 class LiveAISStreamManager:
     """
-    Real-time aisstream.io WebSocket client + SQLite UTC ring buffer + live
-    Joseph-form CV Kalman spoofing gate & close-proximity STS detector.
+    DEPRECATED (service sunset 2026-12-31 UTC): Real-time aisstream.io WebSocket
+    client + SQLite UTC ring buffer + live Joseph-form CV Kalman spoofing gate &
+    close-proximity STS detector.
+
+    ``aisstream.io`` is permanently shutting down on December 31, 2026 (new API
+    key creation is disabled). For ongoing real AIS ingestion, prefer:
+      - Global Fishing Watch v3 Events API (``src/radar/gfw_client.py`` +
+        ``scripts/eval_gfw_live.py``)
+      - Historical AIS CSVs from NOAA MarineCadastre / DMA
+        (``scripts/eval_real_ais.py``)
     """
 
     def __init__(

@@ -1,0 +1,652 @@
+{
+  "source": "Global Fishing Watch API v3 (Real AIS Behavioral Events)",
+  "window": {
+    "start_date": "2026-06-24",
+    "end_date": "2026-12-21",
+    "days_back": 180
+  },
+  "totals": {
+    "port_visits": 3104,
+    "encounters": 0,
+    "loitering": 4,
+    "ais_gaps": 0
+  },
+  "returned": {
+    "port_visits": 25,
+    "encounters": 0,
+    "loitering": 4,
+    "ais_gaps": 0
+  },
+  "positive_total": 3104,
+  "negative_total": 4,
+  "errors": {},
+  "layers": {
+    "port_visits": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              86.764,
+              20.1674
+            ]
+          },
+          "properties": {
+            "layer_kind": "gfw_port_visits",
+            "polarity": "positive",
+            "event_type": "port_visit",
+            "vessel_name": "414029000",
+            "mmsi": "414029000",
+            "flag": "CHN",
+            "vessel_type": "cargo",
+            "start_utc": "2012-09-18T04:42:05.000Z",
+            "end_utc": "2026-09-23T08:10:35.000Z"
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              86.6782,
+              20.2665
+            ]
+          },
+          "properties": {
+            "layer_kind": "gfw_port_visits",
+            "polarity": "positive",
+            "event_type": "port_visit",
+            "vessel_name": "419080200",
+            "mmsi": "419080200",
+            "flag": "IND",
+            "vessel_type": "passenger",
+            "start_utc": "2021-01-02T02:20:28.000Z",
+            "end_utc": "2026-11-26T17:44:19.000Z"
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              86.6765,
+              20.2785
+            ]
+          },
+          "properties": {
+            "layer_kind": "gfw_port_visits",
+            "polarity": "positive",
+            "event_type": "port_visit",
+            "vessel_name": "419506155",
+            "mmsi": "419506155",
+            "flag": "IND",
+            "vessel_type": "fishing",
+            "start_utc": "2022-07-09T10:46:08.000Z",
+            "end_utc": "2026-07-25T19:23:10.000Z"
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              86.6782,
+              20.2665
+            ]
+          },
+          "properties": {
+            "layer_kind": "gfw_port_visits",
+            "polarity": "positive",
+            "event_type": "port_visit",
+            "vessel_name": "419000777",
+            "mmsi": "419000777",
+            "flag": "IND",
+            "vessel_type": "other_non_fishing",
+            "start_utc": "2024-04-10T15:55:50.000Z",
+            "end_utc": "2026-06-26T04:01:37.000Z"
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              86.6719,
+              20.2818
+            ]
+          },
+          "properties": {
+            "layer_kind": "gfw_port_visits",
+            "polarity": "positive",
+            "event_type": "port_visit",
+            "vessel_name": "419000008",
+            "mmsi": "419000008",
+            "flag": "IND",
+            "vessel_type": "other_non_fishing",
+            "start_utc": "2024-07-28T14:50:46.000Z",
+            "end_utc": "2026-07-31T07:25:16.000Z"
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              86.6683,
+              20.2688
+            ]
+          },
+          "properties": {
+            "layer_kind": "gfw_port_visits",
+            "polarity": "positive",
+            "event_type": "port_visit",
+            "vessel_name": "970175816",
+            "mmsi": "970175816",
+            "flag": "",
+            "vessel_type": "insufficient_data",
+            "start_utc": "2024-11-15T10:24:29.000Z",
+            "end_utc": "2026-08-12T09:55:44.000Z"
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              86.6782,
+              20.2665
+            ]
+          },
+          "properties": {
+            "layer_kind": "gfw_port_visits",
+            "polarity": "positive",
+            "event_type": "port_visit",
+            "vessel_name": "MOTOR TUG TARINI",
+            "mmsi": "419094300",
+            "flag": "IND",
+            "vessel_type": "other_non_fishing",
+            "start_utc": "2024-12-11T08:53:23.000Z",
+            "end_utc": "2026-12-17T23:59:19.000Z"
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              86.6683,
+              20.2688
+            ]
+          },
+          "properties": {
+            "layer_kind": "gfw_port_visits",
+            "polarity": "positive",
+            "event_type": "port_visit",
+            "vessel_name": "P L SURENDRA SAI",
+            "mmsi": "419672203",
+            "flag": "IND",
+            "vessel_type": "passenger",
+            "start_utc": "2025-02-21T16:35:17.000Z",
+            "end_utc": "2026-07-29T08:17:40.000Z"
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              86.6782,
+              20.2665
+            ]
+          },
+          "properties": {
+            "layer_kind": "gfw_port_visits",
+            "polarity": "positive",
+            "event_type": "port_visit",
+            "vessel_name": "MLSHRIKSHETRA",
+            "mmsi": "149000009",
+            "flag": "",
+            "vessel_type": "gear",
+            "start_utc": "2025-02-25T11:25:13.000Z",
+            "end_utc": "2026-07-03T03:22:04.000Z"
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              86.6708,
+              20.2818
+            ]
+          },
+          "properties": {
+            "layer_kind": "gfw_port_visits",
+            "polarity": "positive",
+            "event_type": "port_visit",
+            "vessel_name": "312540000",
+            "mmsi": "312540000",
+            "flag": "BLZ",
+            "vessel_type": "other_non_fishing",
+            "start_utc": "2025-08-25T01:34:37.000Z",
+            "end_utc": "2026-11-17T18:11:01.000Z"
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              86.7551,
+              20.1009
+            ]
+          },
+          "properties": {
+            "layer_kind": "gfw_port_visits",
+            "polarity": "positive",
+            "event_type": "port_visit",
+            "vessel_name": "419097048",
+            "mmsi": "419097048",
+            "flag": "IND",
+            "vessel_type": "other_non_fishing",
+            "start_utc": "2025-10-18T02:13:26.000Z",
+            "end_utc": "2026-10-18T12:40:58.000Z"
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              86.6782,
+              20.2665
+            ]
+          },
+          "properties": {
+            "layer_kind": "gfw_port_visits",
+            "polarity": "positive",
+            "event_type": "port_visit",
+            "vessel_name": "419000582",
+            "mmsi": "419000582",
+            "flag": "IND",
+            "vessel_type": "other_non_fishing",
+            "start_utc": "2025-10-18T23:28:19.000Z",
+            "end_utc": "2026-12-09T06:28:27.000Z"
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              86.7144,
+              20.1724
+            ]
+          },
+          "properties": {
+            "layer_kind": "gfw_port_visits",
+            "polarity": "positive",
+            "event_type": "port_visit",
+            "vessel_name": "MARINE VICTOR",
+            "mmsi": "419097048",
+            "flag": "IND",
+            "vessel_type": "other_non_fishing",
+            "start_utc": "2025-12-06T09:03:45.000Z",
+            "end_utc": "2026-07-31T04:54:06.000Z"
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              86.6765,
+              20.2785
+            ]
+          },
+          "properties": {
+            "layer_kind": "gfw_port_visits",
+            "polarity": "positive",
+            "event_type": "port_visit",
+            "vessel_name": "NOKALAMMA FISH BOAT",
+            "mmsi": "419904561",
+            "flag": "IND",
+            "vessel_type": "gear",
+            "start_utc": "2026-02-07T02:35:41.000Z",
+            "end_utc": "2026-07-05T11:50:55.000Z"
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              86.6782,
+              20.2665
+            ]
+          },
+          "properties": {
+            "layer_kind": "gfw_port_visits",
+            "polarity": "positive",
+            "event_type": "port_visit",
+            "vessel_name": "419000030",
+            "mmsi": "419000030",
+            "flag": "IND",
+            "vessel_type": "gear",
+            "start_utc": "2026-02-14T14:44:11.000Z",
+            "end_utc": "2026-06-25T11:10:45.000Z"
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              86.6782,
+              20.2665
+            ]
+          },
+          "properties": {
+            "layer_kind": "gfw_port_visits",
+            "polarity": "positive",
+            "event_type": "port_visit",
+            "vessel_name": "419904799",
+            "mmsi": "419904799",
+            "flag": "IND",
+            "vessel_type": "gear",
+            "start_utc": "2026-02-17T11:27:31.000Z",
+            "end_utc": "2026-07-05T22:57:59.000Z"
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              86.8044,
+              20.1678
+            ]
+          },
+          "properties": {
+            "layer_kind": "gfw_port_visits",
+            "polarity": "positive",
+            "event_type": "port_visit",
+            "vessel_name": "419666666",
+            "mmsi": "419666666",
+            "flag": "IND",
+            "vessel_type": "passenger",
+            "start_utc": "2026-03-24T07:34:04.000Z",
+            "end_utc": "2026-10-25T16:16:57.000Z"
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              86.6765,
+              20.2785
+            ]
+          },
+          "properties": {
+            "layer_kind": "gfw_port_visits",
+            "polarity": "positive",
+            "event_type": "port_visit",
+            "vessel_name": "GANGESWAR",
+            "mmsi": "419080200",
+            "flag": "IND",
+            "vessel_type": "passenger",
+            "start_utc": "2026-03-26T05:06:06.000Z",
+            "end_utc": "2026-11-30T14:28:08.000Z"
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              86.6782,
+              20.2665
+            ]
+          },
+          "properties": {
+            "layer_kind": "gfw_port_visits",
+            "polarity": "positive",
+            "event_type": "port_visit",
+            "vessel_name": "KALPANA NET 3_66%",
+            "mmsi": "419740251",
+            "flag": "IND",
+            "vessel_type": "gear",
+            "start_utc": "2026-03-26T15:29:07.000Z",
+            "end_utc": "2026-08-03T04:53:45.000Z"
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              86.6782,
+              20.2665
+            ]
+          },
+          "properties": {
+            "layer_kind": "gfw_port_visits",
+            "polarity": "positive",
+            "event_type": "port_visit",
+            "vessel_name": "RIVER PEARL 14",
+            "mmsi": "419801919",
+            "flag": "IND",
+            "vessel_type": "passenger",
+            "start_utc": "2026-03-28T11:13:09.000Z",
+            "end_utc": "2026-09-14T12:28:01.000Z"
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              86.6782,
+              20.2665
+            ]
+          },
+          "properties": {
+            "layer_kind": "gfw_port_visits",
+            "polarity": "positive",
+            "event_type": "port_visit",
+            "vessel_name": "CG 255",
+            "mmsi": "419000767",
+            "flag": "IND",
+            "vessel_type": "other_non_fishing",
+            "start_utc": "2026-04-07T09:39:40.000Z",
+            "end_utc": "2026-07-25T05:07:45.000Z"
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              86.7943,
+              20.1565
+            ]
+          },
+          "properties": {
+            "layer_kind": "gfw_port_visits",
+            "polarity": "positive",
+            "event_type": "port_visit",
+            "vessel_name": "COMPASS",
+            "mmsi": "417659063",
+            "flag": "LKA",
+            "vessel_type": "other_non_fishing",
+            "start_utc": "2026-04-10T12:57:40.000Z",
+            "end_utc": "2026-06-25T01:54:15.000Z"
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              86.6782,
+              20.2665
+            ]
+          },
+          "properties": {
+            "layer_kind": "gfw_port_visits",
+            "polarity": "positive",
+            "event_type": "port_visit",
+            "vessel_name": "SAGAR UTKAL",
+            "mmsi": "419001080",
+            "flag": "IND",
+            "vessel_type": "passenger",
+            "start_utc": "2026-04-17T05:55:59.000Z",
+            "end_utc": "2026-06-27T00:40:19.000Z"
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              86.714,
+              20.207
+            ]
+          },
+          "properties": {
+            "layer_kind": "gfw_port_visits",
+            "polarity": "positive",
+            "event_type": "port_visit",
+            "vessel_name": "JAGANNATH",
+            "mmsi": "419672204",
+            "flag": "IND",
+            "vessel_type": "passenger",
+            "start_utc": "2026-04-18T17:57:26.000Z",
+            "end_utc": "2026-07-07T06:25:24.000Z"
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              86.6765,
+              20.2785
+            ]
+          },
+          "properties": {
+            "layer_kind": "gfw_port_visits",
+            "polarity": "positive",
+            "event_type": "port_visit",
+            "vessel_name": "RIVERPEARL2",
+            "mmsi": "419000008",
+            "flag": "IND",
+            "vessel_type": "other_non_fishing",
+            "start_utc": "2026-04-28T10:05:17.000Z",
+            "end_utc": "2026-08-04T05:02:23.000Z"
+          }
+        }
+      ]
+    },
+    "encounters": {
+      "type": "FeatureCollection",
+      "features": []
+    },
+    "loitering": {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              86.9242,
+              20.0067
+            ]
+          },
+          "properties": {
+            "layer_kind": "gfw_loitering",
+            "polarity": "negative",
+            "event_type": "loitering",
+            "vessel_name": "MAMA STRENGTH",
+            "mmsi": "538010084",
+            "flag": "MHL",
+            "vessel_type": "cargo",
+            "start_utc": "2026-07-10T00:06:39.000Z",
+            "end_utc": "2026-07-10T02:21:40.000Z"
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              86.8857,
+              20.0512
+            ]
+          },
+          "properties": {
+            "layer_kind": "gfw_loitering",
+            "polarity": "negative",
+            "event_type": "loitering",
+            "vessel_name": "PS FRAMURA",
+            "mmsi": "215658000",
+            "flag": "MLT",
+            "vessel_type": "cargo",
+            "start_utc": "2026-09-23T20:41:53.000Z",
+            "end_utc": "2026-09-24T07:34:34.000Z"
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              86.8373,
+              20.0266
+            ]
+          },
+          "properties": {
+            "layer_kind": "gfw_loitering",
+            "polarity": "negative",
+            "event_type": "loitering",
+            "vessel_name": "DARLEAKAY",
+            "mmsi": "538005724",
+            "flag": "MHL",
+            "vessel_type": "cargo",
+            "start_utc": "2026-09-24T06:18:29.000Z",
+            "end_utc": "2026-09-24T14:59:40.000Z"
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              86.7304,
+              20.0329
+            ]
+          },
+          "properties": {
+            "layer_kind": "gfw_loitering",
+            "polarity": "negative",
+            "event_type": "loitering",
+            "vessel_name": "NIKGENIOUS",
+            "mmsi": "538007981",
+            "flag": "MHL",
+            "vessel_type": "cargo",
+            "start_utc": "2026-12-14T23:46:39.000Z",
+            "end_utc": "2026-12-15T20:59:53.000Z"
+          }
+        }
+      ]
+    },
+    "ais_gaps": {
+      "type": "FeatureCollection",
+      "features": []
+    }
+  }
+}

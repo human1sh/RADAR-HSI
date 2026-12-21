@@ -247,7 +247,7 @@ Adds a 2D constant-velocity **Kalman + Hungarian (`scipy.optimize.linear_sum_ass
 | :--- | :---: | :---: | :---: | :---: |
 | **PS 82 Target (`3.5 lakh`)** | **`350,000`** | **`2.002 s`** | **`174,804 tracks/s`** | **`0.52 ms`** |
 
-- **Tests:** `33/33` Python tests pass (`pytest -q`, including `tests/test_v3_voi_and_store.py`, `tests/test_v4_real_eval_adapters.py`, and the fixed `test_evict_raw_port_scratch` check) and `1/1` C++17 `ctest` passes (`0.01 s`).
+- **Tests:** `34/34` Python tests pass (`pytest -q`, including `tests/test_v3_voi_and_store.py`, `tests/test_v4_real_eval_adapters.py`, and the fixed `test_evict_raw_port_scratch` check) and `1/1` C++17 `ctest` passes (`0.01 s`).
 
 ### Reproducible Docker & Real-Data Evaluation Adapters
 
@@ -259,6 +259,28 @@ docker run --rm radar-hsi:v3
 # Run VOI + gap + loitering triage on any real NOAA MarineCadastre / DMA AIS CSV
 python3 scripts/eval_real_ais.py --csv path/to/ais_day.csv --out outputs/reports/real_ais_eval.json
 
+# Fetch/evaluate live Global Fishing Watch v3 behavioral events (requires GFW_API_TOKEN in .env)
+python3 scripts/eval_gfw_live.py --fetch --out outputs/reports/gfw_live_eval.json
+
 # Score predictions on an independently labelled SAR manifest (xView3-SAR / SSDD / EOS-04)
 python3 scripts/eval_external_sar.py --manifest path/to/labels_scores.csv --out outputs/reports/external_sar_eval.json
 ```
+
+---
+
+## 10. Live Global Fishing Watch v3 Validation (Real Indian Maritime Traffic)
+
+Verified live against the **Global Fishing Watch v3 Events API** (`2026-06-24` → `2026-12-21`, 180-day window, zero API errors) via `scripts/eval_gfw_live.py`:
+
+| Theatre (`bbox`: `W, S, E, N`) | `port_visits` (+) | `loitering` (−) | `encounters` (−) | `ais_gaps` (−) |
+| :--- | :---: | :---: | :---: | :---: |
+| **Bay of Bengal EEZ** (`80.0, 10.0, 94.0, 21.5`) | 17,127 | 17,101 | **4** | **5** |
+| **Arabian Sea EEZ** (`67.0, 8.0, 77.0, 23.0`) | 84,135 | 126,174 | **406** | **4** |
+| **Andaman & Malacca Approach** (`91.5, 5.5, 97.5, 14.5`) | 4,786 | 4,356 | 0 | **3** |
+| **Total (3 Naval Theatres)** | **106,048** | **147,631** | **410** | **12** |
+
+- **Local VOI & SQLite WAL Ingestion (`outputs/reports/gfw_live_eval.json`):** ingested **`1,416` sampled real event rows** across **`1,009` unique vessels** (`171` `MEDIUM`, `838` `LOW` severity) in **`4.62 ms`** with top-25 VOI query in **`0.283 ms`** (total pipeline `34.7 ms`).
+- **Notable real alerts:** `123456004` (`946 min` AIS gap, Bay of Bengal), `416005687 / YUAN MAN` (`10,778 min` AIS gap, Andaman & Malacca approach), and `419506920 / ST FRANCIS` + `419825690 / IMMANUVEL STYPO` (`240 min` STS encounter, Arabian Sea).
+- **Port-level checks:** Visakhapatnam (`3,226` port visits, `6` loitering) and Paradip (`3,104` port visits, `4` loitering) saved under `outputs/*/gfw_events_live.json`.
+- **Honesty scope:** GFW v3 validates the **AIS behavioral/VOI/track-store pipeline on real traffic**; it does **not** replace pixel-level SAR hull ground truth (`xView3-SAR` / `SSDD` / hand-labelled `EOS-04`).
+- **Deprecated feed:** `aisstream.io` (`src/radar/live_ais.py`) is marked `AISSTREAM_DEPRECATED = True` due to its permanent shutdown on **December 31, 2026 (UTC)**. Use `gfw_client.py` / `eval_gfw_live.py` (GFW v3) or `eval_real_ais.py` (NOAA/DMA CSV) instead.
