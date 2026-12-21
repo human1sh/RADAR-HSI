@@ -301,6 +301,7 @@ def test_production_health_metrics_async_jobs_and_eviction(tmp_path: Path):
     (raw_p / "big.zip").write_bytes(b"0" * 1024 * 1024)
     ev = evict_raw_port_scratch(fake_cfg, "test_port")
     assert ev["freed_mb"] >= 0.99
+    assert not raw_p.exists()
 
 
 def test_calibration_ece_and_biome_adaptation():
@@ -331,4 +332,3 @@ def test_calibration_ece_and_biome_adaptation():
     norm = BiomeAdaptiveNormalizer().fit_source(x_src)
     x_aligned = norm.adapt_target(x_tgt)
     assert np.allclose(np.median(x_aligned, axis=(0, 2, 3)), np.median(x_src, axis=(0, 2, 3)), atol=0.05)
-    assert not raw_p.exists()

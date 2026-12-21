@@ -38,13 +38,13 @@
     "area_savings_top1_pct": 0.0
   },
   "cpp17_benchmark": {
-    "cfar_py_ms": 4.556,
-    "cfar_cpp_ms": 2.927,
-    "cfar_speedup_x": 1.56,
+    "cfar_py_ms": 4.056,
+    "cfar_cpp_ms": 1.489,
+    "cfar_speedup_x": 2.72,
     "cfar_interior_max_z_diff": 1e-06,
     "cfar_interior_trigger_match_pct": 100.0,
-    "hungarian_py_ms": 0.029,
-    "hungarian_cpp_ms": 0.008,
+    "hungarian_py_ms": 0.022,
+    "hungarian_cpp_ms": 0.006,
     "hungarian_cost_diff": 0.0
   }
 }
