@@ -5,7 +5,12 @@
 [![ONNX Runtime](https://img.shields.io/badge/ONNX%20Runtime-FP32%20%2B%20INT8%20Guardrail-005ced.svg)](https://onnxruntime.ai/)
 [![CI](https://github.com/human1sh/RADAR-HSI/actions/workflows/ci.yml/badge.svg)](https://github.com/human1sh/RADAR-HSI/actions/workflows/ci.yml)
 [![C++17](https://img.shields.io/badge/C%2B%2B17-89.7x%20CFAR%20%7C%20ORT-00599C.svg)](cpp/src/radar_hsi_engine.cpp)
+[![Release: v3.0](https://img.shields.io/badge/release-v3.0-blue.svg)](https://github.com/human1sh/RADAR-HSI/releases/tag/v3.0)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+> **Modelled on iDEX DISC 14, PS 82** *(Indian Coast Guard — Maritime Security Analytics Software with AI/ML)*. This prototype addresses SAR/ocean-colour fusion, behaviour anomalies (loitering, STS, boundary crossings), ranked Vessels-of-Interest (VOI) triage with evidence strings, and indexed track storage. It does **not** yet cover voice transcription, document search, or live EO camera tasking.
+>
+> **Evaluation honesty notice (`v3.0`):** `DualPolVesselCNN` scores below (`0.9685` ROC-AUC / `100%` precision) reflect **agreement with brightness/CFAR rules and synthetic ships**, and the AIS correlation F1 (`1.000`) is a **controlled simulation** (real historical AIS was unavailable on Bhoonidhi). Independent evaluation on externally labelled data (e.g., `xView3-SAR` or hand-labelled `EOS-04`) is the next planned milestone.
 
 **RADAR-HSI** (**R**adar **A**nomaly, **D**ark-vessel & **A**IS **R**econnaissance — **H**yperspectral **S**ea **I**ntelligence) is a 100% Indian, multi-sensor **Maritime Domain Awareness (MDA)** and **coastal ocean-color spectroscopy** pipeline modeled after the Indian Navy's **Information Fusion Centre – Indian Ocean Region (IFC-IOR)** workflow. It fuses **ISRO EOS-04 Dual-Pol C-Band SAR (`MRS L2B`, `HH/HV`, `18 m` -> `20 m` UTM grid)** with **ISRO EOS-06 Oceansat-3 10-Band VNIR Spectroscopy (`OCM-3 L2C-RRS`, `412–710 nm`, `360 m`)** and official ISRO **`L2C-CHL` / `L2C-TSM`** geophysical products across **Mumbai / Arabian Sea (Western Naval Command)** and zero-shot over **Andaman & Nicobar / Malacca Approach (ANC)**.
 
@@ -62,7 +67,9 @@ ISRO Bhoonidhi STAC (Online="Y" CQL2)
 
 ---
 
-## 2. Dual-Pol SAR Vessel Detection & Controlled AIS Stress Test (`mumbai_arabian_sea`)
+## 2. Dual-Pol SAR Vessel Detection (Rule-Agreement) & Simulated AIS Stress Test (`mumbai_arabian_sea`)
+
+> *Caution:* Because independently labelled `EOS-04` vessel chips were unavailable, `src/radar/vessel_cnn.py` trains on CFAR/brightness rule labels plus synthetic vessels, and `src/radar/ais_fusion.py` generates simulated AIS pings with the same Doppler shift the matcher removes. Treat the numbers below as **internal sanity/stress-test checks**, not real-world operational accuracy.
 
 - **CFAR & Deep Verification:** `CA-CFAR` flagged `171` triggers (`5.25` / 100 km²), `OS-CFAR` flagged `141` candidates (`4.33` / 100 km²), and `DualPolVesselCNN` verified **`99` vessel hulls** (`3.04` / 100 km²) with **`Accuracy = 93.98%`**, **`Precision = 100.00%`**, **`Recall = 88.64%`**, **`F1 = 0.9398`**, and **`ROC-AUC = 0.9685`** on held-out spatial blocks.
 - **Doppler-Compensated AIS Correlation Stress Test:** Over the `99` verified real SAR hulls (with controlled moving-target azimuth Doppler shifts and `8%` spoofed ghost AIS pings):
@@ -223,3 +230,21 @@ Adds a 2D constant-velocity **Kalman + Hungarian (`scipy.optimize.linear_sum_ass
 - **Reproducible Benchmark (8 vessels, 35% dark, 24 SAR passes, 2 clutter/frame, `dt = 60 s`):**
   - **`MOTA = 0.8587`** · **`IDF1 = 0.9323`** · **`0` ID switches** · **`loc_rmse = 69.12 m`**
 - **Verified:** `pytest tests/test_mtt_tracker.py -q` (coasting & ID retention verified).
+
+---
+
+## 9. `v3.0` — PS 82 Behaviour Anomalies, Ranked VOI Queue & `3.5 Lakh` Track Store (`src/radar/voi_engine.py`)
+
+`RADAR-HSI v3.0` adds analyst-auditable maritime triage and scale storage:
+
+- **Behaviour anomaly rules:**
+  - `detect_loitering()` — sustained low-speed station-keeping (`<= 1.5 kn`, `<= 500 m` radius, `>= 30 min` dwell).
+  - `detect_boundary_crossings()` — ray-casting polygon incursion and entry-event counts for EEZ / IMBL buffer zones.
+- **Ranked Vessels-of-Interest (`rank_vessels_of_interest()`):** deterministic risk score (`0–100`, severity `LOW`/`MEDIUM`/`HIGH`/`CRITICAL`) combining dark vessel, AIS spoofing, STS proximity, loitering, boundary crossings, and uncooperative hull length — emitting human-readable `evidence` strings for analyst review.
+- **Indexed SQLite WAL Track Store (`MaritimeTrackStore`):** measured directly on a single CPU core (`python3 -m src.radar.voi_engine`):
+
+| Scale Target | Inserted Rows | Ingest Time | Throughput | Top-50 VOI Query (`risk >= 70`) |
+| :--- | :---: | :---: | :---: | :---: |
+| **PS 82 Target (`3.5 lakh`)** | **`350,000`** | **`2.002 s`** | **`174,804 tracks/s`** | **`0.52 ms`** |
+
+- **Tests:** `31/31` Python tests pass (`pytest -q`, including `tests/test_v3_voi_and_store.py` and the fixed `test_evict_raw_port_scratch` check) and `1/1` C++17 `ctest` passes (`0.01 s`).
