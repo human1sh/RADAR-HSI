@@ -336,8 +336,15 @@ Trained `DualPolVesselCNN` directly on **real calibrated dual-pol `xView3-SAR`**
 | **`DualPolVesselCNN` (real `xView3`-trained)** | **`0.9875`** / `0.7568` | **`0.8139` / `0.7316`** | `51.79%` | `73.48%` |
 | **`Hybrid 50/50 (CFAR + xView3 CNN)`** | **`0.9993` / `0.8866`** | `0.6573` / `0.7304` | **`80.48%`** | **`78.45%`** |
 
+- **3-Way Blind Test Split (`2899cfb18883251bt`, 100% untouched — zero retraining, zero epoch re-selection):** evaluated frozen epoch-14 `checkpoints/vessel_cnn_xview3.pt` on `124` real AIS vessels + `30` real fixed rigs + `400` ocean bg chips (`outputs/reports/xview3_blind_test_eval.json`):
+
+| Frozen Model (Blind Test `2899cfb18883251bt`) | Vessel vs Ocean AUC / F1 | Vessel vs Fixed Rig AUC / F1 |
+| :--- | :---: | :---: |
+| **`CA-CFAR` baseline (`VH_dB` ring)** | `0.9998` / `0.9878` | `0.2062` / `0.8800` |
+| **`DualPolVesselCNN` (frozen ep 14)** | **`0.9999`** / `0.9796` | **`0.7051`** / `0.8791` *(+0.499 vs CFAR)* |
+| **`Hybrid 50/50 (CFAR + xView3 CNN)`** | **`1.0000` / `1.0000`** | `0.6242` / **`0.8921`** |
+
 - **Automated Mumbai `EOS-04` bbox GFW v3 cross-check (`outputs/mumbai_arabian_sea/gfw_events_live.json`):** `22,352` port visits, `3,624` loitering, `2` STS encounters (`0` API errors).
-- **Methodological note:** Best checkpoint epoch (`14/28`) was selected on `590dd08f71056cacv`; adding a 3rd held-out test scene would eliminate epoch-selection optimism completely.
 - **Reproduce:**
   ```bash
   python3 scripts/train_xview3_cnn.py \
