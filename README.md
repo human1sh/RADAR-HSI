@@ -308,4 +308,28 @@ Evaluated **zero-shot (no training on SSDD)** via `scripts/eval_ssdd.py` on the 
   # Generate blinded 120-chip human review sheet for native EOS-04 labelling
   python3 scripts/build_eos04_review_sheet.py --scene data/processed/mumbai_arabian_sea/scene.npz
   ```
-- **Honest scope caveat:** SSDD distributes 8-bit grayscale imagery (RadarSat-2 / TerraSAR-X / Sentinel-1), not calibrated dual-pol `EOS-04` dB GeoTIFFs, and chip-level AUC (`pos mean=0.472`, `random neg=0.147`, `hard neg=0.247`) is easier than full-scene harbour `mAP@50`. Native hand-labelled `EOS-04` evaluation (using `eos04_review_sheet.png` + `eos04_manual_labels_template.csv`) and `xView3-SAR` full-scene evaluation remain the final step to `10/10`.
+- **Honest scope caveat:** SSDD distributes 8-bit grayscale imagery (RadarSat-2 / TerraSAR-X / Sentinel-1), not calibrated dual-pol `EOS-04` dB GeoTIFFs, and chip-level AUC (`pos mean=0.472`, `random neg=0.147`, `hard neg=0.247`) is easier than full-scene harbour `mAP@50`. Native hand-labelled `EOS-04` evaluation (using `eos04_review_sheet.png` + `eos04_manual_labels_template.csv`) remains open; calibrated dual-pol `xView3-SAR` results follow in Section 12.
+
+---
+
+## 12. Real Calibrated Dual-Pol `xView3-SAR` Validation (`590dd08f71056cacv`)
+
+Evaluated **zero-shot (zero fine-tuning, zero simulation)** via `scripts/eval_xview3.py` on a real `1.31 GB` calibrated Sentinel-1 dual-pol validation scene (`VV_dB.tif` + `VH_dB.tif`, **`432` real vessels**, **`200` real fixed platforms/rigs**, **`400` open-ocean background chips**, **`251` manual dark vessels**, **`181` AIS-matched vessels**; `outputs/reports/xview3_eval.json`):
+
+| Real `xView3-SAR` Task | `CA-CFAR` (Dual-Pol `VH` Ring) | `DualPolVesselCNN` Zero-Shot (`EOS-04 → S1`) | Takeaway |
+| :--- | :---: | :---: | :--- |
+| **Vessel vs Ocean Background (AUC)** | **`0.9825`** | `0.7586` | Calibrated `VH_dB` CFAR excels at ocean detection |
+| **Vessel vs Fixed Structures (AUC)** | `0.3807` | **`0.6705`** | `+0.290` AUC: spatial CNN rejects bright rigs/platforms |
+| **Real Dark-Vessel Recall (`manual`, no AIS)** | **`84.86%`** (`n=251`) | `56.57%` | Hybrid CFAR catches small dark boats missed zero-shot |
+| **Real AIS-Matched Recall (`ais/manual`)** | `61.33%` (`n=181`) | **`82.87%`** | CNN strongly captures larger AIS-transmitting hulls |
+
+- **Scientific takeaway:** CFAR and `DualPolVesselCNN` are **complementary** on real calibrated dual-pol SAR — CFAR gives **`0.9825` AUC / `84.86%` dark-vessel recall**, while the CNN separates ships from fixed offshore structures (**`0.6705` vs `0.3807` AUC**).
+- **Reproduce:**
+  ```bash
+  python3 scripts/eval_xview3.py \
+    --scene-dir data/external/xview3/590dd08f71056cacv \
+    --labels-csv data/external/xview3/validation.csv \
+    --scene-id 590dd08f71056cacv \
+    --checkpoint checkpoints/vessel_cnn.pt \
+    --out outputs/reports/xview3_eval.json
+  ```
