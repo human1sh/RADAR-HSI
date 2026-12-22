@@ -1,0 +1,56 @@
+[
+  {
+    "scene_id": "590dd08f71056cacv",
+    "tiles_evaluated": 48,
+    "valid_area_km2": 1258.29,
+    "gt_vessels_in_tiles": 89,
+    "gt_rigs_in_tiles": 86,
+    "cfar_z": 5.5,
+    "cnn_thr": 0.5,
+    "cfar_only": {
+      "tp": 48,
+      "fp": 445,
+      "fn": 41,
+      "precision": 0.0974,
+      "recall": 0.5393,
+      "f1": 0.1649,
+      "false_alarms_per_100km2": 35.37
+    },
+    "cfar_plus_cnn": {
+      "tp": 26,
+      "fp": 50,
+      "fn": 63,
+      "precision": 0.3421,
+      "recall": 0.2921,
+      "f1": 0.3152,
+      "false_alarms_per_100km2": 3.97
+    }
+  },
+  {
+    "scene_id": "2899cfb18883251bt",
+    "tiles_evaluated": 48,
+    "valid_area_km2": 1258.29,
+    "gt_vessels_in_tiles": 0,
+    "gt_rigs_in_tiles": 0,
+    "cfar_z": 5.5,
+    "cnn_thr": 0.5,
+    "cfar_only": {
+      "tp": 0,
+      "fp": 559,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "false_alarms_per_100km2": 44.43
+    },
+    "cfar_plus_cnn": {
+      "tp": 0,
+      "fp": 17,
+      "fn": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "false_alarms_per_100km2": 1.35
+    }
+  }
+]

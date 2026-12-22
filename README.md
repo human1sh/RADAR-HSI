@@ -344,6 +344,18 @@ Trained `DualPolVesselCNN` directly on **real calibrated dual-pol `xView3-SAR`**
 | **`DualPolVesselCNN` (frozen ep 14)** | **`0.9999`** / `0.9796` | **`0.7051`** / `0.8791` *(+0.499 vs CFAR)* |
 | **`Hybrid 50/50 (CFAR + xView3 CNN)`** | **`1.0000` / `1.0000`** | `0.6242` / **`0.8921`** |
 
+- **Whole-Scene Detection Evaluation (`scripts/eval_xview3_fullscene.py` → `outputs/reports/xview3_fullscene_eval.json`):** End-to-end `512×512` tiled `CA-CFAR (z ≥ 5.5)` proposals → frozen `DualPolVesselCNN` (`thr = 0.5`) → greedy point matching (`r = 12 px`, `10 m/px`):
+
+| Scene (`48` tiles, `1,258.3 km²` each) | Pipeline | Precision | Recall | F1 | FA / `100 km²` | TP / FP / FN |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **`590dd08f71056cacv`** (`89` vessels, `86` rigs) | `CA-CFAR` only | `0.097` | **`0.539`** | `0.165` | `35.37` | `48 / 445 / 41` |
+| **`590dd08f71056cacv`** (`89` vessels, `86` rigs) | **`CFAR + CNN`** | **`0.342`** (`3.5×`) | `0.292` | **`0.315`** (`1.9×`) | **`3.97`** (`8.9× ↓`) | `26 / 50 / 63` |
+| **`2899cfb18883251bt`** *(ocean FA stress test, 0 GT in CSV)* | `CA-CFAR` only | — | — | — | `44.43` | `0 / 559 / 0` |
+| **`2899cfb18883251bt`** *(ocean FA stress test, 0 GT in CSV)* | **`CFAR + CNN`** | — | — | — | **`1.35`** (`32.9× ↓`) | `0 / 17 / 0` |
+
+  - **Threshold sweep (`scripts/tune_xview3_fullscene.py` → `outputs/reports/xview3_fullscene_sweep.json`):** Sweeping `cfar_z ∈ [4.0..5.5]` × `cnn_thr ∈ [0.0..0.50]` on `590dd08f71056cacv` confirms `z = 5.5, cnn >= 0.50` is the best F1 point (`0.315`, `FA/100 km² = 3.97`). Recall plateaus at `0.292–0.303`, showing the bottleneck is **not** threshold choice—it is full-scene proposal/CNN alignment and hard-negative training.
+  - **Key failure / realism gap:** Chip-level AUC (`1.0000` vs open water) is far easier than whole-scene detection. Real historical AIS, coastline hard-negative mining, and hand-labelled `EOS-04` transfer remain unproven.
+
 - **Automated Mumbai `EOS-04` bbox GFW v3 cross-check (`outputs/mumbai_arabian_sea/gfw_events_live.json`):** `22,352` port visits, `3,624` loitering, `2` STS encounters (`0` API errors).
 - **Reproduce:**
   ```bash
