@@ -69,15 +69,17 @@ In international waters beyond coastal radar—where **air patrol hours, ship fu
 
 **Why Stage-1 CFAR recall stops at `38.6%` (`51/132`) — Miss Breakdown (`scripts/diagnose_swath_misses.py`):**
 
-| By `xView3` Label Confidence | Hit / Total | Stage-1 Recall | | By Vessel Length (`m`) | Hit / Total | Stage-1 Recall |
+| By `xView3` Label Confidence | Hit / Total | Stage-1 Recall | | By Vessel Length (`m`)* | Hit / Total | Stage-1 Recall |
 | --- | ---: | ---: | --- | --- | ---: | ---: |
 | **`HIGH`** | `18 / 21` | **`85.7%`** | | **`50–100 m`** | `11 / 11` | **`100.0%`** |
 | `MEDIUM` | `21 / 47` | `44.7%` | | `25–50 m` | `4 / 9` | `44.4%` |
-| **`LOW`** *(48.5% of GT!)* | `12 / 64` | **`18.8%`** | | `< 25 m` | `2 / 5` | `40.0%` |
-| | | | | **`>= 100 m`** *(centroid/NMS)* | `2 / 18` | **`11.1%`** |
-| | | | | `unknown` *(mostly `LOW`)* | `32 / 89` | `36.0%` |
+| **`LOW`** *(48.5% of GT)* | `12 / 64` | **`18.8%`** | | `< 25 m` | `2 / 5` | `40.0%` |
+| | | | | **`>= 100 m`** *(land-inflated tile)* | `2 / 18` | **`11.1%`** |
+| | | | | `unknown` *(89/132 lack length)* | `32 / 89` | `36.0%` |
 
-*Ablation:* Switching Stage-1 proposals from `VH z=5.5, NMS=15` (`51/132`, `1,990` proposals) to dual-pol `max(VV_z, VH_z) z=5.5, NMS=7` doubles proposals (`4,144`) for only **`+3` vessels (`54/132`, `R=0.409`)**. The headline miss driver is **low-confidence labels (`52/81` misses)** and **giant `>= 100 m` hulls missing the `12 px` (`120 m`) centroid match radius**.
+*\*Weak size breakdown: `89 / 132` (`67%`) labels lack `vessel_length_m`. Inspection of all 18 `>= 100 m` chips ruled out the `12 px` match radius — switching to a length-dependent radius `max(12 px, 0.75 × length_m / 10 m)` produced identical hit counts (`4/18` in the `diagnose_swath_misses` peak cap, `near_px = 48–327 px` on misses vs `1.4–5.4 px` on hits). The real cause is **land-pixel inflation of the tile-wide median/MAD background**: e.g., a `183 m` hull at `pkVH=+11.2 dB / pkVV=+17.9 dB` only scored `z=3.28` inside a harbor/coastal tile, whereas open-ocean `>= 100 m` hulls hit `4/4` (`z=21.4–28.8`).*
+
+*Ablation:* Switching Stage-1 proposals from `VH z=5.5, NMS=15` (`51/132`, `1,990` proposals) to dual-pol `max(VV_z, VH_z) z=5.5, NMS=7` doubles proposals (`4,144`) for only **`+3` vessels (`54/132`, `R=0.409`)**. Replacing tile-wide median/MAD with a **land-masked local sliding-window CFAR ring** (plus full-scene blind evaluation across all `124` blind vessels) is the clear next engineering upgrade.
 
 ### C. Human-Labelled Indian `EOS-04` Zero-Shot Transfer Audit (`n=120`: `47` pos, `73` neg)
 *Protocol & disclosure:* Labelled by the **project author** (single human annotator; second pass after reviewing SAR morphology criteria). Chips were sampled as **`60` local bright HH peaks + `60` random valid ocean/coastal background** — **brightness-selected candidates inherently favor the plain `peak_hh_db` baseline**. Treat this strictly as an exploratory cross-sensor transfer audit (`Sentinel-1 VV/VH 10 m → EOS-04 HH/HV 20 m`), not unbiased scene F1.

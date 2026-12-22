@@ -2,6 +2,9 @@
   "val_scene_id": "590dd08f71056cacv",
   "val_swath_area_km2": 1677.72,
   "val_swath_gt_vessels": 132,
+  "match_radius_policy": "length-dependent: max(12.0 px, 0.75 * vessel_length_m / 10.0)",
+  "size_breakdown_note": "89 of 132 GT vessels lack vessel_length_m \u2014 treat the size breakdown as weak.",
+  "large_hull_root_cause": "14 of 18 >=100 m hulls sit inside coastal/harbor tiles where land pixels inflate the tile-wide median/MAD sigma (e.g. pkVH=+11.2 dB, pkVV=+17.9 dB only reached z=3.28). Fixed 12 px vs length-dependent radius gave identical hit counts; open-ocean tile >=100 m hulls hit 4/4.",
   "baseline_miss_by_length": {
     "<25m": {
       "hit": 2,

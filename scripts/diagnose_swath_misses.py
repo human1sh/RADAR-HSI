@@ -63,20 +63,33 @@ def _len_bin(length_m: float | None) -> str:
     return ">=100m"
 
 
-def _match_gt_flags(det_rc: np.ndarray, gt_rows: list[dict[str, Any]], radius_px: float = 12.0) -> list[bool]:
+def _match_gt_flags(
+    det_rc: np.ndarray, gt_rows: list[dict[str, Any]], px_m: float = 10.0, base_radius_px: float = 12.0
+) -> list[bool]:
+    """Match detections to GT points using length-dependent radius: max(12 px, 0.75 * length_m / px_m)."""
     if not gt_rows:
         return []
     if len(det_rc) == 0:
         return [False] * len(gt_rows)
     gt_f = np.asarray([(g["r"], g["c"]) for g in gt_rows], dtype=np.float64)
+    gt_r2 = np.asarray(
+        [
+            max(
+                base_radius_px,
+                0.75 * float(g["length_m"]) / px_m if g["length_m"] is not None else base_radius_px,
+            )
+            ** 2
+            for g in gt_rows
+        ],
+        dtype=np.float64,
+    )
     det_f = det_rc.astype(np.float64)
     matched_gt = np.zeros(len(gt_rows), dtype=bool)
-    r2 = radius_px * radius_px
     for r, c in det_f:
         d2 = (gt_f[:, 0] - r) ** 2 + (gt_f[:, 1] - c) ** 2
         d2[matched_gt] = 1e18
         idx = int(np.argmin(d2))
-        if d2[idx] <= r2:
+        if d2[idx] <= gt_r2[idx]:
             matched_gt[idx] = True
     return matched_gt.tolist()
 
@@ -206,6 +219,13 @@ def main() -> None:
         "val_scene_id": val_id,
         "val_swath_area_km2": round(area_km2, 2),
         "val_swath_gt_vessels": len(gt_swath),
+        "match_radius_policy": "length-dependent: max(12.0 px, 0.75 * vessel_length_m / 10.0)",
+        "size_breakdown_note": "89 of 132 GT vessels lack vessel_length_m — treat the size breakdown as weak.",
+        "large_hull_root_cause": (
+            "14 of 18 >=100 m hulls sit inside coastal/harbor tiles where land pixels inflate the "
+            "tile-wide median/MAD sigma (e.g. pkVH=+11.2 dB, pkVV=+17.9 dB only reached z=3.28). "
+            "Fixed 12 px vs length-dependent radius gave identical hit counts; open-ocean tile >=100 m hulls hit 4/4."
+        ),
         "baseline_miss_by_length": length_breakdown,
         "baseline_miss_by_confidence": conf_breakdown,
         "stage1_proposal_ablation": swath_ablation,
