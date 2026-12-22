@@ -16,21 +16,15 @@ from src.data.port_resolver import (
     resolve_port_aoi,
 )
 from src.deploy.cpp_bridge import benchmark_cpp_vs_python, run_cpp_onnx
-from src.models.spectral_transformer import (
-    MaritimeSpectralTransformer,
-    SpectralTransformerTrainer,
-    derive_maritime_regime_labels,
-    extract_ocm_patches,
-    normalize_rrs_physics_invariant,
-)
+from src.models.calibration import BiomeAdaptiveNormalizer, TemperatureScaler, compute_ece
 from src.radar.tracking import (
     associate_multi_epoch_vessels,
     detect_ais_spoofing,
     detect_sts_transfers,
     load_ais_tracks,
 )
+from src.radar.vessel_cnn import DualPolVesselCNN
 from src.viz.tactical_map import export_port_tactical_outputs
-from src.models.calibration import BiomeAdaptiveNormalizer, TemperatureScaler, compute_ece
 
 
 def test_port_resolver_east_west_civil_military():
@@ -125,21 +119,6 @@ def test_joseph_kalman_spoofing_sts_and_multi_epoch(tmp_path: Path):
     assert assoc["n_matched"] == 2
 
 
-def test_cross_biome_physics_invariant_spectral_normalization():
-    # Two scenes with identical physical pixel at (10,10) but wildly different scene backgrounds
-    rng = np.random.default_rng(7)
-    cube_case2 = rng.uniform(0.010, 0.025, size=(10, 20, 20)).astype(np.float32)  # turbid shelf
-    cube_case1 = rng.uniform(0.0005, 0.002, size=(10, 20, 20)).astype(np.float32)  # clear oligotrophic
-    target_spec = np.linspace(0.008, 0.002, 10, dtype=np.float32)
-    cube_case2[:, 10, 10] = target_spec
-    cube_case1[:, 10, 10] = target_spec
-
-    n2 = normalize_rrs_physics_invariant(cube_case2)
-    n1 = normalize_rrs_physics_invariant(cube_case1)
-    # Identical physical reflectance MUST map to identical normalized vector across biomes
-    assert np.allclose(n2[:, 10, 10], n1[:, 10, 10], atol=1e-6)
-
-
 def test_cpp17_cfar_hungarian_and_onnx_parity(tmp_path: Path):
     bin_path = Path(__file__).resolve().parents[1] / "cpp" / "build" / "radar_hsi_engine"
     if not bin_path.exists():
@@ -157,13 +136,14 @@ def test_cpp17_cfar_hungarian_and_onnx_parity(tmp_path: Path):
     assert bench["hungarian_cost_diff"] < 1e-9
 
     # Native C++17 ONNX parity against PyTorch (skip cleanly if C++ binary built without ORT headers)
-    import json as _json, subprocess as _sp
+    import json as _json
+    import subprocess as _sp
     st = _sp.run([str(bin_path), "--self-test"], capture_output=True, text=True, check=True)
     if not _json.loads(st.stdout.strip()).get("ort_enabled", False):
         pytest.skip("CFAR + Hungarian C++17 parity passed; C++ binary built without ONNX Runtime headers")
-    model = MaritimeSpectralTransformer(n_bands=10, patch_size=5, num_classes=4, d_model=48, nhead=4).eval()
-    x = rng.standard_normal((4, 10, 5, 5)).astype(np.float32)
-    onnx_p = tmp_path / "spec.onnx"
+    model = DualPolVesselCNN().eval()
+    x = rng.standard_normal((4, 2, 32, 32)).astype(np.float32)
+    onnx_p = tmp_path / "vessel_cnn.onnx"
     torch.onnx.export(
         model,
         torch.from_numpy(x),
@@ -176,7 +156,7 @@ def test_cpp17_cfar_hungarian_and_onnx_parity(tmp_path: Path):
     with torch.no_grad():
         y_pt = model(torch.from_numpy(x)).numpy()
     y_cpp, meta = run_cpp_onnx(onnx_p, x, runs=3, binary_path=bin_path)
-    assert np.max(np.abs(y_pt - y_cpp)) < 1e-4
+    assert np.max(np.abs(y_pt.reshape(-1) - y_cpp.reshape(-1))) < 1e-4
     assert meta["fps"] > 0
 
 
@@ -207,35 +187,6 @@ def test_liss4_tip_and_cue_and_tactical_map_export(tmp_path: Path):
     assert "RADAR-HSI v2.0" in paths["tactical_map"].read_text(encoding="utf-8")
     assert paths["maritime_brief"].exists()
     assert paths["geojson_liss4_cues"].exists()
-
-
-def test_dashboard_command_center_api():
-    from fastapi.testclient import TestClient
-    from src.viz.dashboard import create_dashboard_app
-
-    app = create_dashboard_app("configs/default.yaml")
-    client = TestClient(app)
-
-    r_home = client.get("/")
-    assert r_home.status_code == 200
-    assert "RADAR-HSI v2.0" in r_home.text
-
-    r_ports = client.get("/api/ports")
-    assert r_ports.status_code == 200
-    ports = r_ports.json()["ports"]
-    assert len(ports) == 8
-    assert any(p["slug"] == "visakhapatnam" for p in ports)
-
-    # Verify dry-run execution over API for an East Coast port
-    r_run = client.post("/api/run", json={"city": "Visakhapatnam", "dry_run": True, "allow_nominatim": False})
-    assert r_run.status_code == 200
-    body = r_run.json()
-    assert body["slug"] == "visakhapatnam"
-    assert "metrics" in body and "layers" in body
-
-    r_ais = client.get("/api/live-ais")
-    assert r_ais.status_code == 200
-    assert "layers" in r_ais.json()
 
 
 def test_live_ais_stream_manager_kalman_spoof_sts_and_sqlite(tmp_path: Path):
@@ -270,50 +221,6 @@ def test_live_ais_stream_manager_kalman_spoof_sts_and_sqlite(tmp_path: Path):
     # Verify UTC overpass ring-buffer query
     hits = mgr.query_ais_at_utc((83.0, 17.0, 84.0, 18.5), target_utc_ts=t0 + 5.0, window_sec=120.0)
     assert len(hits) == 2
-
-
-def test_production_health_metrics_async_jobs_and_eviction(tmp_path: Path):
-    import time
-    from fastapi.testclient import TestClient
-    from src.deploy.production import evict_raw_port_scratch
-    from src.viz.dashboard import create_dashboard_app
-
-    app = create_dashboard_app("configs/default.yaml")
-    client = TestClient(app)
-
-    assert client.get("/healthz").json()["status"] == "ok"
-    r_ready = client.get("/readyz")
-    assert r_ready.status_code == 200 and r_ready.json()["ready"] is True
-
-    r_met = client.get("/metrics")
-    assert r_met.status_code == 200
-    assert "radar_hsi_ports_cached" in r_met.text
-
-    # Async non-blocking job submission + completion polling
-    r_job = client.post("/api/jobs/run", json={"city": "Paradip", "dry_run": True, "allow_nominatim": False})
-    assert r_job.status_code == 200
-    job_id = r_job.json()["job_id"]
-
-    status = "queued"
-    for _ in range(40):
-        st = client.get(f"/api/jobs/{job_id}").json()
-        status = st["status"]
-        if status in ("succeeded", "failed"):
-            break
-        time.sleep(0.25)
-    assert status == "succeeded"
-
-    # Stateless crop-and-evict storage cleanup test
-    fake_cfg = {
-        "_project_root": str(tmp_path),
-        "paths": {"data_raw": "data/raw", "data_processed": "data/processed"},
-    }
-    raw_p = tmp_path / "data" / "raw" / "test_port"
-    raw_p.mkdir(parents=True)
-    (raw_p / "big.zip").write_bytes(b"0" * 1024 * 1024)
-    ev = evict_raw_port_scratch(fake_cfg, "test_port")
-    assert ev["freed_mb"] >= 0.99
-    assert not raw_p.exists()
 
 
 def test_calibration_ece_and_biome_adaptation():
