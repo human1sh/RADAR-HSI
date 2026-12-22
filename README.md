@@ -344,7 +344,7 @@ Trained `DualPolVesselCNN` directly on **real calibrated dual-pol `xView3-SAR`**
 | **`DualPolVesselCNN` (frozen ep 14)** | **`0.9999`** / `0.9796` | **`0.7051`** / `0.8791` *(+0.499 vs CFAR)* |
 | **`Hybrid 50/50 (CFAR + xView3 CNN)`** | **`1.0000` / `1.0000`** | `0.6242` / **`0.8921`** |
 
-- **Whole-Scene Detection Evaluation (`scripts/eval_xview3_fullscene.py` → `outputs/reports/xview3_fullscene_eval.json`):** End-to-end `512×512` tiled `CA-CFAR (z ≥ 5.5)` proposals → frozen `DualPolVesselCNN` (`thr = 0.5`) → greedy point matching (`r = 12 px`, `10 m/px`):
+  - **Tile-Sampled Evaluation (`scripts/eval_xview3_fullscene.py` → `outputs/reports/xview3_fullscene_eval.json`):** *(Note: 50–75% of tiles are centered on labelled vessels/rigs, so precision and FA/100 km² are **tile-sampled**, not unbiased scene-wide rates.)* End-to-end `512×512` tiled `CA-CFAR (z ≥ 5.5)` proposals → frozen `DualPolVesselCNN` (`thr = 0.5`) → greedy point matching (`r = 12 px`, `10 m/px`):
 
 | Scene (`48` tiles, `1,258.3 km²` each) | Pipeline | Precision | Recall | F1 | FA / `100 km²` | TP / FP / FN |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -356,16 +356,16 @@ Trained `DualPolVesselCNN` directly on **real calibrated dual-pol `xView3-SAR`**
   - **Threshold sweep (`scripts/tune_xview3_fullscene.py` → `outputs/reports/xview3_fullscene_sweep.json`):** Sweeping `cfar_z ∈ [4.0..5.5]` × `cnn_thr ∈ [0.0..0.50]` on `590dd08f71056cacv` confirmed `z = 5.5, cnn >= 0.50` was the best F1 point (`0.315`) for the old GT-chip-only CNN.
   - **CFAR-Proposal + Hard-Negative Retraining (`scripts/retrain_xview3_proposals.py` → `checkpoints/vessel_cnn_xview3_proposals.pt`, `outputs/reports/xview3_proposal_retrain.json`):** Mined `2,968` real CFAR proposals (`151` pos vessels, `2,817` hard negatives) across `2,516.6 km²` of train scene `b1844cde847a3942v`, fine-tuned `DualPolVesselCNN` (`BCEWithLogitsLoss`, weighted), selected `z = 5.5, thr = 0.6` strictly on val (`590dd08f71056cacv`), and evaluated **100% blind** on `2899cfb18883251bt` (`train.csv` GT):
 
-| Split (`1,258.3 km²` each) | Pipeline | Precision | Recall | F1 | FA / `100 km²` |
+| Split *(tile-sampled, `1,258.3 km²` each)* | Pipeline | Precision (95% Wilson CI) | Recall (95% Wilson CI) | F1 | FA / `100 km²` |
 | :--- | :--- | :---: | :---: | :---: | :---: |
-| **VAL** (`590dd08f71056cacv`, `143` GT) | `CFAR` only | `0.167` | **`0.413`** | `0.238` | `23.37` |
-| **VAL** (`590dd08f71056cacv`, `143` GT) | `OLD CNN` (GT chips) | `0.383` | `0.217` | `0.277` | `3.97` |
-| **VAL** (`590dd08f71056cacv`, `143` GT) | **`NEW CNN` (proposals + hard neg)** | **`0.646`** | **`0.294`** | **`0.404`** | **`1.83`** (`12.8× ↓` vs CFAR) |
-| **BLIND TEST** (`2899cfb18883251bt`, `30` GT) | `CFAR` only | `0.191` | **`1.000`** | `0.321` | `10.09` |
-| **BLIND TEST** (`2899cfb18883251bt`, `30` GT) | `OLD CNN` (GT chips) | `0.514` | `0.600` | `0.554` | **`1.35`** |
-| **BLIND TEST** (`2899cfb18883251bt`, `30` GT) | **`NEW CNN` (proposals + hard neg)** | **`0.537`** | **`0.733`** | **`0.620`** | **`1.51`** (`6.7× ↓` vs CFAR) |
+| **VAL** (`590dd08f71056cacv`, `143` GT) | `CFAR` only | `0.167` `[0.132, 0.210]` | **`0.413`** `[0.335, 0.495]` | `0.238` | `23.37` |
+| **VAL** (`590dd08f71056cacv`, `143` GT) | `OLD CNN` (GT chips) | `0.383` `[0.284, 0.492]` | `0.217` `[0.157, 0.291]` | `0.277` | `3.97` |
+| **VAL** (`590dd08f71056cacv`, `143` GT) | **`NEW CNN` (proposals + hard neg)** | **`0.646`** `[0.525, 0.751]` | `0.294` `[0.225, 0.373]` | **`0.404`** | **`1.83`** (`12.8× ↓` vs CFAR) |
+| **BLIND TEST** (`2899cfb18883251bt`, `30` GT) | `CFAR` only | `0.191` `[0.137, 0.260]` | **`1.000`** `[0.886, 1.000]` | `0.321` | `10.09` |
+| **BLIND TEST** (`2899cfb18883251bt`, `30` GT) | `OLD CNN` (GT chips) | `0.514` `[0.356, 0.670]` | `0.600` `[0.423, 0.754]` | `0.554` | **`1.35`** |
+| **BLIND TEST** (`2899cfb18883251bt`, `30` GT) | **`NEW CNN` (proposals + hard neg)** | `0.537` `[0.387, 0.679]` | `0.733` `[0.556, 0.858]` | `0.620` | `1.51` (`6.7× ↓` vs CFAR) |
 
-  - **Key takeaway:** Retraining directly on real CFAR proposals + hard negatives jumped **blind-test whole-scene F1 `0.321 (CFAR) → 0.554 (old CNN) → 0.620 (new CNN)`** and **val F1 `0.238 → 0.277 → 0.404`**, cutting false alarms **`12.8×` (val) / `6.7×` (blind test)** vs CFAR. Only 3 scenes (and 30 GT vessels in the sampled blind-test tiles) are evaluated so far; real historical AIS and hand-labelled `EOS-04` transfer remain unproven.
+  - **Key takeaway & uncertainty caveat:** On validation (`143` GT), proposal retraining raises precision cleanly (`0.167 → 0.383 → 0.646`, cutting FA `12.8×` vs CFAR). On the small blind test (`30` GT), the step from `OLD CNN` (`18/30`, `F1 = 0.554`) to `NEW CNN` (`22/30`, `F1 = 0.620`) is only **+4 extra detections** with heavily overlapping 95% Wilson CIs — **not** a statistically conclusive improvement over the old CNN. Tiles are vessel/rig-biased (not full contiguous swaths); real historical AIS and hand-labelled `EOS-04` transfer remain unproven.
 
 - **Automated Mumbai `EOS-04` bbox GFW v3 cross-check (`outputs/mumbai_arabian_sea/gfw_events_live.json`):** `22,352` port visits, `3,624` loitering, `2` STS encounters (`0` API errors).
 - **Reproduce:**
