@@ -12,7 +12,7 @@ import rasterio
 from rasterio.transform import Affine
 from scipy.ndimage import uniform_filter
 
-from src.data.synthetic import MaritimeSceneData
+from src.data.scene_schema import MaritimeSceneData
 
 
 def _stretch(arr: np.ndarray, mask: Optional[np.ndarray] = None, p_low: float = 2.0, p_high: float = 98.0) -> np.ndarray:

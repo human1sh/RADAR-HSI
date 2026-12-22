@@ -15,7 +15,7 @@ from rasterio.warp import Resampling, reproject
 from rasterio.windows import Window, from_bounds
 from scipy.ndimage import binary_erosion
 
-from src.data.synthetic import DEFAULT_OCM3_WAVELENGTHS_NM, MaritimeSceneData, build_macro_block_splits
+from src.data.scene_schema import DEFAULT_OCM3_WAVELENGTHS_NM, MaritimeSceneData, build_macro_block_splits
 
 
 def parse_sar_calibration_constants(xml_path: Path) -> Dict[str, float]:

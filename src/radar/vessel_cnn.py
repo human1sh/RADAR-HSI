@@ -80,9 +80,8 @@ def build_vessel_chip_dataset(
 ) -> Dict[str, Tuple[np.ndarray, np.ndarray]]:
     """
     Construct leak-free train/val/test chip datasets aligned to split_map:
-      - Positives: high-SNR dual-pol CFAR detections + controlled realistic ship injections
-        for recall testing on held-out ocean tiles.
-      - Negatives: sea-clutter patches & low-SNR single-band ocean spikes away from detections.
+      - Positives: real high-SNR dual-pol CFAR detections (no synthetic target injection).
+      - Negatives: real sea-clutter patches away from detections.
     """
     rng = np.random.default_rng(seed)
     half = chip_size // 2
@@ -112,32 +111,18 @@ def build_vessel_chip_dataset(
         data_by_split[sname][0].append(chip)
         data_by_split[sname][1].append(label_val)
 
-    # 2. Sample clean ocean clutter & synthetic dual-pol targets per split to balance classes
+    # 2. Sample clean ocean clutter negatives per split (zero synthetic target injection)
     for code, sname in code_to_name.items():
         valid_pts = np.argwhere((split_map == code) & ocean_mask & (~det_mask))
         if len(valid_pts) == 0:
             continue
         n_pos_exist = sum(data_by_split[sname][1])
-        n_target = max(24, n_pos_exist + 16)
-        chosen = valid_pts[rng.choice(len(valid_pts), size=min(len(valid_pts), n_target * 2), replace=False)]
-
-        # Half pure sea clutter negatives, half injected realistic small/medium ships on real SAR clutter
-        mid = len(chosen) // 2
-        for rr, cc in chosen[:mid]:
+        n_neg = max(24, n_pos_exist + 16)
+        chosen = valid_pts[rng.choice(len(valid_pts), size=min(len(valid_pts), n_neg), replace=False)]
+        for rr, cc in chosen:
             chip = extract_sar_chip(hh_db, hv_db, rr, cc, chip_size=chip_size)
             data_by_split[sname][0].append(chip)
             data_by_split[sname][1].append(0)
-
-        for rr, cc in chosen[mid:]:
-            chip = extract_sar_chip(hh_db, hv_db, rr, cc, chip_size=chip_size).copy()
-            # Inject realistic ship kernel in center (+12 to +18 dB in normalized units)
-            cy, cx = chip_size // 2, chip_size // 2
-            hh_boost = rng.uniform(0.35, 0.65)
-            hv_boost = rng.uniform(0.28, 0.55)
-            chip[0, cy - 1 : cy + 2, cx - 2 : cx + 3] = np.clip(chip[0, cy - 1 : cy + 2, cx - 2 : cx + 3] + hh_boost, 0.0, 1.5)
-            chip[1, cy - 1 : cy + 2, cx - 2 : cx + 3] = np.clip(chip[1, cy - 1 : cy + 2, cx - 2 : cx + 3] + hv_boost, 0.0, 1.5)
-            data_by_split[sname][0].append(chip)
-            data_by_split[sname][1].append(1)
 
     out: Dict[str, Tuple[np.ndarray, np.ndarray]] = {}
     for sname, (xs, ys) in data_by_split.items():

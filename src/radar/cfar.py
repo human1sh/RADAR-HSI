@@ -5,7 +5,13 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 from pyproj import Transformer
 from rasterio.transform import Affine
-from scipy.ndimage import binary_dilation, binary_erosion, distance_transform_edt, label, median_filter, uniform_filter
+from scipy.ndimage import (
+    binary_dilation,
+    binary_erosion,
+    label,
+    median_filter,
+    uniform_filter,
+)
 from skimage.measure import regionprops
 
 
@@ -196,7 +202,7 @@ def detect_sar_dark_spots(
     px_area_km2 = (gsd_m * gsd_m) / 1e6
     min_px = max(8, int(np.ceil(min_area_km2 / px_area_km2)))
 
-    # Scene-adaptive wind gate: handle both -14 dB (synthetic) and -24 dB (calibrated EOS-04) ocean backgrounds
+    # Scene-adaptive wind gate: handle varied calibrated SAR ocean backgrounds
     scene_p20 = float(np.percentile(hh_db[ocean_mask], 20)) if ocean_mask.any() else bragg_wind_calm_db
     scene_p50 = float(np.percentile(hh_db[ocean_mask], 50)) if ocean_mask.any() else bragg_wind_calm_db
     wind_gate_db = scene_p20 if scene_p50 < -19.0 else min(bragg_wind_calm_db, scene_p20)
