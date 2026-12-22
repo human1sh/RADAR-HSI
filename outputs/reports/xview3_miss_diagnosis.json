@@ -1,0 +1,108 @@
+{
+  "val_scene_id": "590dd08f71056cacv",
+  "val_swath_area_km2": 1677.72,
+  "val_swath_gt_vessels": 132,
+  "baseline_miss_by_length": {
+    "<25m": {
+      "hit": 2,
+      "miss": 3,
+      "total": 5,
+      "recall": 0.4
+    },
+    "25-50m": {
+      "hit": 4,
+      "miss": 5,
+      "total": 9,
+      "recall": 0.4444
+    },
+    "50-100m": {
+      "hit": 11,
+      "miss": 0,
+      "total": 11,
+      "recall": 1.0
+    },
+    ">=100m": {
+      "hit": 2,
+      "miss": 16,
+      "total": 18,
+      "recall": 0.1111
+    },
+    "unknown": {
+      "hit": 32,
+      "miss": 57,
+      "total": 89,
+      "recall": 0.3596
+    }
+  },
+  "baseline_miss_by_confidence": {
+    "HIGH": {
+      "hit": 18,
+      "miss": 3,
+      "total": 21,
+      "recall": 0.8571
+    },
+    "LOW": {
+      "hit": 12,
+      "miss": 52,
+      "total": 64,
+      "recall": 0.1875
+    },
+    "MEDIUM": {
+      "hit": 21,
+      "miss": 26,
+      "total": 47,
+      "recall": 0.4468
+    }
+  },
+  "stage1_proposal_ablation": {
+    "vh_z5.5_nms15_baseline": {
+      "proposals": 1990,
+      "tp": 51,
+      "fn": 81,
+      "recall": 0.3864,
+      "recall_ci95": [
+        0.3076,
+        0.4715
+      ],
+      "proposals_per_100km2": 118.61
+    },
+    "vh_z4.5_nms7": {
+      "proposals": 4426,
+      "tp": 53,
+      "fn": 79,
+      "recall": 0.4015,
+      "recall_ci95": [
+        0.3218,
+        0.4868
+      ],
+      "proposals_per_100km2": 263.81
+    },
+    "dualpol_z5.5_nms7": {
+      "proposals": 4144,
+      "tp": 54,
+      "fn": 78,
+      "recall": 0.4091,
+      "recall_ci95": [
+        0.3289,
+        0.4944
+      ],
+      "proposals_per_100km2": 247.0
+    },
+    "dualpol_z4.5_nms7": {
+      "proposals": 5233,
+      "tp": 54,
+      "fn": 78,
+      "recall": 0.4091,
+      "recall_ci95": [
+        0.3289,
+        0.4944
+      ],
+      "proposals_per_100km2": 311.91
+    }
+  },
+  "blind_scene_context": {
+    "scene_id": "2899cfb18883251bt",
+    "total_vessels_in_full_scene_train_csv": 124,
+    "note": "The single centered 8x8 swath only captured 4 vessels; too small for reliable blind recall estimation."
+  }
+}

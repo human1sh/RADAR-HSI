@@ -7,8 +7,11 @@ Evaluates:
   3. DualPolVesselCNN (checkpoints/vessel_cnn_xview3_proposals.pt, trained on xView3-SAR CFAR proposals)
 
 Honesty note:
-  This is a cross-sensor zero-shot transfer test: Sentinel-1 (VV/VH, 10 m) models
-  evaluated directly on ISRO EOS-04 (HH/HV, 20 m) chips with n=15 human-labelled positives.
+  This is a cross-sensor zero-shot transfer audit: Sentinel-1 (VV/VH, 10 m) models
+  evaluated directly on ISRO EOS-04 (HH/HV, 20 m) chips.
+  Labeller: single project author (non-blinded second pass after reviewing SAR morphology).
+  Selection bias: 60 local bright HH peaks + 60 random valid ocean/coastal background chips,
+  which inherently favors the `peak_hh_db` brightness baseline.
   Report 95% Wilson CIs and note the small sample size explicitly.
 
 Saves: outputs/reports/eos04_human_eval.json
@@ -126,9 +129,13 @@ def main() -> None:
         "n_labelled": int(len(y)),
         "n_pos": int((y == 1).sum()),
         "n_neg": int((y == 0).sum()),
+        "labeller": "Project author (single human annotator; second pass after reviewing SAR morphology rules)",
+        "sampling_protocol": "60 local bright HH peaks + 60 random valid ocean/coastal background chips (favors peak_hh_db brightness baseline)",
         "note": (
-            "Zero-shot cross-sensor transfer (Sentinel-1 VV/VH 10 m -> EOS-04 HH/HV 20 m). "
-            "Small sample size (n=15 positives) — interpret with 95% Wilson CIs."
+            f"Zero-shot cross-sensor transfer (Sentinel-1 VV/VH 10 m -> EOS-04 HH/HV 20 m). "
+            f"n={int((y == 1).sum())} positives, n={int((y == 0).sum())} negatives. "
+            f"Brightness-selected peak candidates inherently favor the plain HH dB baseline; "
+            f"interpret as an exploratory transfer audit with 95% Wilson CIs, not unbiased scene F1."
         ),
         "models": {
             "peak_hh_db_baseline": {

@@ -8,7 +8,9 @@
   "n_labelled": 120,
   "n_pos": 47,
   "n_neg": 73,
-  "note": "Zero-shot cross-sensor transfer (Sentinel-1 VV/VH 10 m -> EOS-04 HH/HV 20 m). Small sample size (n=15 positives) \u2014 interpret with 95% Wilson CIs.",
+  "labeller": "Project author (single human annotator; second pass after reviewing SAR morphology rules)",
+  "sampling_protocol": "60 local bright HH peaks + 60 random valid ocean/coastal background chips (favors peak_hh_db brightness baseline)",
+  "note": "Zero-shot cross-sensor transfer (Sentinel-1 VV/VH 10 m -> EOS-04 HH/HV 20 m). n=47 positives, n=73 negatives. Brightness-selected peak candidates inherently favor the plain HH dB baseline; interpret as an exploratory transfer audit with 95% Wilson CIs, not unbiased scene F1.",
   "models": {
     "peak_hh_db_baseline": {
       "roc_auc": 0.9244,

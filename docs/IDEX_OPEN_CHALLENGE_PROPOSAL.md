@@ -54,21 +54,33 @@ In international waters beyond coastal radar—where **air patrol hours, ship fu
 | **BLIND** (`2899cfb18883251bt`) | 4* | `OLD CNN` (GT chips) | `0.051` `[0.020, 0.125]` | `1.000` `[0.510, 1.000]` | `0.098` | `4.41` (`74` FP) |
 | **BLIND** (`2899cfb18883251bt`) | 4* | **`NEW CNN` (proposals)** | **`0.200`** `[0.081, 0.416]` | `1.000` `[0.510, 1.000]` | **`0.333`** | **`0.95`** (`16` FP, **`47.4× ↓`**) |
 
-*\*Sparse open-ocean blind swath (`n=4` GT vessels): recall CI is wide `[0.510, 1.000]`; headline takeaway on blind test is the **47.4× false-alarm suppression** (`45.00 → 0.95 FA/100 km²`), not a precision claim.*
+*\*Sparse open-ocean blind swath (`n=4` GT vessels out of `124` in the full blind scene `train.csv`): too small to estimate blind recall reliably — do **not** draw recall conclusions from `n=4`. Expanding blind evaluation across the entire valid scene is a required next benchmark.*
 
-### B. Operating-Point Sweep & Recall Root-Cause (`xView3-SAR` Val `8×8` Swath, `n=132` GT)
-*Lowering `cnn_thr` from `0.75 → 0.20` barely shifts recall (`0.356 → 0.386`), proving **`DualPolVesselCNN` is NOT the recall bottleneck** — it retains **`47/51` (`92.2%`)** of Stage-1 CFAR proposals while eliminating **`98.7%`** of raw CFAR false alarms (`1,805 → 24`). Improving recall requires dual-pol `VV+VH` fused Stage-1 proposals with smaller NMS (`7×7 px`).*
+### B. Operating-Point Sweep & Miss Breakdown (`xView3-SAR` Val `8×8` Swath, `n=132` GT)
+*Lowering `cnn_thr` from `0.75 → 0.20` barely shifts recall (`0.356 → 0.386`), proving **`DualPolVesselCNN` is NOT the recall bottleneck** — it retains **`47/51` (`92.2%`)** of Stage-1 CFAR proposals while eliminating **`98.7%`** of raw CFAR false alarms (`1,805 → 24`).*
 
-| Mode | `cfar_z` | `cnn_thr` | VAL P | VAL R | VAL F1 | VAL FA / 100 km² | BLIND F1 (`n=4`) | BLIND FA / 100 km² |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Raw CFAR baseline | `5.5` | — | `0.028` | `0.386` | `0.051` | `107.59` | `0.011` | `45.00` |
-| High-Recall Cueing | `4.5` | `0.20` | `0.418` | `0.386` | `0.402` | `4.23` | `0.114` | `3.69` |
-| Balanced Watch | `5.5` | `0.50` | `0.565` | `0.364` | `0.442` | `2.21` | `0.286` | `1.19` |
-| Default Interdiction | `5.5` | `0.60` | `0.610` | `0.356` | `0.450` | `1.79` | `0.333` | `0.95` |
-| **Ultra-Low-FA (Best)** | **`5.5`** | **`0.75`** | **`0.662`** | **`0.356`** | **`0.463`** | **`1.43` (`75.2× ↓`)** | **`0.381`** | **`0.78` (`57.7× ↓`)** |
+| Mode | `cfar_z` | `cnn_thr` | VAL P | VAL R | VAL F1 | VAL FA / 100 km² | BLIND FA / 100 km² (`n=4`*) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Raw CFAR baseline | `5.5` | — | `0.028` | `0.386` | `0.051` | `107.59` | `45.00` |
+| High-Recall Cueing | `4.5` | `0.20` | `0.418` | `0.386` | `0.402` | `4.23` | `3.69` |
+| Balanced Watch | `5.5` | `0.50` | `0.565` | `0.364` | `0.442` | `2.21` | `1.19` |
+| Default Interdiction | `5.5` | `0.60` | `0.610` | `0.356` | `0.450` | `1.79` | `0.95` |
+| **Ultra-Low-FA (Best)** | **`5.5`** | **`0.75`** | **`0.662`** | **`0.356`** | **`0.463`** | **`1.43` (`75.2× ↓`)** | **`0.78` (`57.7× ↓`)** |
+
+**Why Stage-1 CFAR recall stops at `38.6%` (`51/132`) — Miss Breakdown (`scripts/diagnose_swath_misses.py`):**
+
+| By `xView3` Label Confidence | Hit / Total | Stage-1 Recall | | By Vessel Length (`m`) | Hit / Total | Stage-1 Recall |
+| --- | ---: | ---: | --- | --- | ---: | ---: |
+| **`HIGH`** | `18 / 21` | **`85.7%`** | | **`50–100 m`** | `11 / 11` | **`100.0%`** |
+| `MEDIUM` | `21 / 47` | `44.7%` | | `25–50 m` | `4 / 9` | `44.4%` |
+| **`LOW`** *(48.5% of GT!)* | `12 / 64` | **`18.8%`** | | `< 25 m` | `2 / 5` | `40.0%` |
+| | | | | **`>= 100 m`** *(centroid/NMS)* | `2 / 18` | **`11.1%`** |
+| | | | | `unknown` *(mostly `LOW`)* | `32 / 89` | `36.0%` |
+
+*Ablation:* Switching Stage-1 proposals from `VH z=5.5, NMS=15` (`51/132`, `1,990` proposals) to dual-pol `max(VV_z, VH_z) z=5.5, NMS=7` doubles proposals (`4,144`) for only **`+3` vessels (`54/132`, `R=0.409`)**. The headline miss driver is **low-confidence labels (`52/81` misses)** and **giant `>= 100 m` hulls missing the `12 px` (`120 m`) centroid match radius**.
 
 ### C. Human-Labelled Indian `EOS-04` Zero-Shot Transfer Audit (`n=120`: `47` pos, `73` neg)
-*Protocol: Zero-shot Sentinel-1 (`VV/VH 10 m`) models tested on Mumbai / Arabian Sea **ISRO `EOS-04` (`HH/HV 20 m`)** chips. Note: the review sheet sampled `60` bright HH peaks + `60` background, so treat this as a **peak-vs-background transfer audit**, not unbiased scene-wide F1.*
+*Protocol & disclosure:* Labelled by the **project author** (single human annotator; second pass after reviewing SAR morphology criteria). Chips were sampled as **`60` local bright HH peaks + `60` random valid ocean/coastal background** — **brightness-selected candidates inherently favor the plain `peak_hh_db` baseline**. Treat this strictly as an exploratory cross-sensor transfer audit (`Sentinel-1 VV/VH 10 m → EOS-04 HH/HV 20 m`), not unbiased scene F1.
 
 | Model | ROC-AUC | Threshold | Precision [95% CI] | Recall [95% CI] | F1 | TP / FP / FN |
 | --- | ---: | ---: | --- | --- | ---: | --- |
@@ -87,12 +99,12 @@ In international waters beyond coastal radar—where **air patrol hours, ship fu
 - **Behavioral AIS feed (public proxy → authorized Indian feed in trial):** **Global Fishing Watch v3** (Indian EEZ) → **IFC-IOR / DGLL** authorized AIS.
 - **Context & Air-Gapped Basemap:** Approximate public maritime corridors (`configs/public_corridors.json`), `INSAT-3DR` / `INCOIS` environment adapter (`src/fusion/env_context.py`), and offline local coastline GeoJSON (`configs/india_coast_offline.geojson`). *Legacy `EOS-06 OCM-3` (360 m ocean colour) and `SSDD` chip benchmarks are intentionally excluded from the interdiction stack.*
 
-### C. End-to-End Tasking Demo (`scripts/run_interdiction_demo.py`)
-- **Dataset mix:** `28` contacts (`24 REAL_GFW_AIS` + `3 REAL_XVIEW3_SAR` + `1 SIM_SCENARIO` handoff demo).
-- **Satcom footprint:** `907–1,051 B` per packet (mean `942.1 B`, **5.4× under** the `5,120 B` budget).
-- **Routing vs blind lawnmower (generic `SCOUT-LR-1`, `7.25 h` usable endurance):**
+### E. Planning Calculation Demo (`scripts/run_interdiction_demo.py` — *Not a Headline Operational Gain*)
+- **Demo dataset mix:** `28` contacts (`24 REAL_GFW_AIS` + `3 REAL_XVIEW3_SAR` + `1 SIM_SCENARIO` handoff demo).
+- **Satcom footprint:** `937–1,051 B` per packet (mean `995.7 B`, **5.1× under** the `5,120 B` budget).
+- **Planning-level routing vs blind lawnmower (generic `SCOUT-LR-1`, `7.25 h` usable endurance):**
   - `VOI Route`: `11` contacts visited in `5.26 h` (`E[targets] = 8.37`)
-  - `Lawnmower`: `6.9%` box coverage (`E[targets] = 1.298`) → **`6.45×` routing gain** *(note: assumes calibrated contact priors; does not substitute for live operational recall)*.
+  - `Lawnmower`: `6.9%` box coverage (`E[targets] = 1.298`) → **`6.45×` planning ratio** *(strictly a routing calculation under assumed calibrated priors on 28 demo contacts incl. 1 simulated — NOT an observed field interdiction gain)*.
 - **Sea Handoff (`RH-SIM-001`, explicitly simulated):** `OPV-WEST-1` ETA **`2.6 h`** (`86.63 km`).
 
 ---

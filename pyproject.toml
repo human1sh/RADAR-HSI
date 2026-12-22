@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "radar-hsi"
 version = "0.2.0"
-description = "RADAR-HSI: Indian Ocean Maritime Domain Awareness (ISRO EOS-04 Dual-Pol SAR + EOS-06 OCM-3 Coastal Spectroscopy)"
+description = "RADAR-HSI: Space -> Air -> Sea Maritime Interdiction Tasking (ISRO EOS-04 Dual-Pol SAR + LISS-4 Tip-and-Cue + Real AIS Behavioral Triage)"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
