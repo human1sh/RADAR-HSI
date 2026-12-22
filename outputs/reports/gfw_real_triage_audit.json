@@ -1,0 +1,824 @@
+{
+  "source": "Global Fishing Watch API v3 (Real Indian AIS Behavioral Events)",
+  "honesty_note": "Real GFW events validate behavioral triage, VOI prioritization, and evidence generation on live Indian maritime traffic. They do NOT substitute for pixel-level SAR hull labels (xView3-SAR / hand-labelled EOS-04).",
+  "eez_180d_totals": {
+    "andaman_malacca_approach": {
+      "port_visits": 4786,
+      "encounters": 0,
+      "loitering": 4356,
+      "ais_gaps": 3
+    },
+    "arabian_sea_eez": {
+      "port_visits": 84135,
+      "encounters": 406,
+      "loitering": 126174,
+      "ais_gaps": 4
+    },
+    "bay_of_bengal_eez": {
+      "port_visits": 17127,
+      "encounters": 4,
+      "loitering": 17101,
+      "ais_gaps": 5
+    }
+  },
+  "port_audits": {
+    "mumbai_arabian_sea": {
+      "file": "outputs/mumbai_arabian_sea/gfw_events_live.json",
+      "sampled_event_counts": {
+        "ais_gaps": 0,
+        "encounters": 2,
+        "loitering": 50,
+        "port_visits": 50
+      },
+      "total_sampled_events": 102,
+      "top_10_voi_queue": [
+        {
+          "event_type": "loitering",
+          "voi_score": 0.95,
+          "evidence": "Offshore loitering (5155.0 h)",
+          "lat": 18.6312,
+          "lon": 72.2464,
+          "start": "2026-04-11T23:59:17.000Z",
+          "end": "2026-11-12T18:59:18.000Z",
+          "flag": "SGP",
+          "vessel_type": "other_non_fishing"
+        },
+        {
+          "event_type": "loitering",
+          "voi_score": 0.95,
+          "evidence": "Offshore loitering (2184.5 h)",
+          "lat": 18.5793,
+          "lon": 72.2514,
+          "start": "2026-04-24T00:13:58.000Z",
+          "end": "2026-07-24T00:45:38.000Z",
+          "flag": "LBR",
+          "vessel_type": "other_non_fishing"
+        },
+        {
+          "event_type": "loitering",
+          "voi_score": 0.915,
+          "evidence": "Offshore loitering (113.1 h)",
+          "lat": 18.751,
+          "lon": 72.324,
+          "start": "2026-06-20T11:54:23.000Z",
+          "end": "2026-06-25T04:59:02.000Z",
+          "flag": "MHL",
+          "vessel_type": "other_non_fishing"
+        },
+        {
+          "event_type": "loitering",
+          "voi_score": 0.829,
+          "evidence": "Offshore loitering (95.8 h)",
+          "lat": 18.5422,
+          "lon": 72.2599,
+          "start": "2026-06-22T16:55:12.000Z",
+          "end": "2026-06-26T16:44:03.000Z",
+          "flag": "MHL",
+          "vessel_type": "other_non_fishing"
+        },
+        {
+          "event_type": "encounters",
+          "voi_score": 0.738,
+          "evidence": "At-sea encounter / STS candidate (5.8 h)",
+          "lat": 18.8158,
+          "lon": 72.21,
+          "start": "2026-12-09T12:00:00.000Z",
+          "end": "2026-12-09T17:50:00.000Z",
+          "flag": "IND",
+          "vessel_type": "fishing"
+        },
+        {
+          "event_type": "encounters",
+          "voi_score": 0.738,
+          "evidence": "At-sea encounter / STS candidate (5.8 h)",
+          "lat": 18.8158,
+          "lon": 72.21,
+          "start": "2026-12-09T12:00:00.000Z",
+          "end": "2026-12-09T17:50:00.000Z",
+          "flag": "IND",
+          "vessel_type": "fishing"
+        },
+        {
+          "event_type": "loitering",
+          "voi_score": 0.614,
+          "evidence": "Offshore loitering (52.9 h)",
+          "lat": 18.6339,
+          "lon": 72.2387,
+          "start": "2026-06-25T06:57:12.000Z",
+          "end": "2026-06-27T11:49:11.000Z",
+          "flag": "MHL",
+          "vessel_type": "other_non_fishing"
+        },
+        {
+          "event_type": "loitering",
+          "voi_score": 0.561,
+          "evidence": "Offshore loitering (42.2 h)",
+          "lat": 18.5875,
+          "lon": 72.2445,
+          "start": "2026-06-23T09:40:03.000Z",
+          "end": "2026-06-25T03:50:26.000Z",
+          "flag": "",
+          "vessel_type": "gear"
+        },
+        {
+          "event_type": "loitering",
+          "voi_score": 0.462,
+          "evidence": "Offshore loitering (22.4 h)",
+          "lat": 18.7183,
+          "lon": 72.283,
+          "start": "2026-06-23T22:10:53.000Z",
+          "end": "2026-06-24T20:33:39.000Z",
+          "flag": "IND",
+          "vessel_type": "other_non_fishing"
+        },
+        {
+          "event_type": "loitering",
+          "voi_score": 0.46,
+          "evidence": "Offshore loitering (22.0 h)",
+          "lat": 18.711,
+          "lon": 72.3719,
+          "start": "2026-06-23T21:58:24.000Z",
+          "end": "2026-06-24T19:57:53.000Z",
+          "flag": "IND",
+          "vessel_type": "other_non_fishing"
+        }
+      ],
+      "totals_reported": {
+        "port_visits": 22352,
+        "encounters": 2,
+        "loitering": 3624,
+        "ais_gaps": 0
+      },
+      "window": {
+        "start_date": "2026-06-24",
+        "end_date": "2026-12-21",
+        "days_back": 180
+      }
+    },
+    "visakhapatnam": {
+      "file": "outputs/visakhapatnam/gfw_events_live.json",
+      "sampled_event_counts": {
+        "ais_gaps": 0,
+        "encounters": 0,
+        "loitering": 6,
+        "port_visits": 25
+      },
+      "total_sampled_events": 31,
+      "top_10_voi_queue": [
+        {
+          "event_type": "loitering",
+          "voi_score": 0.51,
+          "evidence": "Offshore loitering (32.0 h)",
+          "lat": 17.528,
+          "lon": 83.6098,
+          "start": "2026-07-14T01:59:07.000Z",
+          "end": "2026-07-15T09:59:07.000Z",
+          "flag": "PAN",
+          "vessel_type": "cargo"
+        },
+        {
+          "event_type": "loitering",
+          "voi_score": 0.472,
+          "evidence": "Offshore loitering (24.4 h)",
+          "lat": 17.5467,
+          "lon": 83.5014,
+          "start": "2026-09-11T08:38:03.000Z",
+          "end": "2026-09-12T08:59:09.000Z",
+          "flag": "IND",
+          "vessel_type": "other_non_fishing"
+        },
+        {
+          "event_type": "loitering",
+          "voi_score": 0.428,
+          "evidence": "Offshore loitering (15.7 h)",
+          "lat": 17.5959,
+          "lon": 83.5711,
+          "start": "2026-11-13T06:19:07.000Z",
+          "end": "2026-11-13T21:59:48.000Z",
+          "flag": "IND",
+          "vessel_type": "other_non_fishing"
+        },
+        {
+          "event_type": "loitering",
+          "voi_score": 0.385,
+          "evidence": "Offshore loitering (7.0 h)",
+          "lat": 17.5232,
+          "lon": 83.622,
+          "start": "2026-08-15T16:57:03.000Z",
+          "end": "2026-08-15T23:59:04.000Z",
+          "flag": "MLT",
+          "vessel_type": "other_non_fishing"
+        },
+        {
+          "event_type": "loitering",
+          "voi_score": 0.359,
+          "evidence": "Offshore loitering (1.9 h)",
+          "lat": 17.5146,
+          "lon": 83.6475,
+          "start": "2026-08-17T21:32:21.000Z",
+          "end": "2026-08-17T23:25:46.000Z",
+          "flag": "IND",
+          "vessel_type": "insufficient_data"
+        },
+        {
+          "event_type": "loitering",
+          "voi_score": 0.355,
+          "evidence": "Offshore loitering (1.0 h)",
+          "lat": 17.5229,
+          "lon": 83.6454,
+          "start": "2026-10-27T15:59:01.000Z",
+          "end": "2026-10-27T16:59:02.000Z",
+          "flag": "MHL",
+          "vessel_type": "cargo"
+        },
+        {
+          "event_type": "port_visits",
+          "voi_score": 0.1,
+          "evidence": "Routine port visit",
+          "lat": 17.6206,
+          "lon": 83.2372,
+          "start": "2012-08-06T21:42:40.000Z",
+          "end": "2026-08-18T13:06:30.000Z",
+          "flag": "IND",
+          "vessel_type": "insufficient_data"
+        },
+        {
+          "event_type": "port_visits",
+          "voi_score": 0.1,
+          "evidence": "Routine port visit",
+          "lat": 17.6834,
+          "lon": 83.3033,
+          "start": "2012-08-09T06:59:23.000Z",
+          "end": "2026-12-06T06:46:51.000Z",
+          "flag": "IND",
+          "vessel_type": "other_non_fishing"
+        },
+        {
+          "event_type": "port_visits",
+          "voi_score": 0.1,
+          "evidence": "Routine port visit",
+          "lat": 17.689,
+          "lon": 83.2805,
+          "start": "2019-06-08T09:12:53.000Z",
+          "end": "2026-12-17T10:21:15.000Z",
+          "flag": "IND",
+          "vessel_type": "other_non_fishing"
+        },
+        {
+          "event_type": "port_visits",
+          "voi_score": 0.1,
+          "evidence": "Routine port visit",
+          "lat": 17.6547,
+          "lon": 83.317,
+          "start": "2019-07-27T04:00:34.000Z",
+          "end": "2026-12-05T10:38:13.000Z",
+          "flag": "IND",
+          "vessel_type": "other_non_fishing"
+        }
+      ],
+      "totals_reported": {
+        "port_visits": 3226,
+        "encounters": 0,
+        "loitering": 6,
+        "ais_gaps": 0
+      },
+      "window": {
+        "start_date": "2026-06-24",
+        "end_date": "2026-12-21",
+        "days_back": 180
+      }
+    },
+    "paradip": {
+      "file": "outputs/paradip/gfw_events_live.json",
+      "sampled_event_counts": {
+        "ais_gaps": 0,
+        "encounters": 0,
+        "loitering": 4,
+        "port_visits": 25
+      },
+      "total_sampled_events": 29,
+      "top_10_voi_queue": [
+        {
+          "event_type": "loitering",
+          "voi_score": 0.456,
+          "evidence": "Offshore loitering (21.2 h)",
+          "lat": 20.0329,
+          "lon": 86.7304,
+          "start": "2026-12-14T23:46:39.000Z",
+          "end": "2026-12-15T20:59:53.000Z",
+          "flag": "MHL",
+          "vessel_type": "cargo"
+        },
+        {
+          "event_type": "loitering",
+          "voi_score": 0.404,
+          "evidence": "Offshore loitering (10.9 h)",
+          "lat": 20.0512,
+          "lon": 86.8857,
+          "start": "2026-09-23T20:41:53.000Z",
+          "end": "2026-09-24T07:34:34.000Z",
+          "flag": "MLT",
+          "vessel_type": "cargo"
+        },
+        {
+          "event_type": "loitering",
+          "voi_score": 0.393,
+          "evidence": "Offshore loitering (8.7 h)",
+          "lat": 20.0266,
+          "lon": 86.8373,
+          "start": "2026-09-24T06:18:29.000Z",
+          "end": "2026-09-24T14:59:40.000Z",
+          "flag": "MHL",
+          "vessel_type": "cargo"
+        },
+        {
+          "event_type": "loitering",
+          "voi_score": 0.361,
+          "evidence": "Offshore loitering (2.3 h)",
+          "lat": 20.0067,
+          "lon": 86.9242,
+          "start": "2026-07-10T00:06:39.000Z",
+          "end": "2026-07-10T02:21:40.000Z",
+          "flag": "MHL",
+          "vessel_type": "cargo"
+        },
+        {
+          "event_type": "port_visits",
+          "voi_score": 0.1,
+          "evidence": "Routine port visit",
+          "lat": 20.1674,
+          "lon": 86.764,
+          "start": "2012-09-18T04:42:05.000Z",
+          "end": "2026-09-23T08:10:35.000Z",
+          "flag": "CHN",
+          "vessel_type": "cargo"
+        },
+        {
+          "event_type": "port_visits",
+          "voi_score": 0.1,
+          "evidence": "Routine port visit",
+          "lat": 20.2665,
+          "lon": 86.6782,
+          "start": "2021-01-02T02:20:28.000Z",
+          "end": "2026-11-26T17:44:19.000Z",
+          "flag": "IND",
+          "vessel_type": "passenger"
+        },
+        {
+          "event_type": "port_visits",
+          "voi_score": 0.1,
+          "evidence": "Routine port visit",
+          "lat": 20.2785,
+          "lon": 86.6765,
+          "start": "2022-07-09T10:46:08.000Z",
+          "end": "2026-07-25T19:23:10.000Z",
+          "flag": "IND",
+          "vessel_type": "fishing"
+        },
+        {
+          "event_type": "port_visits",
+          "voi_score": 0.1,
+          "evidence": "Routine port visit",
+          "lat": 20.2665,
+          "lon": 86.6782,
+          "start": "2024-04-10T15:55:50.000Z",
+          "end": "2026-06-26T04:01:37.000Z",
+          "flag": "IND",
+          "vessel_type": "other_non_fishing"
+        },
+        {
+          "event_type": "port_visits",
+          "voi_score": 0.1,
+          "evidence": "Routine port visit",
+          "lat": 20.2818,
+          "lon": 86.6719,
+          "start": "2024-07-28T14:50:46.000Z",
+          "end": "2026-07-31T07:25:16.000Z",
+          "flag": "IND",
+          "vessel_type": "other_non_fishing"
+        },
+        {
+          "event_type": "port_visits",
+          "voi_score": 0.1,
+          "evidence": "Routine port visit",
+          "lat": 20.2688,
+          "lon": 86.6683,
+          "start": "2024-11-15T10:24:29.000Z",
+          "end": "2026-08-12T09:55:44.000Z",
+          "flag": "",
+          "vessel_type": "insufficient_data"
+        }
+      ],
+      "totals_reported": {
+        "port_visits": 3104,
+        "encounters": 0,
+        "loitering": 4,
+        "ais_gaps": 0
+      },
+      "window": {
+        "start_date": "2026-06-24",
+        "end_date": "2026-12-21",
+        "days_back": 180
+      }
+    },
+    "andaman_malacca_eez": {
+      "file": "outputs/gfw_live/andaman_malacca_approach.json",
+      "sampled_event_counts": {
+        "ais_gaps": 3,
+        "encounters": 0,
+        "loitering": 200,
+        "port_visits": 200
+      },
+      "total_sampled_events": 403,
+      "top_10_voi_queue": [
+        {
+          "event_type": "ais_gaps",
+          "voi_score": 1.0,
+          "evidence": "AIS transmission gap (179.6 h) \u2014 dark-vessel candidate",
+          "lat": 7.2147,
+          "lon": 92.878,
+          "start": "2026-09-15T05:20:35.000Z",
+          "end": "2026-09-22T16:58:28.000Z",
+          "flag": "TWN",
+          "vessel_type": "fishing"
+        },
+        {
+          "event_type": "loitering",
+          "voi_score": 0.925,
+          "evidence": "Offshore loitering (115.0 h)",
+          "lat": 13.0441,
+          "lon": 96.8761,
+          "start": "2026-06-23T10:59:00.000Z",
+          "end": "2026-06-28T05:59:00.000Z",
+          "flag": "IDN",
+          "vessel_type": "other_non_fishing"
+        },
+        {
+          "event_type": "loitering",
+          "voi_score": 0.804,
+          "evidence": "Offshore loitering (90.8 h)",
+          "lat": 7.6359,
+          "lon": 96.6143,
+          "start": "2026-06-20T11:58:24.000Z",
+          "end": "2026-06-24T06:48:59.000Z",
+          "flag": "IDN",
+          "vessel_type": "other_non_fishing"
+        },
+        {
+          "event_type": "ais_gaps",
+          "voi_score": 0.8,
+          "evidence": "AIS transmission gap (25.0 h) \u2014 dark-vessel candidate",
+          "lat": 8.7273,
+          "lon": 92.7265,
+          "start": "2026-09-29T02:40:31.000Z",
+          "end": "2026-09-30T03:40:25.000Z",
+          "flag": "TWN",
+          "vessel_type": "fishing"
+        },
+        {
+          "event_type": "ais_gaps",
+          "voi_score": 0.779,
+          "evidence": "AIS transmission gap (14.6 h) \u2014 dark-vessel candidate",
+          "lat": 7.8262,
+          "lon": 92.9245,
+          "start": "2026-09-29T23:20:29.000Z",
+          "end": "2026-09-30T13:57:39.000Z",
+          "flag": "",
+          "vessel_type": "gear"
+        },
+        {
+          "event_type": "loitering",
+          "voi_score": 0.692,
+          "evidence": "Offshore loitering (68.3 h)",
+          "lat": 5.5582,
+          "lon": 93.2206,
+          "start": "2026-06-23T04:54:00.000Z",
+          "end": "2026-06-26T01:14:05.000Z",
+          "flag": "GRC",
+          "vessel_type": "other_non_fishing"
+        },
+        {
+          "event_type": "loitering",
+          "voi_score": 0.69,
+          "evidence": "Offshore loitering (68.0 h)",
+          "lat": 5.509,
+          "lon": 93.2768,
+          "start": "2026-06-26T04:59:01.000Z",
+          "end": "2026-06-29T00:59:09.000Z",
+          "flag": "GRC",
+          "vessel_type": "other_non_fishing"
+        },
+        {
+          "event_type": "loitering",
+          "voi_score": 0.68,
+          "evidence": "Offshore loitering (66.0 h)",
+          "lat": 7.2424,
+          "lon": 96.6836,
+          "start": "2026-06-25T07:53:13.000Z",
+          "end": "2026-06-28T01:55:13.000Z",
+          "flag": "MHL",
+          "vessel_type": "other_non_fishing"
+        },
+        {
+          "event_type": "loitering",
+          "voi_score": 0.623,
+          "evidence": "Offshore loitering (54.6 h)",
+          "lat": 7.3833,
+          "lon": 96.6925,
+          "start": "2026-06-23T02:42:35.000Z",
+          "end": "2026-06-25T09:18:34.000Z",
+          "flag": "SGP",
+          "vessel_type": "other_non_fishing"
+        },
+        {
+          "event_type": "loitering",
+          "voi_score": 0.619,
+          "evidence": "Offshore loitering (53.8 h)",
+          "lat": 6.5295,
+          "lon": 96.9013,
+          "start": "2026-06-27T07:59:56.000Z",
+          "end": "2026-06-29T13:50:16.000Z",
+          "flag": "LBR",
+          "vessel_type": "cargo"
+        }
+      ],
+      "totals_reported": {
+        "port_visits": 4786,
+        "encounters": 0,
+        "loitering": 4356,
+        "ais_gaps": 3
+      },
+      "window": {
+        "start_date": "2026-06-24",
+        "end_date": "2026-12-21",
+        "days_back": 180
+      }
+    },
+    "arabian_sea_eez": {
+      "file": "outputs/gfw_live/arabian_sea_eez.json",
+      "sampled_event_counts": {
+        "ais_gaps": 4,
+        "encounters": 200,
+        "loitering": 200,
+        "port_visits": 200
+      },
+      "total_sampled_events": 604,
+      "top_10_voi_queue": [
+        {
+          "event_type": "ais_gaps",
+          "voi_score": 1.0,
+          "evidence": "AIS transmission gap (213.8 h) \u2014 dark-vessel candidate",
+          "lat": 10.3737,
+          "lon": 72.598,
+          "start": "2026-09-05T03:55:21.000Z",
+          "end": "2026-09-14T01:41:03.000Z",
+          "flag": "BRB",
+          "vessel_type": "other_non_fishing"
+        },
+        {
+          "event_type": "ais_gaps",
+          "voi_score": 1.0,
+          "evidence": "AIS transmission gap (157.0 h) \u2014 dark-vessel candidate",
+          "lat": 10.6988,
+          "lon": 71.5826,
+          "start": "2026-09-14T18:17:36.000Z",
+          "end": "2026-09-21T07:18:20.000Z",
+          "flag": "BRB",
+          "vessel_type": "other_non_fishing"
+        },
+        {
+          "event_type": "ais_gaps",
+          "voi_score": 1.0,
+          "evidence": "AIS transmission gap (195.3 h) \u2014 dark-vessel candidate",
+          "lat": 13.849,
+          "lon": 69.6865,
+          "start": "2026-11-28T10:45:43.000Z",
+          "end": "2026-12-06T14:01:14.000Z",
+          "flag": "LBR",
+          "vessel_type": "cargo"
+        },
+        {
+          "event_type": "encounters",
+          "voi_score": 1.0,
+          "evidence": "At-sea encounter / STS candidate (45.5 h)",
+          "lat": 13.3473,
+          "lon": 74.4758,
+          "start": "2026-08-06T13:10:00.000Z",
+          "end": "2026-08-08T10:40:00.000Z",
+          "flag": "IND",
+          "vessel_type": "fishing"
+        },
+        {
+          "event_type": "encounters",
+          "voi_score": 1.0,
+          "evidence": "At-sea encounter / STS candidate (45.5 h)",
+          "lat": 13.3473,
+          "lon": 74.4758,
+          "start": "2026-08-06T13:10:00.000Z",
+          "end": "2026-08-08T10:40:00.000Z",
+          "flag": "IND",
+          "vessel_type": "fishing"
+        },
+        {
+          "event_type": "encounters",
+          "voi_score": 0.988,
+          "evidence": "At-sea encounter / STS candidate (22.5 h)",
+          "lat": 13.8112,
+          "lon": 74.2967,
+          "start": "2026-08-24T21:40:00.000Z",
+          "end": "2026-08-25T20:10:00.000Z",
+          "flag": "IND",
+          "vessel_type": "fishing"
+        },
+        {
+          "event_type": "encounters",
+          "voi_score": 0.988,
+          "evidence": "At-sea encounter / STS candidate (22.5 h)",
+          "lat": 13.8112,
+          "lon": 74.2967,
+          "start": "2026-08-24T21:40:00.000Z",
+          "end": "2026-08-25T20:10:00.000Z",
+          "flag": "IND",
+          "vessel_type": "fishing"
+        },
+        {
+          "event_type": "encounters",
+          "voi_score": 0.975,
+          "evidence": "At-sea encounter / STS candidate (21.7 h)",
+          "lat": 13.2187,
+          "lon": 73.8924,
+          "start": "2026-09-16T01:00:00.000Z",
+          "end": "2026-09-16T22:40:00.000Z",
+          "flag": "IND",
+          "vessel_type": "fishing"
+        },
+        {
+          "event_type": "encounters",
+          "voi_score": 0.975,
+          "evidence": "At-sea encounter / STS candidate (21.7 h)",
+          "lat": 13.2187,
+          "lon": 73.8924,
+          "start": "2026-09-16T01:00:00.000Z",
+          "end": "2026-09-16T22:40:00.000Z",
+          "flag": "IND",
+          "vessel_type": "fishing"
+        },
+        {
+          "event_type": "ais_gaps",
+          "voi_score": 0.954,
+          "evidence": "AIS transmission gap (101.8 h) \u2014 dark-vessel candidate",
+          "lat": 8.7712,
+          "lon": 72.6234,
+          "start": "2026-09-01T18:56:21.000Z",
+          "end": "2026-09-06T00:45:48.000Z",
+          "flag": "PAN",
+          "vessel_type": "cargo"
+        }
+      ],
+      "totals_reported": {
+        "port_visits": 84135,
+        "encounters": 406,
+        "loitering": 126174,
+        "ais_gaps": 4
+      },
+      "window": {
+        "start_date": "2026-06-24",
+        "end_date": "2026-12-21",
+        "days_back": 180
+      }
+    },
+    "bay_of_bengal_eez": {
+      "file": "outputs/gfw_live/bay_of_bengal_eez.json",
+      "sampled_event_counts": {
+        "ais_gaps": 5,
+        "encounters": 4,
+        "loitering": 200,
+        "port_visits": 200
+      },
+      "total_sampled_events": 409,
+      "top_10_voi_queue": [
+        {
+          "event_type": "ais_gaps",
+          "voi_score": 1.0,
+          "evidence": "AIS transmission gap (14947.3 h) \u2014 dark-vessel candidate",
+          "lat": 16.1657,
+          "lon": 88.9824,
+          "start": "2025-03-02T14:20:54.000Z",
+          "end": "2026-11-15T09:38:30.000Z",
+          "flag": "GBR",
+          "vessel_type": "gear"
+        },
+        {
+          "event_type": "ais_gaps",
+          "voi_score": 1.0,
+          "evidence": "AIS transmission gap (235.7 h) \u2014 dark-vessel candidate",
+          "lat": 10.5028,
+          "lon": 82.6116,
+          "start": "2026-07-13T11:33:48.000Z",
+          "end": "2026-07-23T07:18:24.000Z",
+          "flag": "BES",
+          "vessel_type": "other_non_fishing"
+        },
+        {
+          "event_type": "loitering",
+          "voi_score": 0.95,
+          "evidence": "Offshore loitering (308.5 h)",
+          "lat": 21.1808,
+          "lon": 91.6733,
+          "start": "2026-06-11T08:59:07.000Z",
+          "end": "2026-06-24T05:29:27.000Z",
+          "flag": "PRT",
+          "vessel_type": "cargo"
+        },
+        {
+          "event_type": "loitering",
+          "voi_score": 0.95,
+          "evidence": "Offshore loitering (176.2 h)",
+          "lat": 19.6714,
+          "lon": 92.5446,
+          "start": "2026-06-17T02:42:22.000Z",
+          "end": "2026-06-24T10:56:03.000Z",
+          "flag": "SGP",
+          "vessel_type": "other_non_fishing"
+        },
+        {
+          "event_type": "loitering",
+          "voi_score": 0.95,
+          "evidence": "Offshore loitering (139.1 h)",
+          "lat": 20.9983,
+          "lon": 87.907,
+          "start": "2026-06-18T22:41:17.000Z",
+          "end": "2026-06-24T17:45:34.000Z",
+          "flag": "MHL",
+          "vessel_type": "other_non_fishing"
+        },
+        {
+          "event_type": "loitering",
+          "voi_score": 0.95,
+          "evidence": "Offshore loitering (129.0 h)",
+          "lat": 15.2868,
+          "lon": 81.8285,
+          "start": "2026-06-19T12:57:22.000Z",
+          "end": "2026-06-24T21:57:13.000Z",
+          "flag": "IND",
+          "vessel_type": "gear"
+        },
+        {
+          "event_type": "loitering",
+          "voi_score": 0.95,
+          "evidence": "Offshore loitering (345.0 h)",
+          "lat": 20.9932,
+          "lon": 87.926,
+          "start": "2026-06-19T14:56:12.000Z",
+          "end": "2026-07-03T23:55:06.000Z",
+          "flag": "BEL",
+          "vessel_type": "other_non_fishing"
+        },
+        {
+          "event_type": "loitering",
+          "voi_score": 0.95,
+          "evidence": "Offshore loitering (127.9 h)",
+          "lat": 20.9719,
+          "lon": 88.243,
+          "start": "2026-06-21T12:56:15.000Z",
+          "end": "2026-06-26T20:50:25.000Z",
+          "flag": "PAN",
+          "vessel_type": "cargo"
+        },
+        {
+          "event_type": "loitering",
+          "voi_score": 0.95,
+          "evidence": "Offshore loitering (138.7 h)",
+          "lat": 19.1256,
+          "lon": 85.7864,
+          "start": "2026-06-23T16:59:27.000Z",
+          "end": "2026-06-29T11:43:32.000Z",
+          "flag": "IND",
+          "vessel_type": "gear"
+        },
+        {
+          "event_type": "loitering",
+          "voi_score": 0.92,
+          "evidence": "Offshore loitering (114.0 h)",
+          "lat": 20.9781,
+          "lon": 88.0161,
+          "start": "2026-06-24T03:53:18.000Z",
+          "end": "2026-06-28T21:55:56.000Z",
+          "flag": "IND",
+          "vessel_type": "other_non_fishing"
+        }
+      ],
+      "totals_reported": {
+        "port_visits": 17127,
+        "encounters": 4,
+        "loitering": 17101,
+        "ais_gaps": 5
+      },
+      "window": {
+        "start_date": "2026-06-24",
+        "end_date": "2026-12-21",
+        "days_back": 180
+      }
+    }
+  }
+}
