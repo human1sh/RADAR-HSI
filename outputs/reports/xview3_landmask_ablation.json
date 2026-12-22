@@ -1,0 +1,302 @@
+{
+  "val_scene_id": "590dd08f71056cacv",
+  "origin_rc": [
+    5106,
+    6145
+  ],
+  "grid": "8x8",
+  "gt_vessels_in_swath": 132,
+  "note": "No external DEM/WorldCover file exists for xView3 scene folders; land mask is derived strictly label-free from VH_dB backscatter + morphology.",
+  "results": [
+    {
+      "mode": "baseline_tile_mad",
+      "area_km2": 1677.72,
+      "cfar_proposals": 1856,
+      "stage1_cfar": {
+        "tp": 51,
+        "fp": 1805,
+        "fn": 81,
+        "precision": 0.0275,
+        "precision_ci95": [
+          0.021,
+          0.0359
+        ],
+        "recall": 0.3864,
+        "recall_ci95": [
+          0.3076,
+          0.4715
+        ],
+        "f1": 0.0513,
+        "fa_per_100km2": 107.586
+      },
+      "stage1_ge100m": {
+        "hit": 2,
+        "total": 18,
+        "recall": 0.1111
+      },
+      "stage1_high_conf": {
+        "hit": 18,
+        "total": 21,
+        "recall": 0.8571
+      },
+      "stage2_new_cnn": {
+        "tp": 47,
+        "fp": 30,
+        "fn": 85,
+        "precision": 0.6104,
+        "precision_ci95": [
+          0.4987,
+          0.7116
+        ],
+        "recall": 0.3561,
+        "recall_ci95": [
+          0.2795,
+          0.4408
+        ],
+        "f1": 0.4498,
+        "fa_per_100km2": 1.788
+      },
+      "stage2_ge100m": {
+        "hit": 2,
+        "total": 18,
+        "recall": 0.1111
+      },
+      "stage1_recall_ci95": [
+        0.3076,
+        0.4715
+      ]
+    },
+    {
+      "mode": "ocean_lower70_mad",
+      "area_km2": 1677.72,
+      "cfar_proposals": 4081,
+      "stage1_cfar": {
+        "tp": 60,
+        "fp": 4021,
+        "fn": 72,
+        "precision": 0.0147,
+        "precision_ci95": [
+          0.0114,
+          0.0189
+        ],
+        "recall": 0.4545,
+        "recall_ci95": [
+          0.3721,
+          0.5396
+        ],
+        "f1": 0.0285,
+        "fa_per_100km2": 239.67
+      },
+      "stage1_ge100m": {
+        "hit": 4,
+        "total": 18,
+        "recall": 0.2222
+      },
+      "stage1_high_conf": {
+        "hit": 18,
+        "total": 21,
+        "recall": 0.8571
+      },
+      "stage2_new_cnn": {
+        "tp": 53,
+        "fp": 39,
+        "fn": 79,
+        "precision": 0.5761,
+        "precision_ci95": [
+          0.4741,
+          0.672
+        ],
+        "recall": 0.4015,
+        "recall_ci95": [
+          0.3218,
+          0.4868
+        ],
+        "f1": 0.4732,
+        "fa_per_100km2": 2.325
+      },
+      "stage2_ge100m": {
+        "hit": 4,
+        "total": 18,
+        "recall": 0.2222
+      },
+      "stage1_recall_ci95": [
+        0.3721,
+        0.5396
+      ]
+    },
+    {
+      "mode": "sar_landmask_bg_only",
+      "area_km2": 1677.72,
+      "cfar_proposals": 3371,
+      "stage1_cfar": {
+        "tp": 66,
+        "fp": 3305,
+        "fn": 66,
+        "precision": 0.0196,
+        "precision_ci95": [
+          0.0154,
+          0.0248
+        ],
+        "recall": 0.5,
+        "recall_ci95": [
+          0.4159,
+          0.5841
+        ],
+        "f1": 0.0377,
+        "fa_per_100km2": 196.993
+      },
+      "stage1_ge100m": {
+        "hit": 9,
+        "total": 18,
+        "recall": 0.5
+      },
+      "stage1_high_conf": {
+        "hit": 19,
+        "total": 21,
+        "recall": 0.9048
+      },
+      "stage2_new_cnn": {
+        "tp": 56,
+        "fp": 45,
+        "fn": 76,
+        "precision": 0.5545,
+        "precision_ci95": [
+          0.4573,
+          0.6476
+        ],
+        "recall": 0.4242,
+        "recall_ci95": [
+          0.3432,
+          0.5095
+        ],
+        "f1": 0.4807,
+        "fa_per_100km2": 2.682
+      },
+      "stage2_ge100m": {
+        "hit": 7,
+        "total": 18,
+        "recall": 0.3889
+      },
+      "stage1_recall_ci95": [
+        0.4159,
+        0.5841
+      ]
+    },
+    {
+      "mode": "sar_landmask_plus_int",
+      "area_km2": 1677.72,
+      "cfar_proposals": 2640,
+      "stage1_cfar": {
+        "tp": 82,
+        "fp": 2558,
+        "fn": 50,
+        "precision": 0.0311,
+        "precision_ci95": [
+          0.0251,
+          0.0384
+        ],
+        "recall": 0.6212,
+        "recall_ci95": [
+          0.5361,
+          0.6994
+        ],
+        "f1": 0.0592,
+        "fa_per_100km2": 152.469
+      },
+      "stage1_ge100m": {
+        "hit": 5,
+        "total": 18,
+        "recall": 0.2778
+      },
+      "stage1_high_conf": {
+        "hit": 19,
+        "total": 21,
+        "recall": 0.9048
+      },
+      "stage2_new_cnn": {
+        "tp": 69,
+        "fp": 56,
+        "fn": 63,
+        "precision": 0.552,
+        "precision_ci95": [
+          0.4646,
+          0.6363
+        ],
+        "recall": 0.5227,
+        "recall_ci95": [
+          0.4381,
+          0.6061
+        ],
+        "f1": 0.537,
+        "fa_per_100km2": 3.338
+      },
+      "stage2_ge100m": {
+        "hit": 5,
+        "total": 18,
+        "recall": 0.2778
+      },
+      "stage1_recall_ci95": [
+        0.5361,
+        0.6994
+      ]
+    },
+    {
+      "mode": "block_local_mad",
+      "area_km2": 1677.72,
+      "cfar_proposals": 3569,
+      "stage1_cfar": {
+        "tp": 93,
+        "fp": 3476,
+        "fn": 39,
+        "precision": 0.0261,
+        "precision_ci95": [
+          0.0213,
+          0.0318
+        ],
+        "recall": 0.7045,
+        "recall_ci95": [
+          0.6218,
+          0.7757
+        ],
+        "f1": 0.0503,
+        "fa_per_100km2": 207.186
+      },
+      "stage1_ge100m": {
+        "hit": 11,
+        "total": 18,
+        "recall": 0.6111
+      },
+      "stage1_high_conf": {
+        "hit": 19,
+        "total": 21,
+        "recall": 0.9048
+      },
+      "stage2_new_cnn": {
+        "tp": 78,
+        "fp": 66,
+        "fn": 54,
+        "precision": 0.5417,
+        "precision_ci95": [
+          0.4603,
+          0.6209
+        ],
+        "recall": 0.5909,
+        "recall_ci95": [
+          0.5056,
+          0.6711
+        ],
+        "f1": 0.5652,
+        "fa_per_100km2": 3.934
+      },
+      "stage2_ge100m": {
+        "hit": 9,
+        "total": 18,
+        "recall": 0.5
+      },
+      "stage1_recall_ci95": [
+        0.6218,
+        0.7757
+      ]
+    }
+  ]
+}
