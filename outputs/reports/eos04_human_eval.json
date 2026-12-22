@@ -1,0 +1,149 @@
+{
+  "source": "ISRO EOS-04 MRS L2B (Mumbai / Arabian Sea) \u2014 Human-Labelled Review Sheet",
+  "scene_file": "data/processed/mumbai_arabian_sea/scene.npz",
+  "keys_used": {
+    "co_pol": "sar_hh_db",
+    "cross_pol": "sar_hv_db"
+  },
+  "n_labelled": 120,
+  "n_pos": 47,
+  "n_neg": 73,
+  "note": "Zero-shot cross-sensor transfer (Sentinel-1 VV/VH 10 m -> EOS-04 HH/HV 20 m). Small sample size (n=15 positives) \u2014 interpret with 95% Wilson CIs.",
+  "models": {
+    "peak_hh_db_baseline": {
+      "roc_auc": 0.9244,
+      "at_12dB": {
+        "threshold": 12.0,
+        "tp": 47,
+        "fp": 13,
+        "fn": 0,
+        "tn": 60,
+        "precision": 0.7833,
+        "precision_ci95": [
+          0.6638,
+          0.8688
+        ],
+        "recall": 1.0,
+        "recall_ci95": [
+          0.9244,
+          1.0
+        ],
+        "f1": 0.8785
+      },
+      "at_15dB": {
+        "threshold": 15.0,
+        "tp": 20,
+        "fp": 4,
+        "fn": 27,
+        "tn": 69,
+        "precision": 0.8333,
+        "precision_ci95": [
+          0.6415,
+          0.9332
+        ],
+        "recall": 0.4255,
+        "recall_ci95": [
+          0.2951,
+          0.5672
+        ],
+        "f1": 0.5634
+      }
+    },
+    "xview3_old_cnn": {
+      "roc_auc": 0.833,
+      "at_0_50": {
+        "threshold": 0.5,
+        "tp": 46,
+        "fp": 18,
+        "fn": 1,
+        "tn": 55,
+        "precision": 0.7188,
+        "precision_ci95": [
+          0.5987,
+          0.8141
+        ],
+        "recall": 0.9787,
+        "recall_ci95": [
+          0.8889,
+          0.9962
+        ],
+        "f1": 0.8288
+      },
+      "at_0_60": {
+        "threshold": 0.6,
+        "tp": 41,
+        "fp": 18,
+        "fn": 6,
+        "tn": 55,
+        "precision": 0.6949,
+        "precision_ci95": [
+          0.5685,
+          0.7975
+        ],
+        "recall": 0.8723,
+        "recall_ci95": [
+          0.7483,
+          0.9402
+        ],
+        "f1": 0.7736
+      }
+    },
+    "xview3_proposals_cnn": {
+      "roc_auc": 0.782,
+      "at_0_50": {
+        "threshold": 0.5,
+        "tp": 9,
+        "fp": 6,
+        "fn": 38,
+        "tn": 67,
+        "precision": 0.6,
+        "precision_ci95": [
+          0.3575,
+          0.8018
+        ],
+        "recall": 0.1915,
+        "recall_ci95": [
+          0.1042,
+          0.3254
+        ],
+        "f1": 0.2903
+      },
+      "at_0_60": {
+        "threshold": 0.6,
+        "tp": 7,
+        "fp": 6,
+        "fn": 40,
+        "tn": 67,
+        "precision": 0.5385,
+        "precision_ci95": [
+          0.2914,
+          0.7679
+        ],
+        "recall": 0.1489,
+        "recall_ci95": [
+          0.0741,
+          0.2769
+        ],
+        "f1": 0.2333
+      },
+      "at_0_75": {
+        "threshold": 0.75,
+        "tp": 6,
+        "fp": 4,
+        "fn": 41,
+        "tn": 69,
+        "precision": 0.6,
+        "precision_ci95": [
+          0.3127,
+          0.8318
+        ],
+        "recall": 0.1277,
+        "recall_ci95": [
+          0.0598,
+          0.2517
+        ],
+        "f1": 0.2105
+      }
+    }
+  }
+}

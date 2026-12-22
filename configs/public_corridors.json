@@ -1,0 +1,148 @@
+{
+  "metadata": {
+    "disclaimer": "Approximate public reference corridors for unclassified demonstration only. NOT official hydrographic charts, naval patrol lanes, or exact submarine cable positions.",
+    "provenance": "APPROXIMATE_PUBLIC_CORRIDOR",
+    "version": "1.0"
+  },
+  "corridors": [
+    {
+      "id": "ARABIAN_SEA_SHIPPING_LANE",
+      "name": "Arabian Sea Main Trunk SLOC",
+      "kind": "shipping_lane",
+      "risk_multiplier": 1.25,
+      "proximity_km": 40.0,
+      "provenance": "APPROXIMATE_PUBLIC_CORRIDOR",
+      "coordinates": [
+        [24.5, 62.0],
+        [21.0, 65.5],
+        [18.5, 68.5],
+        [15.0, 71.0],
+        [11.0, 73.2],
+        [7.8, 76.8]
+      ]
+    },
+    {
+      "id": "GULF_OF_ADEN_APPROACH",
+      "name": "Gulf of Aden / West Arabian Sea Approach",
+      "kind": "shipping_lane",
+      "risk_multiplier": 1.35,
+      "proximity_km": 50.0,
+      "provenance": "APPROXIMATE_PUBLIC_CORRIDOR",
+      "coordinates": [
+        [12.5, 52.0],
+        [13.8, 56.5],
+        [15.0, 61.5],
+        [16.0, 66.0],
+        [18.0, 70.5]
+      ]
+    },
+    {
+      "id": "BAY_OF_BENGAL_TRUNK_LANE",
+      "name": "Bay of Bengal Trunk Shipping Lane",
+      "kind": "shipping_lane",
+      "risk_multiplier": 1.20,
+      "proximity_km": 40.0,
+      "provenance": "APPROXIMATE_PUBLIC_CORRIDOR",
+      "coordinates": [
+        [6.0, 80.5],
+        [9.5, 83.0],
+        [13.5, 84.5],
+        [17.5, 85.8],
+        [20.5, 88.2]
+      ]
+    },
+    {
+      "id": "ANDAMAN_MALACCA_APPROACH",
+      "name": "Andaman Sea / Malacca Approach Chokepoint",
+      "kind": "chokepoint",
+      "risk_multiplier": 1.45,
+      "proximity_km": 45.0,
+      "provenance": "APPROXIMATE_PUBLIC_CORRIDOR",
+      "coordinates": [
+        [6.2, 80.2],
+        [6.0, 86.0],
+        [6.2, 92.5],
+        [6.4, 95.5],
+        [5.5, 98.2]
+      ]
+    },
+    {
+      "id": "COASTAL_WEST_CORRIDOR",
+      "name": "West Coast Indian Feeder Lane",
+      "kind": "shipping_lane",
+      "risk_multiplier": 1.15,
+      "proximity_km": 25.0,
+      "provenance": "APPROXIMATE_PUBLIC_CORRIDOR",
+      "coordinates": [
+        [22.4, 68.8],
+        [19.0, 72.4],
+        [15.4, 73.5],
+        [12.8, 74.5],
+        [9.9, 76.0]
+      ]
+    }
+  ],
+  "cable_landing_zones": [
+    {
+      "id": "SUBSEA_CABLE_MUMBAI",
+      "name": "Mumbai Subsea Cable Landing Zone (approx)",
+      "lat": 19.07,
+      "lon": 72.82,
+      "radius_km": 25.0,
+      "risk_multiplier": 1.30,
+      "provenance": "APPROXIMATE_PUBLIC_CORRIDOR"
+    },
+    {
+      "id": "SUBSEA_CABLE_KOCHI",
+      "name": "Kochi Subsea Cable Landing Zone (approx)",
+      "lat": 9.96,
+      "lon": 76.22,
+      "radius_km": 25.0,
+      "risk_multiplier": 1.25,
+      "provenance": "APPROXIMATE_PUBLIC_CORRIDOR"
+    },
+    {
+      "id": "SUBSEA_CABLE_CHENNAI",
+      "name": "Chennai Subsea Cable Landing Zone (approx)",
+      "lat": 13.08,
+      "lon": 80.32,
+      "radius_km": 25.0,
+      "risk_multiplier": 1.30,
+      "provenance": "APPROXIMATE_PUBLIC_CORRIDOR"
+    },
+    {
+      "id": "SUBSEA_CABLE_VISAKHAPATNAM",
+      "name": "Visakhapatnam Coastal Infra Zone (approx)",
+      "lat": 17.68,
+      "lon": 83.32,
+      "radius_km": 25.0,
+      "risk_multiplier": 1.20,
+      "provenance": "APPROXIMATE_PUBLIC_CORRIDOR"
+    },
+    {
+      "id": "SUBSEA_CABLE_PORT_BLAIR",
+      "name": "Port Blair Subsea Cable Landing Zone (approx)",
+      "lat": 11.67,
+      "lon": 92.75,
+      "radius_km": 25.0,
+      "risk_multiplier": 1.35,
+      "provenance": "APPROXIMATE_PUBLIC_CORRIDOR"
+    }
+  ],
+  "reference_coast_points": [
+    [22.5, 69.0],
+    [19.07, 72.82],
+    [15.4, 73.8],
+    [12.9, 74.8],
+    [9.96, 76.22],
+    [8.08, 77.55],
+    [10.8, 79.85],
+    [13.08, 80.32],
+    [16.5, 82.2],
+    [17.68, 83.32],
+    [20.26, 86.67],
+    [21.6, 88.0],
+    [11.67, 92.75],
+    [7.0, 93.8]
+  ]
+}

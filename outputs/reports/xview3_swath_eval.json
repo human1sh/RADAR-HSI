@@ -1,0 +1,140 @@
+{
+  "evaluation_type": "UNBIASED_CONTIGUOUS_SWATH_8X8",
+  "note": "Zero ground-truth-centered tile selection. Contiguous 8x8 grid (4096x4096 px) placed strictly by valid-pixel fraction. Blind test uses train.csv GT.",
+  "results": [
+    {
+      "split": "val_contiguous_swath",
+      "scene_id": "590dd08f71056cacv",
+      "grid": "8x8",
+      "origin_rc": [
+        5106,
+        6145
+      ],
+      "valid_tiles": 64,
+      "area_km2": 1677.72,
+      "gt_vessels_in_swath": 132,
+      "cfar_proposals": 1856,
+      "cfar_z": 5.5,
+      "old_cnn_thr": 0.5,
+      "new_cnn_thr": 0.6,
+      "cfar_only": {
+        "tp": 51,
+        "fp": 1805,
+        "fn": 81,
+        "precision": 0.0275,
+        "precision_ci95": [
+          0.021,
+          0.0359
+        ],
+        "recall": 0.3864,
+        "recall_ci95": [
+          0.3076,
+          0.4715
+        ],
+        "f1": 0.0513,
+        "fa_per_100km2": 107.586
+      },
+      "old_cnn": {
+        "tp": 41,
+        "fp": 279,
+        "fn": 91,
+        "precision": 0.1281,
+        "precision_ci95": [
+          0.0959,
+          0.1692
+        ],
+        "recall": 0.3106,
+        "recall_ci95": [
+          0.238,
+          0.394
+        ],
+        "f1": 0.1814,
+        "fa_per_100km2": 16.63
+      },
+      "new_cnn": {
+        "tp": 47,
+        "fp": 30,
+        "fn": 85,
+        "precision": 0.6104,
+        "precision_ci95": [
+          0.4987,
+          0.7116
+        ],
+        "recall": 0.3561,
+        "recall_ci95": [
+          0.2795,
+          0.4408
+        ],
+        "f1": 0.4498,
+        "fa_per_100km2": 1.788
+      }
+    },
+    {
+      "split": "blind_test_contiguous_swath",
+      "scene_id": "2899cfb18883251bt",
+      "grid": "8x8",
+      "origin_rc": [
+        4348,
+        6331
+      ],
+      "valid_tiles": 64,
+      "area_km2": 1677.72,
+      "gt_vessels_in_swath": 4,
+      "cfar_proposals": 759,
+      "cfar_z": 5.5,
+      "old_cnn_thr": 0.5,
+      "new_cnn_thr": 0.6,
+      "cfar_only": {
+        "tp": 4,
+        "fp": 755,
+        "fn": 0,
+        "precision": 0.0053,
+        "precision_ci95": [
+          0.0021,
+          0.0135
+        ],
+        "recall": 1.0,
+        "recall_ci95": [
+          0.5101,
+          1.0
+        ],
+        "f1": 0.0105,
+        "fa_per_100km2": 45.002
+      },
+      "old_cnn": {
+        "tp": 4,
+        "fp": 74,
+        "fn": 0,
+        "precision": 0.0513,
+        "precision_ci95": [
+          0.0201,
+          0.1246
+        ],
+        "recall": 1.0,
+        "recall_ci95": [
+          0.5101,
+          1.0
+        ],
+        "f1": 0.0976,
+        "fa_per_100km2": 4.411
+      },
+      "new_cnn": {
+        "tp": 4,
+        "fp": 16,
+        "fn": 0,
+        "precision": 0.2,
+        "precision_ci95": [
+          0.0807,
+          0.416
+        ],
+        "recall": 1.0,
+        "recall_ci95": [
+          0.5101,
+          1.0
+        ],
+        "f1": 0.3333,
+        "fa_per_100km2": 0.954
+      }
+    }
+  ]
+}

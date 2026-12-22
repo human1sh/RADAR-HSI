@@ -54,3 +54,8 @@ docs/**/*.synctex.gz
 HANDOFF.md
 README.html
 README_files/
+
+# Fusion runtime SQLite WAL database
+outputs/fusion/*.sqlite
+outputs/fusion/*.sqlite-wal
+outputs/fusion/*.sqlite-shm

@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RADAR-HSI · Space → Air → Sea Tasking Dashboard</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root {
+      --bg: #0b1016;
+      --panel: #111822;
+      --panel-2: #16202d;
+      --border: #243244;
+      --text: #e2e8f0;
+      --muted: #8fa3b8;
+      --p1: #ef4444;
+      --p2: #f59e0b;
+      --p3: #38bdf8;
+      --ok: #22c55e;
+      --sim: #a855f7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: grid;
+      grid-template-rows: 52px 1fr 220px;
+      overflow: hidden;
+    }
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand h1 { font-size: 14px; letter-spacing: 0.04em; font-weight: 700; }
+    .badge-unclass {
+      font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 999px;
+      border: 1px solid #334155; color: #cbd5e1; background: #1e293b;
+    }
+    .kpi-strip { display: flex; gap: 14px; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11px; }
+    .kpi span { color: var(--muted); }
+    .kpi b { color: var(--text); margin-left: 4px; }
+    main {
+      display: grid;
+      grid-template-columns: 1fr 390px;
+      min-height: 0;
+    }
+    #map-wrap { position: relative; min-height: 0; }
+    #map { width: 100%; height: 100%; background: #0d1520; }
+    .map-controls {
+      position: absolute; top: 12px; left: 54px; z-index: 1000;
+      background: rgba(17, 24, 34, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      display: flex; align-items: center; gap: 12px;
+      font-size: 12px;
+    }
+    .map-controls label { color: var(--muted); display: flex; align-items: center; gap: 6px; }
+    .map-controls select {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 4px; padding: 2px 6px; font-size: 11px;
+    }
+    .queue-pane {
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      display: flex; flex-direction: column; min-height: 0;
+    }
+    .queue-head {
+      padding: 10px 14px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; font-weight: 600;
+    }
+    #queue-list { overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 7px; }
+    .card {
+      background: var(--panel-2); border: 1px solid var(--border); border-left: 3px solid var(--p3);
+      border-radius: 6px; padding: 9px 10px; cursor: pointer; transition: border-color 0.12s;
+    }
+    .card.P1_INTERDICT { border-left-color: var(--p1); }
+    .card.P2_SCOUT { border-left-color: var(--p2); }
+    .card.selected { border-color: #60a5fa; background: #1a2738; }
+    .card.dismissed { opacity: 0.45; }
+    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .cid { font-family: ui-monospace, monospace; font-size: 11px; font-weight: 700; }
+    .voi { font-family: ui-monospace, monospace; font-size: 11px; color: #f8fafc; background: #0f172a; padding: 1px 6px; border-radius: 4px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
+    .pill {
+      font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 3px;
+      letter-spacing: 0.03em; text-transform: uppercase;
+    }
+    .pill-REAL_GFW_AIS { background: #14532d; color: #86efac; }
+    .pill-REAL_XVIEW3_SAR { background: #1e3a8a; color: #93c5fd; }
+    .pill-SIM_SCENARIO { background: #581c87; color: #d8b4fe; }
+    .pill-cloud { background: #78350f; color: #fde68a; }
+    .pill-status { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; }
+    .meta { font-size: 11px; color: var(--muted); font-family: ui-monospace, monospace; }
+    .ev { font-size: 11px; color: #cbd5e1; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .drawer {
+      background: var(--panel); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: 1fr 310px; min-height: 0;
+    }
+    .inspector { padding: 10px 14px; display: flex; flex-direction: column; min-height: 0; }
+    .insp-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 12px; }
+    .insp-head .byte-tag { font-family: ui-monospace, monospace; color: var(--ok); font-weight: 700; font-size: 11px; }
+    pre#packet-view {
+      flex: 1; overflow: auto; background: #070b10; border: 1px solid var(--border);
+      border-radius: 6px; padding: 8px 10px; font-family: ui-monospace, monospace; font-size: 11px;
+      color: #bae6fd; line-height: 1.38;
+    }
+    .actions {
+      border-left: 1px solid var(--border); padding: 10px 14px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+    }
+    .btn {
+      width: 100%; border: 1px solid var(--border); border-radius: 6px;
+      padding: 8px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+      color: var(--text); background: var(--panel-2); transition: filter 0.12s;
+    }
+    .btn:hover { filter: brightness(1.15); }
+    .btn-air { background: #1d4ed8; border-color: #2563eb; }
+    .btn-sea { background: #b91c1c; border-color: #dc2626; }
+    .btn-fa { background: #334155; border-color: #475569; }
+    .btn-sm { width: auto; padding: 3px 8px; font-size: 11px; }
+    #action-log { font-size: 11px; color: var(--muted); font-family: ui-monospace, monospace; min-height: 16px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>RADAR-HSI · SPACE → AIR → SEA INTERDICTION TASKING</h1>
+      <span class="badge-unclass">UNCLASSIFIED · PUBLIC DATA · GENERIC ENVELOPES</span>
+    </div>
+    <div class="kpi-strip" id="kpi-strip">
+      <div class="kpi"><span>Contacts</span><b id="k-total">—</b></div>
+      <div class="kpi"><span>Satcom Sent</span><b id="k-kb">—</b></div>
+      <div class="kpi"><span>VOI vs Lawnmower</span><b id="k-gain">—</b></div>
+      <div class="kpi"><span>Feedback</span><b id="k-fb">—</b></div>
+    </div>
+  </header>
+
+  <main>
+    <div id="map-wrap">
+      <div class="map-controls">
+        <label>Δt Drift:
+          <input type="range" id="dt-slider" min="0" max="12" step="0.5" value="3" />
+          <b id="dt-val" style="color:#f8fafc;width:36px;">3.0 h</b>
+        </label>
+        <label>Air Scout:
+          <select id="asset-select">
+            <option value="mpa_lr_1">SCOUT-LR-1 (MPA LR)</option>
+            <option value="mpa_coastal_1">SCOUT-COAST-1 (Coastal)</option>
+          </select>
+        </label>
+        <button class="btn btn-sm" id="toggle-airgap" type="button" title="Switch to local offline coastline (zero internet)">Air-Gapped: OFF</button>
+      </div>
+      <div id="map"></div>
+    </div>
+
+    <aside class="queue-pane">
+      <div class="queue-head">
+        <span>RANKED VOI QUEUE</span>
+        <span id="route-meta" style="color:var(--muted);font-family:ui-monospace,monospace;font-size:10px;">—</span>
+      </div>
+      <div id="queue-list"></div>
+    </aside>
+  </main>
+
+  <section class="drawer">
+    <div class="inspector">
+      <div class="insp-head">
+        <div>
+          <strong id="insp-title">Select a contact</strong>
+          <span class="byte-tag" id="insp-bytes" style="margin-left:8px;"></span>
+        </div>
+        <button class="btn btn-sm" id="toggle-fmt">Show CoT XML</button>
+      </div>
+      <pre id="packet-view">Click any contact card or map marker to inspect its &lt; 5 KB tasking packet.</pre>
+    </div>
+    <div class="actions">
+      <div style="display:flex;flex-direction:column;gap:7px;">
+        <button class="btn btn-air" id="btn-cue">1. Cue Air Scout</button>
+        <button class="btn btn-sea" id="btn-handoff">2. Confirm → Sea Handoff</button>
+        <button class="btn btn-fa" id="btn-dismiss">3. Dismiss (False Alarm)</button>
+      </div>
+      <div id="action-log">Ready. SQLite WAL persistence active.</div>
+    </div>
+  </section>
+
+  <script>
+    const map = L.map("map", { zoomControl: true }).setView([14.5, 77.5], 5);
+    const esriBase = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+      attribution: "Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ | Corridors: approx public reference",
+      maxZoom: 16
+    }).addTo(map);
+    const esriRef = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", {
+      attribution: "",
+      maxZoom: 16,
+      opacity: 0.75
+    }).addTo(map);
+
+    const layers = {
+      offlineCoast: L.layerGroup(),
+      corridors: L.layerGroup().addTo(map),
+      ellipses: L.layerGroup().addTo(map),
+      route: L.layerGroup().addTo(map),
+      handoff: L.layerGroup().addTo(map),
+      contacts: L.layerGroup().addTo(map)
+    };
+    let airGapped = false;
+
+    async function loadOfflineCoastline() {
+      const res = await fetch("/api/offline-coastline");
+      const gj = await res.json();
+      layers.offlineCoast.clearLayers();
+      L.geoJSON(gj, {
+        style: () => ({ color: "#475569", weight: 1.5, fillColor: "#1e293b", fillOpacity: 0.92 }),
+        pointToLayer: (feat, latlng) => L.circleMarker(latlng, { radius: 3, color: "#64748b", fillColor: "#334155", fillOpacity: 1 })
+      }).addTo(layers.offlineCoast);
+    }
+
+    function toggleAirGap() {
+      airGapped = !airGapped;
+      const btn = document.getElementById("toggle-airgap");
+      if (airGapped) {
+        map.removeLayer(esriBase);
+        map.removeLayer(esriRef);
+        layers.offlineCoast.addTo(map);
+        btn.textContent = "Air-Gapped: ON";
+        btn.style.background = "#14532d";
+        btn.style.borderColor = "#22c55e";
+      } else {
+        map.removeLayer(layers.offlineCoast);
+        esriBase.addTo(map);
+        esriRef.addTo(map);
+        btn.textContent = "Air-Gapped: OFF";
+        btn.style.background = "";
+        btn.style.borderColor = "";
+      }
+    }
+
+    let contacts = [];
+    let selectedId = null;
+    let showCot = false;
+    let currentPacketResp = null;
+
+    const tierColor = (t) => t === "P1_INTERDICT" ? "#ef4444" : (t === "P2_SCOUT" ? "#f59e0b" : "#38bdf8");
+
+    function ellipsePolygon(centerLat, centerLon, semiMajorKm, semiMinorKm, headingDeg, steps = 40) {
+      const pts = [];
+      const hdgRad = ((headingDeg ?? 0) * Math.PI) / 180;
+      const cosH = Math.cos(hdgRad), sinH = Math.sin(hdgRad);
+      const kx = Math.max(1e-3, 111.32 * Math.cos((centerLat * Math.PI) / 180));
+      const ky = 110.574;
+      for (let i = 0; i < steps; i++) {
+        const th = (2 * Math.PI * i) / steps;
+        const along = semiMajorKm * Math.cos(th);
+        const across = semiMinorKm * Math.sin(th);
+        const northKm = along * cosH - across * sinH;
+        const eastKm = along * sinH + across * cosH;
+        pts.push([centerLat + northKm / ky, centerLon + eastKm / kx]);
+      }
+      return pts;
+    }
+
+    async function loadCorridors() {
+      const res = await fetch("/api/corridors");
+      const data = await res.json();
+      layers.corridors.clearLayers();
+      (data.corridors || []).forEach(c => {
+        L.polyline(c.coordinates, { color: "#334155", weight: 2, dashArray: "6 5", opacity: 0.8 })
+          .bindTooltip(`${c.name} (approx public)`, { sticky: true })
+          .addTo(layers.corridors);
+      });
+      (data.cable_landing_zones || []).forEach(z => {
+        L.circle([z.lat, z.lon], { radius: z.radius_km * 1000, color: "#0ea5e9", weight: 1, fillOpacity: 0.08 })
+          .bindTooltip(z.name, { sticky: true })
+          .addTo(layers.corridors);
+      });
+    }
+
+    async function loadContactsAndMap() {
+      const dt = parseFloat(document.getElementById("dt-slider").value);
+      document.getElementById("dt-val").textContent = `${dt.toFixed(1)} h`;
+      const res = await fetch(`/api/contacts?dt_hours=${dt}`);
+      const data = await res.json();
+      contacts = data.contacts || [];
+      renderQueue();
+      renderMarkers();
+      if (!selectedId && contacts.length > 0) selectContact(contacts[0].packet_id);
+    }
+
+    async function loadRoute() {
+      const assetId = document.getElementById("asset-select").value;
+      const res = await fetch(`/api/routes?asset_id=${assetId}`);
+      const data = await res.json();
+      layers.route.clearLayers();
+      const r = data.voi_route;
+      if (r.path_coords && r.path_coords.length >= 2) {
+        L.polyline(r.path_coords, { color: "#60a5fa", weight: 2.5, opacity: 0.9 })
+          .bindTooltip(`${r.callsign}: ${r.flight_hours} h / ${r.endurance_budget_h} h (${r.total_km} km)`, { sticky: true })
+          .addTo(layers.route);
+        L.circleMarker([r.home.lat, r.home.lon], { radius: 6, color: "#f8fafc", fillColor: "#1d4ed8", fillOpacity: 1 })
+          .bindTooltip(`${r.callsign} Home`, { sticky: true })
+          .addTo(layers.route);
+      }
+      const gain = data.expected_targets_gain_ratio ? `${data.expected_targets_gain_ratio}×` : "—";
+      document.getElementById("route-meta").textContent = `${r.flight_hours}/${r.endurance_budget_h}h · ${gain}`;
+    }
+
+    async function loadMetrics() {
+      const res = await fetch("/api/metrics");
+      const m = await res.json();
+      document.getElementById("k-total").textContent = m.total_contacts;
+      document.getElementById("k-kb").textContent = `${m.total_kb_transmitted} KB`;
+      document.getElementById("k-gain").textContent = m.expected_targets_gain_ratio ? `${m.expected_targets_gain_ratio}×` : "—";
+      document.getElementById("k-fb").textContent = m.feedback_count;
+    }
+
+    function renderMarkers() {
+      layers.contacts.clearLayers();
+      layers.ellipses.clearLayers();
+      contacts.forEach(pkt => {
+        const c = pkt.contact;
+        const d = pkt.drift_ellipse;
+        const col = tierColor(pkt.priority_tier);
+        const dismissed = pkt._status === "DISMISSED_FA";
+        if (!dismissed && d.semi_major_km > 0) {
+          const poly = ellipsePolygon(d.center_lat ?? c.lat, d.center_lon ?? c.lon, d.semi_major_km, d.semi_minor_km, d.heading_deg);
+          L.polygon(poly, { color: col, weight: 1, dashArray: "4 4", fillColor: col, fillOpacity: 0.06 }).addTo(layers.ellipses);
+        }
+        const m = L.circleMarker([c.lat, c.lon], {
+          radius: pkt.packet_id === selectedId ? 8 : 5.5,
+          color: pkt.packet_id === selectedId ? "#ffffff" : col,
+          weight: pkt.packet_id === selectedId ? 2 : 1,
+          fillColor: col,
+          fillOpacity: dismissed ? 0.25 : 0.9
+        });
+        m.bindTooltip(`${pkt.packet_id} · VOI ${pkt.voi_score.toFixed(2)} · p=${c.p_vessel.toFixed(2)}`);
+        m.on("click", () => selectContact(pkt.packet_id));
+        m.addTo(layers.contacts);
+      });
+    }
+
+    function renderQueue() {
+      const list = document.getElementById("queue-list");
+      list.innerHTML = "";
+      contacts.forEach(pkt => {
+        const c = pkt.contact;
+        const cloud = c.sensor_status?.optical_liss4 === "CLOUD_BLOCKED";
+        const card = document.createElement("div");
+        card.className = `card ${pkt.priority_tier} ${pkt.packet_id === selectedId ? "selected" : ""} ${pkt._status === "DISMISSED_FA" ? "dismissed" : ""}`;
+        card.innerHTML = `
+          <div class="card-top">
+            <span class="cid">${pkt.packet_id}</span>
+            <span class="voi">VOI ${pkt.voi_score.toFixed(2)}</span>
+          </div>
+          <div class="pills">
+            <span class="pill pill-${pkt.provenance}">${pkt.provenance.replace("_AIS","").replace("_SAR","").replace("_SCENARIO","")}</span>
+            ${cloud ? '<span class="pill pill-cloud">OPTICAL: BLOCKED</span>' : ""}
+            <span class="pill pill-status">${pkt._status || "OPEN"}</span>
+          </div>
+          <div class="meta">p=${c.p_vessel.toFixed(2)} [${c.p_vessel_ci95[0].toFixed(2)}, ${c.p_vessel_ci95[1].toFixed(2)}] · ${pkt.packet_size_bytes} B</div>
+          <div class="ev">${(pkt.evidence && pkt.evidence[0]) || pkt.recommended_action}</div>
+        `;
+        card.onclick = () => selectContact(pkt.packet_id);
+        list.appendChild(card);
+      });
+    }
+
+    async function selectContact(pid) {
+      selectedId = pid;
+      renderQueue();
+      renderMarkers();
+      const res = await fetch(`/api/packets/${pid}?include_cot=true`);
+      currentPacketResp = await res.json();
+      const p = currentPacketResp.packet;
+      document.getElementById("insp-title").textContent = `${p.packet_id} (${p.provenance})`;
+      document.getElementById("insp-bytes").textContent = `${currentPacketResp.packet_size_bytes} B / 5120 B`;
+      renderInspector();
+    }
+
+    function renderInspector() {
+      if (!currentPacketResp) return;
+      const view = document.getElementById("packet-view");
+      if (showCot) {
+        view.textContent = currentPacketResp.cot_xml;
+      } else {
+        view.textContent = JSON.stringify(currentPacketResp.packet, null, 2);
+      }
+    }
+
+    async function sendFeedback(decision, label) {
+      if (!selectedId) return;
+      const res = await fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ packet_id: selectedId, decision, note: label })
+      });
+      const data = await res.json();
+      document.getElementById("action-log").textContent = `Saved ${data.feedback.decision} for ${selectedId} → ${data.feedback.status}`;
+      await loadContactsAndMap();
+      await loadRoute();
+      await loadMetrics();
+    }
+
+    async function triggerHandoff() {
+      if (!selectedId) return;
+      const res = await fetch(`/api/handoff/${selectedId}`, { method: "POST" });
+      const data = await res.json();
+      const h = data.handoff;
+      layers.handoff.clearLayers();
+      L.polyline(h.vector_coords, { color: "#f97316", weight: 2.5, dashArray: "6 4" })
+        .bindTooltip(`${h.opv_callsign} → ETA ${h.eta_hours} h (${h.distance_km} km)`, { permanent: true, direction: "center" })
+        .addTo(layers.handoff);
+      L.circleMarker([h.opv_origin.lat, h.opv_origin.lon], { radius: 6, color: "#fff", fillColor: "#ea580c", fillOpacity: 1 })
+        .addTo(layers.handoff);
+      const icText = h.fast_interceptor ? ` | ${h.fast_interceptor.callsign} saves ${h.fast_interceptor.time_saved_h} h` : "";
+      document.getElementById("action-log").textContent = `Sea handoff: ${h.opv_callsign} ETA ${h.eta_hours} h${icText}`;
+      await loadContactsAndMap();
+      await loadMetrics();
+    }
+
+    document.getElementById("dt-slider").addEventListener("input", loadContactsAndMap);
+    document.getElementById("asset-select").addEventListener("change", loadRoute);
+    document.getElementById("toggle-fmt").addEventListener("click", () => {
+      showCot = !showCot;
+      document.getElementById("toggle-fmt").textContent = showCot ? "Show JSON" : "Show CoT XML";
+      renderInspector();
+    });
+    document.getElementById("toggle-airgap").addEventListener("click", toggleAirGap);
+    document.getElementById("btn-cue").addEventListener("click", () => sendFeedback("ACCEPT_CUE", "Dashboard cue air scout"));
+    document.getElementById("btn-handoff").addEventListener("click", triggerHandoff);
+    document.getElementById("btn-dismiss").addEventListener("click", () => sendFeedback("DISMISS_FA", "Operator dismissed FA"));
+
+    (async () => {
+      await loadOfflineCoastline();
+      await loadCorridors();
+      await loadContactsAndMap();
+      await loadRoute();
+      await loadMetrics();
+    })();
+  </script>
+</body>
+</html>

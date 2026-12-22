@@ -1,0 +1,99 @@
+# Unclassified generic platform envelopes for Space -> Air -> Sea tasking demos.
+# NO real military radar specs, comms frequencies, or operational patrol coordinates.
+
+disclaimer: >
+  Generic public-class platform envelopes only. Representative speed, endurance,
+  and sweep widths for unclassified algorithmic routing comparison.
+
+assets:
+  - asset_id: mpa_lr_1
+    callsign: SCOUT-LR-1
+    platform_class: MPA_LONG_RANGE
+    tier: AIR
+    description: Generic long-range maritime patrol aircraft class (proxy envelope)
+    cruise_kts: 440.0
+    endurance_h: 8.0
+    sweep_width_km: 60.0
+    fuel_cost_per_h: 10.0
+    home_name: West Coast Hub (Generic)
+    home_lat: 15.38
+    home_lon: 73.83
+    reserve_h: 0.75
+
+  - asset_id: mpa_coastal_1
+    callsign: SCOUT-COAST-1
+    platform_class: MPA_COASTAL
+    tier: AIR
+    description: Generic coastal maritime patrol aircraft class (proxy envelope)
+    cruise_kts: 190.0
+    endurance_h: 4.5
+    sweep_width_km: 25.0
+    fuel_cost_per_h: 2.5
+    home_name: East Coast Hub (Generic)
+    home_lat: 17.72
+    home_lon: 83.22
+    reserve_h: 0.50
+
+  - asset_id: opv_west_1
+    callsign: OPV-WEST-1
+    platform_class: OPV_SURFACE
+    tier: SEA
+    description: Generic offshore patrol vessel (proxy envelope)
+    cruise_kts: 18.0
+    endurance_h: 120.0
+    sweep_width_km: 18.0
+    fuel_cost_per_h: 1.0
+    home_name: Arabian Sea Patrol Station (Generic)
+    home_lat: 16.20
+    home_lon: 70.10
+    reserve_h: 12.0
+
+  - asset_id: opv_east_1
+    callsign: OPV-EAST-1
+    platform_class: OPV_SURFACE
+    tier: SEA
+    description: Generic offshore patrol vessel (proxy envelope)
+    cruise_kts: 18.0
+    endurance_h: 120.0
+    sweep_width_km: 18.0
+    fuel_cost_per_h: 1.0
+    home_name: Bay of Bengal Patrol Station (Generic)
+    home_lat: 14.50
+    home_lon: 86.20
+    reserve_h: 12.0
+
+  - asset_id: opv_andaman_1
+    callsign: OPV-AND-1
+    platform_class: OPV_SURFACE
+    tier: SEA
+    description: Generic offshore patrol vessel (proxy envelope)
+    cruise_kts: 18.0
+    endurance_h: 120.0
+    sweep_width_km: 18.0
+    fuel_cost_per_h: 1.0
+    home_name: Andaman Patrol Station (Generic)
+    home_lat: 10.20
+    home_lon: 92.80
+    reserve_h: 12.0
+
+  - asset_id: fast_helo_1
+    callsign: INTERCEPT-HELO-1
+    platform_class: FAST_INTERCEPTOR
+    tier: SEA_HANDOFF
+    description: Generic embarked helicopter / fast response craft (helo profile)
+    cruise_kts: 120.0
+    endurance_h: 2.2
+    max_range_km: 250.0
+    fuel_cost_per_h: 4.0
+    parent_asset_id: opv_west_1
+
+  - asset_id: fast_rhib_1
+    callsign: INTERCEPT-BOAT-1
+    platform_class: FAST_INTERCEPTOR
+    tier: SEA_HANDOFF
+    description: Generic fast interceptor boat / RHIB profile
+    cruise_kts: 35.0
+    endurance_h: 2.0
+    max_range_km: 40.0
+    fuel_cost_per_h: 0.8
+    parent_asset_id: opv_east_1

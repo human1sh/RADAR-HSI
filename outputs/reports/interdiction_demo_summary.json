@@ -1,0 +1,78 @@
+{
+  "db_path": "outputs/fusion/fusion_events.sqlite",
+  "counts": {
+    "total_contacts": 28,
+    "by_provenance": {
+      "REAL_GFW_AIS": 24,
+      "REAL_XVIEW3_SAR": 3,
+      "SIM_SCENARIO": 1
+    },
+    "total_tasks": 0,
+    "feedback_count": 0,
+    "total_kb_transmitted": 27.23
+  },
+  "packet_size_stats_bytes": {
+    "min": 937,
+    "max": 1051,
+    "mean": 995.7,
+    "limit": 5120,
+    "all_under_5kb": true
+  },
+  "air_scout_route": {
+    "asset": "SCOUT-LR-1",
+    "waypoints_visited": 11,
+    "total_km": 2943.4,
+    "flight_hours": 5.26,
+    "endurance_budget_h": 7.25,
+    "expected_targets_found": 8.37,
+    "total_kb_transmitted": 10.29
+  },
+  "lawnmower_baseline": {
+    "asset_id": "mpa_lr_1",
+    "endurance_budget_h": 7.25,
+    "box_area_km2": 5147130.7,
+    "track_length_km": 5907.9,
+    "swept_area_km2": 354472.8,
+    "coverage_fraction": 0.0689,
+    "expected_targets_found": 1.298,
+    "fuel_cost_index": 72.5
+  },
+  "expected_targets_gain_ratio": 6.45,
+  "sea_handoff_sim_demo": {
+    "packet_id": "RH-SIM-001",
+    "opv_asset_id": "opv_west_1",
+    "opv_callsign": "OPV-WEST-1",
+    "opv_origin": {
+      "lat": 16.2,
+      "lon": 70.1,
+      "name": "Arabian Sea Patrol Station (Generic)"
+    },
+    "intercept_point": {
+      "lat": 16.24712,
+      "lon": 69.29013
+    },
+    "distance_km": 86.63,
+    "bearing_deg": 273.6,
+    "eta_hours": 2.6,
+    "within_endurance": true,
+    "fast_interceptor": {
+      "asset_id": "fast_helo_1",
+      "callsign": "INTERCEPT-HELO-1",
+      "max_range_km": 250.0,
+      "launch_distance_km": 86.6,
+      "combined_eta_h": 0.39,
+      "time_saved_h": 2.21
+    },
+    "vector_coords": [
+      [
+        16.2,
+        70.1
+      ],
+      [
+        16.24712,
+        69.29013
+      ]
+    ]
+  },
+  "provenance_note": "GFW events are real Indian AIS behavioral records; xView3 rows are real Sentinel-1 validation samples; RH-SIM-001 is explicitly simulated to demonstrate Air -> Sea handoff."
+}
