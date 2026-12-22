@@ -353,8 +353,19 @@ Trained `DualPolVesselCNN` directly on **real calibrated dual-pol `xView3-SAR`**
 | **`2899cfb18883251bt`** *(ocean FA stress test, 0 GT in CSV)* | `CA-CFAR` only | — | — | — | `44.43` | `0 / 559 / 0` |
 | **`2899cfb18883251bt`** *(ocean FA stress test, 0 GT in CSV)* | **`CFAR + CNN`** | — | — | — | **`1.35`** (`32.9× ↓`) | `0 / 17 / 0` |
 
-  - **Threshold sweep (`scripts/tune_xview3_fullscene.py` → `outputs/reports/xview3_fullscene_sweep.json`):** Sweeping `cfar_z ∈ [4.0..5.5]` × `cnn_thr ∈ [0.0..0.50]` on `590dd08f71056cacv` confirms `z = 5.5, cnn >= 0.50` is the best F1 point (`0.315`, `FA/100 km² = 3.97`). Recall plateaus at `0.292–0.303`, showing the bottleneck is **not** threshold choice—it is full-scene proposal/CNN alignment and hard-negative training.
-  - **Key failure / realism gap:** Chip-level AUC (`1.0000` vs open water) is far easier than whole-scene detection. Real historical AIS, coastline hard-negative mining, and hand-labelled `EOS-04` transfer remain unproven.
+  - **Threshold sweep (`scripts/tune_xview3_fullscene.py` → `outputs/reports/xview3_fullscene_sweep.json`):** Sweeping `cfar_z ∈ [4.0..5.5]` × `cnn_thr ∈ [0.0..0.50]` on `590dd08f71056cacv` confirmed `z = 5.5, cnn >= 0.50` was the best F1 point (`0.315`) for the old GT-chip-only CNN.
+  - **CFAR-Proposal + Hard-Negative Retraining (`scripts/retrain_xview3_proposals.py` → `checkpoints/vessel_cnn_xview3_proposals.pt`, `outputs/reports/xview3_proposal_retrain.json`):** Mined `2,968` real CFAR proposals (`151` pos vessels, `2,817` hard negatives) across `2,516.6 km²` of train scene `b1844cde847a3942v`, fine-tuned `DualPolVesselCNN` (`BCEWithLogitsLoss`, weighted), selected `z = 5.5, thr = 0.6` strictly on val (`590dd08f71056cacv`), and evaluated **100% blind** on `2899cfb18883251bt` (`train.csv` GT):
+
+| Split (`1,258.3 km²` each) | Pipeline | Precision | Recall | F1 | FA / `100 km²` |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **VAL** (`590dd08f71056cacv`, `143` GT) | `CFAR` only | `0.167` | **`0.413`** | `0.238` | `23.37` |
+| **VAL** (`590dd08f71056cacv`, `143` GT) | `OLD CNN` (GT chips) | `0.383` | `0.217` | `0.277` | `3.97` |
+| **VAL** (`590dd08f71056cacv`, `143` GT) | **`NEW CNN` (proposals + hard neg)** | **`0.646`** | **`0.294`** | **`0.404`** | **`1.83`** (`12.8× ↓` vs CFAR) |
+| **BLIND TEST** (`2899cfb18883251bt`, `30` GT) | `CFAR` only | `0.191` | **`1.000`** | `0.321` | `10.09` |
+| **BLIND TEST** (`2899cfb18883251bt`, `30` GT) | `OLD CNN` (GT chips) | `0.514` | `0.600` | `0.554` | **`1.35`** |
+| **BLIND TEST** (`2899cfb18883251bt`, `30` GT) | **`NEW CNN` (proposals + hard neg)** | **`0.537`** | **`0.733`** | **`0.620`** | **`1.51`** (`6.7× ↓` vs CFAR) |
+
+  - **Key takeaway:** Retraining directly on real CFAR proposals + hard negatives jumped **blind-test whole-scene F1 `0.321 (CFAR) → 0.554 (old CNN) → 0.620 (new CNN)`** and **val F1 `0.238 → 0.277 → 0.404`**, cutting false alarms **`12.8×` (val) / `6.7×` (blind test)** vs CFAR. Only 3 scenes (and 30 GT vessels in the sampled blind-test tiles) are evaluated so far; real historical AIS and hand-labelled `EOS-04` transfer remain unproven.
 
 - **Automated Mumbai `EOS-04` bbox GFW v3 cross-check (`outputs/mumbai_arabian_sea/gfw_events_live.json`):** `22,352` port visits, `3,624` loitering, `2` STS encounters (`0` API errors).
 - **Reproduce:**
