@@ -336,7 +336,7 @@ Trained `DualPolVesselCNN` directly on **real calibrated dual-pol `xView3-SAR`**
 | **`DualPolVesselCNN` (real `xView3`-trained)** | **`0.9875`** / `0.7568` | **`0.8139` / `0.7316`** | `51.79%` | `73.48%` |
 | **`Hybrid 50/50 (CFAR + xView3 CNN)`** | **`0.9993` / `0.8866`** | `0.6573` / `0.7304` | **`80.48%`** | **`78.45%`** |
 
-- **3-Way Blind Test Split (`2899cfb18883251bt`, 100% untouched — zero retraining, zero epoch re-selection):** evaluated frozen epoch-14 `checkpoints/vessel_cnn_xview3.pt` on `124` real AIS vessels + `30` real fixed rigs + `400` ocean bg chips (`outputs/reports/xview3_blind_test_eval.json`):
+- **3-Way Blind Test Split (`2899cfb18883251bt`, 100% untouched — zero retraining, zero epoch re-selection):** evaluated frozen epoch-14 `checkpoints/vessel_cnn_xview3.pt` on `124` real AIS vessels + `30` real fixed rigs + `400` ocean bg chips (`outputs/reports/xview3_blind_test_eval.json`). **Headline hard task (ship vs fixed rig, `n=30` rigs): `DualPolVesselCNN` alone achieves `0.7051` AUC** (`+0.499` vs `CA-CFAR` `0.2062`; `Hybrid 50/50` drops to `0.6242`). On the easier ship-vs-open-water task, `Hybrid 50/50` reaches `1.0000` AUC / `1.0000` F1:
 
 | Frozen Model (Blind Test `2899cfb18883251bt`) | Vessel vs Ocean AUC / F1 | Vessel vs Fixed Rig AUC / F1 |
 | :--- | :---: | :---: |
