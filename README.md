@@ -2,7 +2,7 @@
 
 > *Naming note:* The repository slug `RADAR-HSI` is retained for link stability. Legacy `EOS-06 OCM-3` hyperspectral/ocean-colour modules (`src/spectral/`), `SSDD` clutter benchmarks, and synthetic data generators have been removed so the codebase focuses strictly on **Space → Air → Sea maritime interdiction tasking**.
 
-[![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)](https://www.python.org/)
+[![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)](https://www.python.org/) [![Case Study](https://img.shields.io/badge/Case%20Study-human1sh.github.io-d4953a.svg)](https://human1sh.github.io/projects/radar-hsi/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-CPU%20%7C%20CUDA-ee4c2c.svg)](https://pytorch.org/)
 [![ONNX Runtime](https://img.shields.io/badge/ONNX%20Runtime-FP32%20%2B%20INT8%20Guardrail-005ced.svg)](https://onnxruntime.ai/)
 [![CI](https://github.com/human1sh/RADAR-HSI/actions/workflows/ci.yml/badge.svg)](https://github.com/human1sh/RADAR-HSI/actions/workflows/ci.yml)
